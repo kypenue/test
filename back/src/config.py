@@ -45,6 +45,9 @@ class ConfigEnv:
     TELEGRAM_BOT_NAME = os.environ["TELEGRAM_BOT_NAME"]
     TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
     TELEGRAM_AUTH_TOKEN = os.environ["TELEGRAM_AUTH_TOKEN"]
+    # Опционально: адрес SOCKS5/HTTP-прокси для обхода блокировки Telegram API хостером.
+    # Пример: socks5://127.0.0.1:10808
+    TELEGRAM_PROXY_URL = os.environ.get("TELEGRAM_PROXY_URL")
 
     TELEGRAM_TOKEN_EXPIRATION_TIME_SECONDS = 60 * 60
 
