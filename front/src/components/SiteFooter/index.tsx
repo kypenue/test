@@ -88,6 +88,27 @@ export const SiteFooter = () => {
                             ))}
                         </ul>
                     </section>
+
+                    <section className={s.topCol}>
+                        <h2 className={s.blockTitle}>Контакты</h2>
+                        <div className={s.contacts}>
+                            <span>Канноев Никита Владимирович</span>
+                            <span>ИНН 510304144043</span>
+                            <span>
+                                Самозанятый, плательщик налога на
+                                профессиональный доход
+                            </span>
+                            <span>
+                                Email:{" "}
+                                <a
+                                    className={s.link}
+                                    href="mailto:oldskillcup@outlook.com"
+                                >
+                                    oldskillcup@outlook.com
+                                </a>
+                            </span>
+                        </div>
+                    </section>
                 </div>
 
                 <div className={s.bottomDesktop}>
