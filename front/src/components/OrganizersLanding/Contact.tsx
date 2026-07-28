@@ -119,10 +119,10 @@ const Contact = () => {
                                         Email
                                     </h4>
                                     <a
-                                        href="mailto:info@cuply.pro"
+                                        href="mailto:oldskillcup@outlook.com"
                                         className="contact__link-content-link"
                                     >
-                                        info@cuply.pro
+                                        oldskillcup@outlook.com
                                     </a>
                                 </div>
                             </div>
@@ -130,18 +130,18 @@ const Contact = () => {
                             <div className="contact__link-item">
                                 <div className="contact__icon-wrapper">
                                     <div className="contact__icon-container">
-                                        <FaTelegram />
+                                        <FaTwitch />
                                     </div>
                                 </div>
                                 <div className="contact__link-content">
                                     <h4 className="contact__link-content-title">
-                                        Канал Cuply Team
+                                        Twitch
                                     </h4>
                                     <a
-                                        href="https://t.me/cuplypro"
+                                        href="https://www.twitch.tv/oldskillcup"
                                         className="contact__link-content-link"
                                     >
-                                        @cuplypro
+                                        @oldskillcup
                                     </a>
                                 </div>
                             </div>
@@ -166,18 +166,18 @@ const Contact = () => {
                             <div className="contact__link-item">
                                 <div className="contact__icon-wrapper">
                                     <div className="contact__icon-container">
-                                        <FaTwitch />
+                                        <FaTelegram />
                                     </div>
                                 </div>
                                 <div className="contact__link-content">
                                     <h4 className="contact__link-content-title">
-                                        Twitch
+                                        Телеграм-канал
                                     </h4>
                                     <a
-                                        href="https://www.twitch.tv/cuplypro"
+                                        href="https://t.me/OLDSKILL_CUP"
                                         className="contact__link-content-link"
                                     >
-                                        @cuplypro
+                                        @OLDSKILL_CUP
                                     </a>
                                 </div>
                             </div>
