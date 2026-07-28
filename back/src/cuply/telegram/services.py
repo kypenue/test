@@ -6,6 +6,7 @@ from typing import List, Optional
 import pytz
 import telegram
 from telegram import ReplyKeyboardMarkup
+from telegram.request import HTTPXRequest
 
 import config
 import constants
@@ -29,7 +30,13 @@ class TelegramService:
 
     def __init__(self, token: str = None):
         self.token = token if token is not None else config.ConfigEnv.TELEGRAM_BOT_TOKEN
-        self.bot = telegram.Bot(token=self.token)
+
+        proxy_url = getattr(config.ConfigEnv, "TELEGRAM_PROXY_URL", None)
+        if proxy_url:
+            request = HTTPXRequest(proxy=proxy_url)
+            self.bot = telegram.Bot(token=self.token, request=request)
+        else:
+            self.bot = telegram.Bot(token=self.token)
 
     async def send_message(self, chat_id: int, message: str, reply_markup=None, parse_mode: str = None,
                            disable_web_page_preview: bool = False, thread_id: Optional[int] = None):
