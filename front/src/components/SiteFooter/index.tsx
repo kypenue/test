@@ -4,9 +4,10 @@ import Link from "next/link";
 import s from "./style.module.scss";
 
 const MENU_LINKS: { href: string; label: string }[] = [
+    { href: "/organizers", label: "Главная" },
     { href: "/organizers#supported-games", label: "Игры" },
     { href: "/organizers#stages", label: "Форматы" },
-    { href: "/organizers#about", label: "Роли" },
+    { href: "/organizers#about", label: "О нас" },
     { href: "/tournaments", label: "Турниры" },
     { href: "/s", label: "Пространства" },
     { href: "/organizers#pricing", label: "Цены" },
@@ -17,7 +18,7 @@ const MENU_LINKS: { href: string; label: string }[] = [
 const MENU_DESKTOP_ROWS: { href: string; label: string }[][] = [
     [MENU_LINKS[0], MENU_LINKS[1], MENU_LINKS[2]],
     [MENU_LINKS[3], MENU_LINKS[4]],
-    [MENU_LINKS[5], MENU_LINKS[6]],
+    [MENU_LINKS[5], MENU_LINKS[6], MENU_LINKS[7]],
 ];
 
 const EXTRA_LINKS: { href: string; label: string }[] = [
