@@ -5,9 +5,9 @@ import s from "./style.module.scss";
 
 const MENU_LINKS: { href: string; label: string }[] = [
     { href: "/organizers", label: "Главная" },
+    { href: "/organizers#about", label: "О нас" },
     { href: "/organizers#supported-games", label: "Игры" },
     { href: "/organizers#stages", label: "Форматы" },
-    { href: "/organizers#about", label: "О нас" },
     { href: "/tournaments", label: "Турниры" },
     { href: "/s", label: "Пространства" },
     { href: "/organizers#pricing", label: "Цены" },
@@ -30,7 +30,7 @@ const EXTRA_LINKS: { href: string; label: string }[] = [
 const CopyrightBlock = ({ className }: { className?: string }) => (
     <div className={className}>
         <span>Все права защищены.</span>
-        <span>© 2024–2025</span>
+        <span>© 2024–2026</span>
     </div>
 );
 
