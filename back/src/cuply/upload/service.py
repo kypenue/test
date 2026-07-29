@@ -1,5 +1,6 @@
 # cuply/upload/service.py
 
+import mimetypes
 import os
 from tempfile import NamedTemporaryFile
 from typing import List, Optional
@@ -17,6 +18,19 @@ from cuply.auth.models import UserModel
 from cuply.cuply_unit_of_work import SyncUnitOfWork, AsyncUnitOfWork
 from cuply.upload.schemas import UploadRead, UploadCreate, UploadResultRs
 from logs import cuply_logger
+
+
+def _guess_content_type_from_bytes(head: bytes) -> Optional[str]:
+    """Определяет image content-type по magic bytes, если S3 не хранит ContentType."""
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if head.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if head.startswith(b"RIFF") and head[8:12] == b"WEBP":
+        return "image/webp"
+    return None
 
 
 class UploadService:
@@ -95,7 +109,16 @@ class UploadService:
             saved_key = str(uuid4())
             saved_key = f"{user.id}-{saved_key}"
             cuply_logger.info(f"Uploading file '{temp.name}' from user '{user.id}'")
-            self.s3_client.upload_file(temp.name, self.bucket, saved_key)
+
+            content_type, _ = mimetypes.guess_type(file.filename or "")
+            extra_args = {"ContentType": content_type} if content_type else {}
+
+            self.s3_client.upload_file(
+                temp.name,
+                self.bucket,
+                saved_key,
+                ExtraArgs=extra_args,
+            )
             upload_read: UploadRead = self.create(
                 uow,
                 data_create=UploadCreate(
@@ -126,7 +149,21 @@ class UploadService:
             )
         try:
             result = self.s3_client.get_object(Bucket=self.bucket, Key=latest_profile_upload.object_key)
-            return StreamingResponse(content=result["Body"].iter_chunks())
+            body_bytes = result["Body"].read()
+
+            content_type = result.get("ContentType")
+            if not content_type or content_type == "application/octet-stream":
+                guessed_type, _ = mimetypes.guess_type(latest_profile_upload.object_key)
+                content_type = (
+                    guessed_type
+                    or _guess_content_type_from_bytes(body_bytes[:16])
+                    or content_type
+                )
+
+            return StreamingResponse(
+                content=iter([body_bytes]),
+                media_type=content_type,
+            )
         except Exception as e:
             cuply_logger.error(e)
             if hasattr(e, "message"):
@@ -153,7 +190,21 @@ class UploadService:
     async def download_static_file(self, object_key: str):
         try:
             result = self.s3_client.get_object(Bucket=self.bucket, Key=object_key)
-            return StreamingResponse(content=result["Body"].iter_chunks())
+            body_bytes = result["Body"].read()
+
+            content_type = result.get("ContentType")
+            if not content_type or content_type == "application/octet-stream":
+                guessed_type, _ = mimetypes.guess_type(object_key)
+                content_type = (
+                    guessed_type
+                    or _guess_content_type_from_bytes(body_bytes[:16])
+                    or content_type
+                )
+
+            return StreamingResponse(
+                content=iter([body_bytes]),
+                media_type=content_type,
+            )
         except Exception as e:
             cuply_logger.error(e)
             if hasattr(e, "message"):
