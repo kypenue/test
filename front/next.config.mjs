@@ -2,6 +2,20 @@ import { withSentryConfig } from "@sentry/nextjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    images: {
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "cuply.pro",
+                pathname: "/api/**",
+            },
+            {
+                protocol: "https",
+                hostname: "www.cuply.pro",
+                pathname: "/api/**",
+            },
+        ],
+    },
     experimental: {
         webpackMemoryOptimizations: true,
         webpackBuildWorker: true,
