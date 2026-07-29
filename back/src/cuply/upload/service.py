@@ -19,6 +19,11 @@ from cuply.cuply_unit_of_work import SyncUnitOfWork, AsyncUnitOfWork
 from cuply.upload.schemas import UploadRead, UploadCreate, UploadResultRs
 from logs import cuply_logger
 
+GENERIC_CONTENT_TYPES = {
+    "application/octet-stream",
+    "binary/octet-stream",
+}
+
 
 def _guess_content_type_from_bytes(head: bytes) -> Optional[str]:
     """Определяет image content-type по magic bytes, если S3 не хранит ContentType."""
@@ -152,7 +157,7 @@ class UploadService:
             body_bytes = result["Body"].read()
 
             content_type = result.get("ContentType")
-            if not content_type or content_type == "application/octet-stream":
+            if not content_type or content_type.lower() in GENERIC_CONTENT_TYPES:
                 guessed_type, _ = mimetypes.guess_type(latest_profile_upload.object_key)
                 content_type = (
                     guessed_type
@@ -193,7 +198,7 @@ class UploadService:
             body_bytes = result["Body"].read()
 
             content_type = result.get("ContentType")
-            if not content_type or content_type == "application/octet-stream":
+            if not content_type or content_type.lower() in GENERIC_CONTENT_TYPES:
                 guessed_type, _ = mimetypes.guess_type(object_key)
                 content_type = (
                     guessed_type
