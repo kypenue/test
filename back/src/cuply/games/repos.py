@@ -17,5 +17,6 @@ class GameAsyncRepo(BaseAsyncRepo):
 
     def get_filter_by_query(self, **filters):
         return select(GameModel).options(
-            joinedload(GameModel.image)
+            joinedload(GameModel.image),
+            joinedload(GameModel.cover_image),
         ).filter_by(**filters)
