@@ -24,11 +24,17 @@ class FeedbackService:
             f"\n\n{data.get('message') or '-'}"
         )
         telegram_service = TelegramService()
+        thread_id = ConfigEnv.FEEDBACK_APPLICATIONS_TELEGRAM_CHAT_THREAD_ID or None
+        try:
+            thread_id = int(thread_id) if thread_id else None
+        except (TypeError, ValueError):
+            thread_id = None
+
         background_tasks.add_task(
             telegram_service.send_message,
             chat_id=ConfigEnv.FEEDBACK_APPLICATIONS_TELEGRAM_CHAT_ID,
             message=message,
-            thread_id=ConfigEnv.FEEDBACK_APPLICATIONS_TELEGRAM_CHAT_THREAD_ID,
+            thread_id=thread_id,
         )
 
         data['id'] = feedback_id
