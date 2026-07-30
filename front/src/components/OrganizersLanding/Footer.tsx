@@ -103,7 +103,7 @@ const Footer = () => {
                                     justifyContent: "center",
                                     gap: "0.5rem",
                                 }}
-                                href="https://t.me/cuplypro"
+                                href="https://t.me/OLDSKILL_CUP"
                                 icon={<BiLogoTelegram />}
                             >
                                 Наш канал в Telegram
