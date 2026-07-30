@@ -23,10 +23,7 @@ export const FeaturedTournaments = () => {
     });
 
     const activeTournaments = tournaments?.payload?.slice(0, 10);
-    // Mock: увеличиваем количество элементов в 3 раза (повторяем список)
-    const mockedTournaments = activeTournaments
-        ? [...activeTournaments, ...activeTournaments, ...activeTournaments]
-        : [];
+    const mockedTournaments = activeTournaments ?? [];
     const limitSlides = mockedTournaments.length > 0 && mockedTournaments.length < 3;
 
     return (
