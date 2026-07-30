@@ -5,7 +5,7 @@ import { useDebounceValue } from "usehooks-ts";
 import { useGetGamesQuery } from "@/services/Games/games";
 import CardSelector from "@/components/CardsSelector";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
-import { Game } from "@/shared/types/models/Tournament";
+import { GameModel } from "@/shared/types/models/Games";
 
 export const GamesSearch = () => {
     const form = useFormContext();
@@ -14,9 +14,16 @@ export const GamesSearch = () => {
     const { currentData, isLoading } = useGetGamesQuery();
 
     const filteredGames =
-        currentData?.filter((game: Game) =>
-            game.name.toLowerCase().includes(debouncedGameSearch.toLowerCase()),
-        ) ?? [];
+        currentData
+            ?.filter((game: GameModel) =>
+                game.name.toLowerCase().includes(debouncedGameSearch.toLowerCase()),
+            )
+            .map((game: GameModel) => ({
+                ...game,
+                // На этой странице показываем большую карточку (cover_image),
+                // а не маленькую иконку (image), которая используется на главной.
+                image: game.cover_image ?? game.image,
+            })) ?? [];
 
     return (
         <div>
