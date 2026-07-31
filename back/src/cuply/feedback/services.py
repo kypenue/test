@@ -24,7 +24,7 @@ class FeedbackService:
             f"\nTG: {data.get('tg_login') or '-'}"
             f"\n\n{data.get('message') or '-'}"
         )
-        telegram_service = TelegramService()
+        telegram_service = TelegramService(token=ConfigEnv.TELEGRAM_SUPPORT_BOT_TOKEN)
         thread_id = ConfigEnv.FEEDBACK_APPLICATIONS_TELEGRAM_CHAT_THREAD_ID or None
         try:
             thread_id = int(thread_id) if thread_id else None
