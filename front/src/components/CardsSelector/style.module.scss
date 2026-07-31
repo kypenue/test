@@ -18,6 +18,11 @@
         transition: 0.2s !important;
         outline: 1px solid rgb(217, 217, 217, 0.5);
     }
+
+    :global(.ant-card-meta-title) {
+        color: #595959 !important;
+        opacity: 1 !important;
+    }
 }
 
 
