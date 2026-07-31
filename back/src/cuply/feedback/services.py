@@ -19,7 +19,8 @@ class FeedbackService:
         await uow.commit()
 
         message = (
-            f"[{ConfigEnv.ENV}] Заявка на обратную связь #({feedback_id})\n\nEmail: {data['email']}"
+            f"Заявка на обратную связь:\n\nИмя: {data.get('name') or '-'}"
+            f"\nEmail: {data['email']}"
             f"\nTG: {data.get('tg_login') or '-'}"
             f"\n\n{data.get('message') or '-'}"
         )
