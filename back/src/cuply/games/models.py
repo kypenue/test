@@ -20,7 +20,8 @@ class GameModel(BaseOrmModel):
     image = relationship(
         "UploadModel",
         foreign_keys="GameModel.image_id",
-        uselist=False
+        uselist=False,
+        lazy="joined",
     )
 
     min_age = Column(
@@ -49,4 +50,5 @@ class GameModel(BaseOrmModel):
         "UploadModel",
         foreign_keys="GameModel.cover_image_id",
         uselist=False,
+        lazy="joined",
     )
