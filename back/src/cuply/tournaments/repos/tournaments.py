@@ -42,7 +42,8 @@ class TournamentAsyncRepo(BaseAsyncRepo):
                 joinedload(StageModel.wildcard_stage),
             ),
             joinedload(TournamentModel.game).options(
-                joinedload(GameModel.image)
+                joinedload(GameModel.image),
+                joinedload(GameModel.cover_image)
             ),
             joinedload(TournamentModel.creator),
             joinedload(TournamentModel.cover_image),
@@ -98,14 +99,16 @@ class TournamentAsyncRepo(BaseAsyncRepo):
                 ),
                 selectinload(TournamentModel.platforms),
                 joinedload(TournamentModel.game).options(
-                    joinedload(GameModel.image)
+                    joinedload(GameModel.image),
+                    joinedload(GameModel.cover_image),
                 ),
                 joinedload(TournamentModel.creator),
                 joinedload(TournamentModel.cover_image),
                 joinedload(TournamentModel.header_image),
                 joinedload(TournamentModel.community).options(
                     selectinload(CommunityModel.games).options(
-                        joinedload(GameModel.image)
+                        joinedload(GameModel.image),
+                        joinedload(GameModel.cover_image),
                     ),
                     selectinload(CommunityModel.roles),
                     joinedload(CommunityModel.creator),
