@@ -18,6 +18,12 @@ export const GamesSearch = () => {
             ?.filter((game: GameModel) =>
                 game.name.toLowerCase().includes(debouncedGameSearch.toLowerCase()),
             )
+            .slice()
+            .sort((a: GameModel, b: GameModel) => {
+                const numA = parseInt(a.name.match(/\d+/)?.[0] ?? "0", 10);
+                const numB = parseInt(b.name.match(/\d+/)?.[0] ?? "0", 10);
+                return numA - numB;
+            })
             .map((game: GameModel) => ({
                 ...game,
                 // На этой странице показываем большую карточку (cover_image),
