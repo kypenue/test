@@ -43,11 +43,12 @@ class ConfigEnv:
 
     TELEGRAM_SERVER_URL = os.environ["TELEGRAM_SERVER_URL"]
     TELEGRAM_BOT_NAME = os.environ["TELEGRAM_BOT_NAME"]
+    # Основной бот (@cuply_support_bot): верификация Telegram-аккаунта (вебхук) и заявки обратной связи.
     TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
     TELEGRAM_AUTH_TOKEN = os.environ["TELEGRAM_AUTH_TOKEN"]
-    # Отдельный бот для верификации Telegram-аккаунта и заявок обратной связи (@cuply_support_bot).
+    # Отдельный бот для уведомлений про игры/турниры (@cuply_bot).
     # Если не задан — используется основной TELEGRAM_BOT_TOKEN.
-    TELEGRAM_SUPPORT_BOT_TOKEN = os.environ.get("TELEGRAM_SUPPORT_BOT_TOKEN")
+    TELEGRAM_GAMES_BOT_TOKEN = os.environ.get("TELEGRAM_GAMES_BOT_TOKEN")
     # Опционально: адрес SOCKS5/HTTP-прокси для обхода блокировки Telegram API хостером.
     # Пример: socks5://127.0.0.1:10808
     TELEGRAM_PROXY_URL = os.environ.get("TELEGRAM_PROXY_URL")
