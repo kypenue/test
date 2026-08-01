@@ -1,3 +1,4 @@
+import re
 import secrets
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -12,6 +13,7 @@ import config
 import constants
 from cuply.auth.models import UserModel
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
+from cuply.feedback.schemas import FeedbackCreateSchema
 from cuply.series.services.series import SeriesService
 from cuply.telegram.exceptions import (
     TokenNotFoundError,
@@ -23,6 +25,9 @@ from cuply.telegram.exceptions import (
 from cuply.telegram.schemas import UserSetTelegramLoginSchema, TelegramTokenVerifierReadSchema
 from cuply.telegram.utils import MessageFormatter
 from logs import cuply_logger
+
+
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class TelegramService:
@@ -268,6 +273,120 @@ class TelegramCommandHandlerService:
                 parse_mode="Markdown",
                 disable_web_page_preview=True
             )
+
+    async def handle_support_command(self, uow: AsyncUnitOfWork, chat_id: int):
+        """Запускает форму заявки в поддержку (команда /support)."""
+        existing = await uow.telegram_support_session_repo.find_one(chat_id=chat_id)
+        if existing:
+            await uow.telegram_support_session_repo.delete_one(existing.id)
+            await uow.commit()
+
+        await uow.telegram_support_session_repo.add_one({
+            "chat_id": chat_id,
+            "step": "name",
+        })
+        await uow.commit()
+
+        await self.telegram_service.send_message(
+            chat_id=chat_id,
+            message=constants.TG_SUPPORT_INTRO_MSG,
+        )
+
+    async def handle_support_cancel_command(self, uow: AsyncUnitOfWork, chat_id: int):
+        """Отменяет текущую форму заявки в поддержку (команда /cancel)."""
+        session = await uow.telegram_support_session_repo.find_one(chat_id=chat_id)
+        if not session:
+            await self.telegram_service.send_message(
+                chat_id=chat_id,
+                message=constants.TG_SUPPORT_NOTHING_TO_CANCEL_MSG,
+            )
+            return
+
+        await uow.telegram_support_session_repo.delete_one(session.id)
+        await uow.commit()
+
+        await self.telegram_service.send_message(
+            chat_id=chat_id,
+            message=constants.TG_SUPPORT_CANCELLED_MSG,
+        )
+
+    async def handle_support_message(
+            self,
+            uow: AsyncUnitOfWork,
+            background_tasks: BackgroundTasks,
+            chat_id: int,
+            username: Optional[str],
+            text: str,
+    ):
+        """Обрабатывает очередной шаг активной формы заявки в поддержку.
+
+        Возвращает True, если сообщение было обработано как часть формы (и дальнейшая
+        обработка вебхука не нужна), иначе False (сообщение нужно обработать как обычно).
+        """
+        session = await uow.telegram_support_session_repo.find_one(chat_id=chat_id)
+        if not session:
+            return False
+
+        text = (text or "").strip()
+
+        if session.step == "name":
+            if not text:
+                await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_INTRO_MSG)
+                return True
+
+            await uow.telegram_support_session_repo.edit_one(session.id, {"name": text, "step": "email"})
+            await uow.commit()
+            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_EMAIL_MSG)
+            return True
+
+        if session.step == "email":
+            if not EMAIL_REGEX.match(text):
+                await self.telegram_service.send_message(
+                    chat_id=chat_id, message=constants.TG_SUPPORT_INVALID_EMAIL_MSG,
+                )
+                return True
+
+            await uow.telegram_support_session_repo.edit_one(session.id, {"email": text, "step": "tg_login"})
+            await uow.commit()
+            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_TG_LOGIN_MSG)
+            return True
+
+        if session.step == "tg_login":
+            tg_login = None if text in ("-", "") else text.lstrip("@")
+            await uow.telegram_support_session_repo.edit_one(
+                session.id, {"tg_login": tg_login, "step": "message"},
+            )
+            await uow.commit()
+            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_MESSAGE_MSG)
+            return True
+
+        if session.step == "message":
+            if not text:
+                await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_MESSAGE_MSG)
+                return True
+
+            from cuply.feedback.services import FeedbackService  # локальный импорт: разрывает цикл telegram<->feedback
+
+            feedback_schema = FeedbackCreateSchema(
+                name=session.name,
+                email=session.email,
+                tg_login=session.tg_login or username,
+                message=text,
+            )
+
+            feedback_service = FeedbackService()
+            await feedback_service.create(uow, feedback_schema, background_tasks)
+
+            await uow.telegram_support_session_repo.delete_one(session.id)
+            await uow.commit()
+
+            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_SUCCESS_MSG)
+            return True
+
+        # Неизвестное/битое состояние — сбрасываем сессию, чтобы не залипать в форме навсегда.
+        await uow.telegram_support_session_repo.delete_one(session.id)
+        await uow.commit()
+        return False
 
     @staticmethod
     def split_message(message: str, max_length: int = 4096) -> List[str]:

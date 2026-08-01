@@ -85,6 +85,8 @@ from cuply.tournaments.repos.platforms import (
 from cuply.telegram.repos import (
     TelegramTokenVerifierSyncRepo,
     TelegramTokenVerifierAsyncRepo,
+    TelegramSupportSessionSyncRepo,
+    TelegramSupportSessionAsyncRepo,
 )
 from cuply.users.repos.roles import SystemUserRoleAsyncRepo
 from cuply.users.repos.users import (
@@ -101,6 +103,7 @@ class SyncUnitOfWork(AbstractUnitOfWork):
         self.game_repo = GameSyncRepo(self.session)
         self.platform_repo = PlatformSyncRepo(self.session)
         self.telegram_repo = TelegramTokenVerifierSyncRepo(self.session)
+        self.telegram_support_session_repo = TelegramSupportSessionSyncRepo(self.session)
         self.tournament_repo = TournamentSyncRepo(self.session)
         self.registration_repo = TournamentRegisteredUserSyncRepo(self.session)
         self.tournament_platforms = TournamentAllowedPlatformSyncRepo(self.session)
@@ -128,6 +131,7 @@ class AsyncUnitOfWork(AbstractAsyncUnitOfWork):
 
         self.upload_repo = UploadAsyncRepo(self.session)
         self.telegram_repo = TelegramTokenVerifierAsyncRepo(self.session)
+        self.telegram_support_session_repo = TelegramSupportSessionAsyncRepo(self.session)
 
         self.game_repo = GameAsyncRepo(self.session)
 

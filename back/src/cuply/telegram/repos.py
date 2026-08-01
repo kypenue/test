@@ -5,7 +5,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from backlib.repos import BaseAsyncRepo, BaseSyncRepo
 from cuply.accounts.models import AccountModel
 from cuply.matches.models import MatchModel
-from cuply.telegram.models import TelegramTokenVerifierModel
+from cuply.telegram.models import TelegramTokenVerifierModel, TelegramSupportSessionModel
 
 
 class TelegramTokenVerifierSyncRepo(BaseSyncRepo):
@@ -25,3 +25,13 @@ class TelegramTokenVerifierAsyncRepo(BaseAsyncRepo):
     async def find_one(self, **filters):
         result = await self.session.execute(self.get_full_telegram_token_verifier_query(**filters))
         return result.unique().scalar_one_or_none()
+
+
+class TelegramSupportSessionSyncRepo(BaseSyncRepo):
+    """ Sync repository for TelegramSupportSessionModel. """
+    model = TelegramSupportSessionModel
+
+
+class TelegramSupportSessionAsyncRepo(BaseAsyncRepo):
+    """ Async repository for TelegramSupportSessionModel. """
+    model = TelegramSupportSessionModel

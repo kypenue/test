@@ -43,3 +43,23 @@ TG_USER_ALREADY_EXISTS_MSG = (
 TG_UNKNOWN_ERROR_MSG = (
     "❗К сожалению, что-то пошло не так... Попробуйте получить новую ссылку для верификации аккаунта."
 )
+
+# telegram /support form messages
+TG_SUPPORT_INTRO_MSG = (
+    "📩 Отправить сообщение в поддержку\n\n"
+    "Мы отвечаем в рабочее время в течение 4 часов.\n\n"
+    "Как вас зовут?"
+)
+TG_SUPPORT_ASK_EMAIL_MSG = "Ваш email:"
+TG_SUPPORT_ASK_TG_LOGIN_MSG = (
+    "Ваш telegram (необязательно). Если хотите пропустить этот шаг — отправьте «-»."
+)
+TG_SUPPORT_ASK_MESSAGE_MSG = "Опишите ваш вопрос или проблему:"
+TG_SUPPORT_INVALID_EMAIL_MSG = (
+    "❗Похоже, это не похоже на email. Попробуйте ещё раз, например: name@example.com"
+)
+TG_SUPPORT_CANCELLED_MSG = "Отправка сообщения в поддержку отменена."
+TG_SUPPORT_NOTHING_TO_CANCEL_MSG = "Сейчас нет активной заявки, которую можно было бы отменить."
+TG_SUPPORT_SUCCESS_MSG = (
+    "✅ Спасибо! Ваша заявка принята, мы ответим вам в рабочее время в течение 4 часов."
+)

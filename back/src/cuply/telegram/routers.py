@@ -1,5 +1,5 @@
 """Routers for interaction with Telegram."""
-from fastapi import Depends, APIRouter
+from fastapi import Depends, APIRouter, BackgroundTasks
 from starlette import status
 from starlette.requests import Request
 from starlette.responses import Response
@@ -131,8 +131,10 @@ async def webhook(
         tg_auth_token: str,
         request: Request,
         uow: UOWDepAsync,
+        background_tasks: BackgroundTasks,
 ):
-    """Вебхук бота верификации (@cuply_support_bot): только /start TOKEN для привязки аккаунта."""
+    """Вебхук бота верификации (@cuply_support_bot): /start TOKEN для привязки аккаунта,
+    а также команда /support для отправки заявки в поддержку прямо из бота."""
     telegram_service = TelegramService(token=config.ConfigEnv.TELEGRAM_BOT_TOKEN)
     verification_service = TelegramTokenVerifierService()
 
@@ -150,9 +152,30 @@ async def webhook(
         return Response(status_code=status.HTTP_200_OK)
 
     chat_id, username, message = extracted
+    message = message or ""
 
     async def process():
         async with uow:
+            if message == "/cancel":
+                await command_handler_service.handle_support_cancel_command(uow, chat_id=chat_id)
+                return
+
+            if message == "/support":
+                await command_handler_service.handle_support_command(uow, chat_id=chat_id)
+                return
+
+            # Если у чата есть активная форма заявки — любое следующее сообщение
+            # трактуем как ответ на текущий шаг формы, а не как обычную команду.
+            handled = await command_handler_service.handle_support_message(
+                uow,
+                background_tasks=background_tasks,
+                chat_id=chat_id,
+                username=username,
+                text=message,
+            )
+            if handled:
+                return
+
             if message.startswith("/start "):
                 token = message.split(" ")[1]
                 await command_handler_service.handle_verification_start_command(
