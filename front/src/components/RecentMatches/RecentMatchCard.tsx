@@ -2,11 +2,14 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { RecentSeriesModel } from "@/shared/types/models/Series";
 import { getSeriesScore } from "@/components/SeriesCard/getSeriesScore";
+import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import s from "./RecentMatchCard.module.scss";
 
 export interface RecentMatchCardProps {
     series: RecentSeriesModel;
 }
+
+const LOGO_SIZE = 24;
 
 export const RecentMatchCard = ({ series }: RecentMatchCardProps) => {
     const score = useMemo(
@@ -15,9 +18,9 @@ export const RecentMatchCard = ({ series }: RecentMatchCardProps) => {
                 series.gamer1_score ?? undefined,
                 series.gamer2_score ?? undefined,
                 undefined,
-                null,
+                series.matches,
             ),
-        [series.gamer1_score, series.gamer2_score],
+        [series.gamer1_score, series.gamer2_score, series.matches],
     );
 
     return (
@@ -28,6 +31,13 @@ export const RecentMatchCard = ({ series }: RecentMatchCardProps) => {
             <span className={s.tournamentName}>{series.tournament_name}</span>
             <div className={s.body}>
                 <div className={`${s.player} ${s.playerLeft}`}>
+                    {series.team1 && (
+                        <TeamLogo
+                            size={LOGO_SIZE}
+                            team={series.team1}
+                            className={s.teamLogo}
+                        />
+                    )}
                     <span className={s.login}>
                         {series.gamer1?.login ?? "—"}
                     </span>
@@ -38,6 +48,13 @@ export const RecentMatchCard = ({ series }: RecentMatchCardProps) => {
                     <span>{Array.isArray(score) ? score[1] : "—"}</span>
                 </div>
                 <div className={`${s.player} ${s.playerRight}`}>
+                    {series.team2 && (
+                        <TeamLogo
+                            size={LOGO_SIZE}
+                            team={series.team2}
+                            className={s.teamLogo}
+                        />
+                    )}
                     <span className={s.login}>
                         {series.gamer2?.login ?? "—"}
                     </span>

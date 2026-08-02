@@ -87,7 +87,9 @@ class SeriesModelAsyncRepo(BaseAsyncRepo):
     async def get_recent_played_series(self, limit: int = 5):
         """Возвращает последние N сыгранных серий across всех турниров, для блока
         "Последние матчи" на главной странице. Загружает только то, что нужно
-        для лёгкой карточки: игроков и турнир."""
+        для лёгкой карточки: игроков, их команды (для логотипов), турнир и матчи
+        с результатом (нужны, чтобы корректно посчитать счёт для серий из одной
+        игры, см. getSeriesScore на фронте)."""
         query = (
             select(SeriesModel)
             .filter(SeriesModel.status == SeriesStatus.PLAYED)
@@ -102,7 +104,22 @@ class SeriesModelAsyncRepo(BaseAsyncRepo):
                     joinedload(AccountModel.game),
                     joinedload(AccountModel.platform),
                 ),
+                joinedload(SeriesModel.participant1).joinedload(
+                    TournamentRegisteredUserModel.team
+                ).options(
+                    joinedload(TeamModel.image),
+                    joinedload(TeamModel.game),
+                ),
+                joinedload(SeriesModel.participant2).joinedload(
+                    TournamentRegisteredUserModel.team
+                ).options(
+                    joinedload(TeamModel.image),
+                    joinedload(TeamModel.game),
+                ),
                 joinedload(SeriesModel.tournament),
+                selectinload(SeriesModel.matches).options(
+                    selectinload(MatchModel.result)
+                ),
             )
             .order_by(SeriesModel.updated_at.desc())
             .limit(limit)

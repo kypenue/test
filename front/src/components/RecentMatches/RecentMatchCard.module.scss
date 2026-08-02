@@ -36,14 +36,23 @@
 .player {
     flex: 1 1 0;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .playerLeft {
+    align-items: flex-start;
     text-align: left;
 }
 
 .playerRight {
+    align-items: flex-end;
     text-align: right;
+}
+
+.teamLogo {
+    flex-shrink: 0;
 }
 
 .login {

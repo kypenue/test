@@ -68,9 +68,13 @@ class RecentSeriesReadSchema(BaseModel):
     gamer1: Optional[AccountReadSchema]
     gamer2: Optional[AccountReadSchema]
 
+    team1: Optional[TeamShortReadSchema]
+    team2: Optional[TeamShortReadSchema]
+
     tournament_id: int
     tournament_name: str
 
+    matches: List[MatchFullReadSchema]
     updated_at: datetime.datetime
 
     model_config = ConfigDict(from_attributes=True)

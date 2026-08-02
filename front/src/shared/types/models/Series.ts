@@ -1,5 +1,6 @@
 import {
     CreatorModel,
+    MatchInSeries,
     NewParticipant,
     Participant,
     Series,
@@ -146,7 +147,10 @@ export interface RecentSeriesModel {
     gamer2_score: number | null;
     gamer1: MatchPlayerModel | null;
     gamer2: MatchPlayerModel | null;
+    team1: TeamModel | null;
+    team2: TeamModel | null;
     tournament_id: number;
     tournament_name: string;
+    matches: MatchInSeries[];
     updated_at: string;
 }

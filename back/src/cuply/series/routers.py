@@ -252,7 +252,7 @@ async def get_all_user_series(
 )
 async def get_recent_played_series(
     uow: UOWDepAsync,
-    limit: int = Query(5, ge=1, le=20),
+    limit: int = Query(6, ge=1, le=20),
 ):
     """ Get the most recently played series across all tournaments, for the homepage. """
     async with uow:

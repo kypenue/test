@@ -102,8 +102,11 @@ class SeriesService:
                 "gamer2_score": series.gamer2_score,
                 "gamer1": series.gamer1,
                 "gamer2": series.gamer2,
+                "team1": series.participant1.team if series.participant1 else None,
+                "team2": series.participant2.team if series.participant2 else None,
                 "tournament_id": series.tournament_id,
                 "tournament_name": series.tournament.name if series.tournament else "",
+                "matches": series.matches,
                 "updated_at": series.updated_at,
             })
             for series in series_list
