@@ -56,6 +56,26 @@ class AccountWithTeamReadSchema(AccountReadSchema):
         return TeamShortReadSchema.model_validate(team) if team else None
 
 
+class RecentSeriesReadSchema(BaseModel):
+    """ Lightweight schema for the "recent matches" block on the homepage. """
+    id: UUID
+
+    status: SeriesStatus
+
+    gamer1_score: Optional[int]
+    gamer2_score: Optional[int]
+
+    gamer1: Optional[AccountReadSchema]
+    gamer2: Optional[AccountReadSchema]
+
+    tournament_id: int
+    tournament_name: str
+
+    updated_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class SeriesReadSchema(BaseModel):
     id: UUID
 

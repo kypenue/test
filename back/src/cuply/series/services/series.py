@@ -5,7 +5,7 @@ from cuply.auth.models import UserModel
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.series.filters.series import SeriesModelFilter
 from cuply.series.models import SeriesModel, SeriesStatus
-from cuply.series.schemas.series import SeriesReadSchema
+from cuply.series.schemas.series import SeriesReadSchema, RecentSeriesReadSchema
 
 
 class SeriesService:
@@ -85,6 +85,29 @@ class SeriesService:
             query=query,
         )
         return await paginator.get_result()
+
+    async def get_recent_played_series(
+        self,
+        uow: AsyncUnitOfWork,
+        limit: int = 5,
+    ) -> List[RecentSeriesReadSchema]:
+        """Последние N сыгранных матчей across всех турниров, для блока
+        "Последние матчи" на главной странице."""
+        series_list = await uow.series.get_recent_played_series(limit=limit)
+        return [
+            RecentSeriesReadSchema.model_validate({
+                "id": series.id,
+                "status": series.status,
+                "gamer1_score": series.gamer1_score,
+                "gamer2_score": series.gamer2_score,
+                "gamer1": series.gamer1,
+                "gamer2": series.gamer2,
+                "tournament_id": series.tournament_id,
+                "tournament_name": series.tournament.name if series.tournament else "",
+                "updated_at": series.updated_at,
+            })
+            for series in series_list
+        ]
 
     async def get_all_series_paginated(
         self,

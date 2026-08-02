@@ -1,0 +1,77 @@
+.card {
+    background-color: #22195A;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid #6122E04D;
+    display: block;
+    position: relative;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: #6122E0;
+    }
+}
+
+.tournamentName {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    font-size: 11px;
+    color: grey;
+    max-width: calc(100% - 32px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 20px;
+    flex-wrap: nowrap;
+}
+
+.player {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.playerLeft {
+    text-align: left;
+}
+
+.playerRight {
+    text-align: right;
+}
+
+.login {
+    font-size: 14px;
+    color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+.score {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--score-board), sans-serif;
+    font-size: 20px;
+    color: white;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    .login {
+        font-size: 13px;
+    }
+
+    .score {
+        font-size: 16px;
+    }
+}

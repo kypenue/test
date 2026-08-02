@@ -11,8 +11,10 @@ import {
     GetOpponentMarkArgs,
     GetOpponentMarkResponse,
     GetPreviousSeriesOfUsersArgs,
+    GetRecentSeriesArgs,
     MatchModel,
     MatchRequestArgs,
+    RecentSeriesModel,
     SeriesForecastBetResponse,
     SeriesOfTournamentUsersRequestArgs,
     SeriesRequestArgs,
@@ -127,6 +129,13 @@ const seriesApi = api
                 }),
                 providesTags: ["SERIES_PERSONAL"],
             }),
+            getRecentSeries: build.query<Array<RecentSeriesModel>, GetRecentSeriesArgs | void>({
+                query: (args) => ({
+                    url: `/tournaments/series/recent`,
+                    params: { limit: args?.limit ?? 5 },
+                }),
+                providesTags: ["SERIES_ALL"],
+            }),
             getPreviousSeriesOfUsers: build.query<
                 PaginatedResponse<Array<InnerSeries>>,
                 GetPreviousSeriesOfUsersArgs
@@ -178,6 +187,7 @@ export const {
     useSetOpponentMarkMutation,
     useUpdateMatchResultsMutation,
     useGetCurrentTournamentUserSeriesQuery,
+    useGetRecentSeriesQuery,
     useGetPreviousSeriesOfUsersQuery,
     useGetSeriesBetStatusQuery,
     useCreateForecastBetMutation,

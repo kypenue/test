@@ -8,6 +8,7 @@ import { FeaturedTournaments } from "@/components/FeaturedTournaments";
 import { ChoiceSideSection } from "@/components/ChoiceSideSection";
 import { SupportCard } from "@/components/SupportCard";
 import { PopularSpaces } from "@/components/PopularSpaces";
+import { RecentMatches } from "@/components/RecentMatches";
 
 export default function Home() {
     return (
@@ -19,6 +20,9 @@ export default function Home() {
                 actionLabel="Смотреть все"
             >
                 <FeaturedTournaments />
+            </HomeSection>
+            <HomeSection title="Последние матчи">
+                <RecentMatches />
             </HomeSection>
             <HomeSection
                 title="Популярные пространства"

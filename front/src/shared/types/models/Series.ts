@@ -134,3 +134,19 @@ export interface SeriesForecastBetResponse {
     series: Series;
     winner: MatchPlayerModel;
 }
+
+export interface GetRecentSeriesArgs {
+    limit?: number;
+}
+
+export interface RecentSeriesModel {
+    id: string;
+    status: string;
+    gamer1_score: number | null;
+    gamer2_score: number | null;
+    gamer1: MatchPlayerModel | null;
+    gamer2: MatchPlayerModel | null;
+    tournament_id: number;
+    tournament_name: string;
+    updated_at: string;
+}

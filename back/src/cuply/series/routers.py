@@ -20,6 +20,7 @@ from cuply.series.filters.forecast_competition import ForecastCompetitionBetFilt
 from cuply.series.filters.series import SeriesModelFilter
 from cuply.series.schemas.forecast_comptetition import ForecastCompetitionBetWriteSchema, \
     CurrentUserForecastCompetitionBetReadSchema
+from cuply.series.schemas.series import RecentSeriesReadSchema
 from cuply.series.services.feedback import SeriesFeedbackService
 from cuply.series.schemas.feedback import (
     SeriesFeedbackReadSchema,
@@ -242,6 +243,20 @@ async def get_all_user_series(
             tournament_id=tournament_id,
         )
 
+    return result
+
+
+@router.get(
+    "/series/recent",
+    response_model=List[RecentSeriesReadSchema],
+)
+async def get_recent_played_series(
+    uow: UOWDepAsync,
+    limit: int = Query(5, ge=1, le=20),
+):
+    """ Get the most recently played series across all tournaments, for the homepage. """
+    async with uow:
+        result = await series_service.get_recent_played_series(uow, limit=limit)
     return result
 
 
