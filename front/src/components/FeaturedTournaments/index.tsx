@@ -1,21 +1,13 @@
 import { useGetTournamentsQuery } from "@/services/Tournament/tournament";
 import { TODAY } from "@/shared/lib/dayjs";
-import { sliderSettings } from "@/components/FeaturedTournaments/sliderSettings";
-import { Carousel, Col, Empty, Row, Skeleton, Typography } from "antd";
+import { Col, Empty, Row, Skeleton, Typography } from "antd";
 import { TournamentMiniCard } from "@/components/TournamentMiniCard";
-import SkeletonInput from "antd/es/skeleton/Input";
 import Link from "next/link";
 import s from "./style.module.scss";
-import { useRef } from "react";
-import type { CarouselRef } from "antd/es/carousel";
-import { clsx } from "clsx";
 
 const FEATURED_TOURNAMENTS_LIMIT = 3;
 
 export const FeaturedTournaments = () => {
-    const carouselRef = useRef<CarouselRef>(null);
-    const wheelLockRef = useRef(false);
-
     const { currentData: tournaments, isLoading } = useGetTournamentsQuery({
         page: 1,
         per_page: FEATURED_TOURNAMENTS_LIMIT,
@@ -29,38 +21,33 @@ export const FeaturedTournaments = () => {
         FEATURED_TOURNAMENTS_LIMIT,
     );
     const mockedTournaments = activeTournaments ?? [];
-    const limitSlides = mockedTournaments.length > 0 && mockedTournaments.length < 3;
 
     return (
         <>
             {isLoading && (
                 <div className={s.wrapper}>
-                    <div className={s.skeletonRow}>
-                        <Row gutter={16}>
-                            <Col xs={24} sm={12}>
-                                <Skeleton />
-                            </Col>
-                            <Col xs={24} sm={12}>
-                                <Skeleton />
-                            </Col>
-                        </Row>
-                    </div>
+                    <Row gutter={[16, 16]}>
+                        <Col xs={24} sm={12} lg={8}>
+                            <Skeleton active />
+                        </Col>
+                        <Col xs={24} sm={12} lg={8}>
+                            <Skeleton active />
+                        </Col>
+                        <Col xs={0} lg={8}>
+                            <Skeleton active />
+                        </Col>
+                    </Row>
                 </div>
             )}
-            {mockedTournaments.length > 0 && (
+            {!isLoading && mockedTournaments.length > 0 && (
                 <div className={s.wrapper}>
-                    <div className={clsx(s.bleed, limitSlides && s.limitSlides)}>
-                        <div>
-                            <Carousel ref={carouselRef} {...sliderSettings}>
-                                {mockedTournaments.map((item, index) => (
-                                    <TournamentMiniCard
-                                        tournament={item}
-                                        key={`${item.id}-${index}`}
-                                    />
-                                ))}
-                            </Carousel>
-                        </div>
-                    </div>
+                    <Row gutter={[16, 16]}>
+                        {mockedTournaments.map((item) => (
+                            <Col key={item.id} xs={24} sm={12} lg={8}>
+                                <TournamentMiniCard tournament={item} />
+                            </Col>
+                        ))}
+                    </Row>
                 </div>
             )}
             {!isLoading && activeTournaments?.length === 0 && (
