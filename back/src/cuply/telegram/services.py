@@ -7,7 +7,7 @@ from typing import List, Optional
 import pytz
 import telegram
 from fastapi import BackgroundTasks
-from telegram import ReplyKeyboardMarkup
+from telegram import ReplyKeyboardMarkup, ReplyKeyboardRemove
 from telegram.request import HTTPXRequest
 
 import config
@@ -275,6 +275,14 @@ class TelegramCommandHandlerService:
                 disable_web_page_preview=True
             )
 
+    @staticmethod
+    def _support_cancel_keyboard() -> ReplyKeyboardMarkup:
+        return ReplyKeyboardMarkup(
+            [[constants.TG_SUPPORT_CANCEL_BUTTON]],
+            resize_keyboard=True,
+            one_time_keyboard=False,
+        )
+
     async def handle_support_command(self, uow: AsyncUnitOfWork, chat_id: int):
         """Запускает форму заявки в поддержку (команда /support)."""
         existing = await uow.telegram_support_session_repo.find_one(chat_id=chat_id)
@@ -291,15 +299,17 @@ class TelegramCommandHandlerService:
         await self.telegram_service.send_message(
             chat_id=chat_id,
             message=constants.TG_SUPPORT_INTRO_MSG,
+            reply_markup=self._support_cancel_keyboard(),
         )
 
     async def handle_support_cancel_command(self, uow: AsyncUnitOfWork, chat_id: int):
-        """Отменяет текущую форму заявки в поддержку (команда /cancel)."""
+        """Отменяет текущую форму заявки в поддержку (команда /cancel или кнопка "Отменить")."""
         session = await uow.telegram_support_session_repo.find_one(chat_id=chat_id)
         if not session:
             await self.telegram_service.send_message(
                 chat_id=chat_id,
                 message=constants.TG_SUPPORT_NOTHING_TO_CANCEL_MSG,
+                reply_markup=ReplyKeyboardRemove(),
             )
             return
 
@@ -309,6 +319,7 @@ class TelegramCommandHandlerService:
         await self.telegram_service.send_message(
             chat_id=chat_id,
             message=constants.TG_SUPPORT_CANCELLED_MSG,
+            reply_markup=ReplyKeyboardRemove(),
         )
 
     async def handle_support_message(
@@ -330,26 +341,44 @@ class TelegramCommandHandlerService:
 
         text = (text or "").strip()
 
+        if text == constants.TG_SUPPORT_CANCEL_BUTTON:
+            await self.handle_support_cancel_command(uow, chat_id=chat_id)
+            return True
+
         if session.step == "name":
             if not text:
-                await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_INTRO_MSG)
+                await self.telegram_service.send_message(
+                    chat_id=chat_id,
+                    message=constants.TG_SUPPORT_INTRO_MSG,
+                    reply_markup=self._support_cancel_keyboard(),
+                )
                 return True
 
             await uow.telegram_support_session_repo.edit_one(session.id, {"name": text, "step": "email"})
             await uow.commit()
-            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_EMAIL_MSG)
+            await self.telegram_service.send_message(
+                chat_id=chat_id,
+                message=constants.TG_SUPPORT_ASK_EMAIL_MSG,
+                reply_markup=self._support_cancel_keyboard(),
+            )
             return True
 
         if session.step == "email":
             if not EMAIL_REGEX.match(text):
                 await self.telegram_service.send_message(
-                    chat_id=chat_id, message=constants.TG_SUPPORT_INVALID_EMAIL_MSG,
+                    chat_id=chat_id,
+                    message=constants.TG_SUPPORT_INVALID_EMAIL_MSG,
+                    reply_markup=self._support_cancel_keyboard(),
                 )
                 return True
 
             await uow.telegram_support_session_repo.edit_one(session.id, {"email": text, "step": "tg_login"})
             await uow.commit()
-            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_TG_LOGIN_MSG)
+            await self.telegram_service.send_message(
+                chat_id=chat_id,
+                message=constants.TG_SUPPORT_ASK_TG_LOGIN_MSG,
+                reply_markup=self._support_cancel_keyboard(),
+            )
             return True
 
         if session.step == "tg_login":
@@ -358,12 +387,20 @@ class TelegramCommandHandlerService:
                 session.id, {"tg_login": tg_login, "step": "message"},
             )
             await uow.commit()
-            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_MESSAGE_MSG)
+            await self.telegram_service.send_message(
+                chat_id=chat_id,
+                message=constants.TG_SUPPORT_ASK_MESSAGE_MSG,
+                reply_markup=self._support_cancel_keyboard(),
+            )
             return True
 
         if session.step == "message":
             if not text:
-                await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_ASK_MESSAGE_MSG)
+                await self.telegram_service.send_message(
+                    chat_id=chat_id,
+                    message=constants.TG_SUPPORT_ASK_MESSAGE_MSG,
+                    reply_markup=self._support_cancel_keyboard(),
+                )
                 return True
 
             from cuply.feedback.services import FeedbackService  # локальный импорт: разрывает цикл telegram<->feedback
@@ -381,7 +418,11 @@ class TelegramCommandHandlerService:
             await uow.telegram_support_session_repo.delete_one(session.id)
             await uow.commit()
 
-            await self.telegram_service.send_message(chat_id=chat_id, message=constants.TG_SUPPORT_SUCCESS_MSG)
+            await self.telegram_service.send_message(
+                chat_id=chat_id,
+                message=constants.TG_SUPPORT_SUCCESS_MSG,
+                reply_markup=ReplyKeyboardRemove(),
+            )
             return True
 
         # Неизвестное/битое состояние — сбрасываем сессию, чтобы не залипать в форме навсегда.

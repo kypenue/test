@@ -63,3 +63,4 @@ TG_SUPPORT_NOTHING_TO_CANCEL_MSG = "Сейчас нет активной зая�
 TG_SUPPORT_SUCCESS_MSG = (
     "✅ Спасибо! Ваша заявка принята, мы ответим вам в рабочее время в течение 4 часов."
 )
+TG_SUPPORT_CANCEL_BUTTON = "❌ Отменить"

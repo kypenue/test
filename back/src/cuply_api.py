@@ -148,6 +148,26 @@ if worker_id == 0 and ConfigEnv.TELEGRAM_BOT_TOKEN:
                 await asyncio.sleep(5)
 
 
+if worker_id == 0 and ConfigEnv.TELEGRAM_GAMES_BOT_TOKEN:
+    @cuply_app.on_event("startup")
+    async def set_telegram_bot_commands():
+        """Регистрирует список команд в синем меню @cuply_bot (значок "/" рядом
+        с полем ввода), чтобы /support и другие команды были на виду у пользователя."""
+        from telegram import BotCommand
+        from cuply.telegram.services import TelegramService
+
+        telegram_service = TelegramService(token=ConfigEnv.TELEGRAM_GAMES_BOT_TOKEN)
+        try:
+            await telegram_service.bot.set_my_commands([
+                BotCommand("start", "Начать / привязать аккаунт"),
+                BotCommand("games", "Мои игры"),
+                BotCommand("support", "Написать в поддержку"),
+                BotCommand("cancel", "Отменить текущее действие"),
+            ])
+        except telegram.error.TelegramError:
+            cuply_logger.exception("Cannot set telegram bot commands")
+
+
 for router in all_routers:
     cuply_app.include_router(router)
 cuply_app.mount(API_PREFIX_V1, cuply_app)
