@@ -78,6 +78,7 @@ async def get_tournaments(
     uow: UOWDepAsync,
     filter_instance: TournamentFilter = FilterDepends(TournamentFilter),
     show_recommended: Optional[bool] = Query(None),
+    show_featured: Optional[bool] = Query(None),
     show_my: Optional[bool] = Query(None),
     can_manage: Optional[bool] = Query(None),
     page: int = Query(1, ge=0),
@@ -91,6 +92,7 @@ async def get_tournaments(
         result = await tournament_service.get_all_paginated(
             uow,
             show_recommended=show_recommended,
+            show_featured=show_featured,
             show_my=show_my,
             can_manage=can_manage,
             page=page,

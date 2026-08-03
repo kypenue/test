@@ -10,19 +10,24 @@ import { useRef } from "react";
 import type { CarouselRef } from "antd/es/carousel";
 import { clsx } from "clsx";
 
+const FEATURED_TOURNAMENTS_LIMIT = 3;
+
 export const FeaturedTournaments = () => {
     const carouselRef = useRef<CarouselRef>(null);
     const wheelLockRef = useRef(false);
 
     const { currentData: tournaments, isLoading } = useGetTournamentsQuery({
         page: 1,
-        per_page: 10,
+        per_page: FEATURED_TOURNAMENTS_LIMIT,
         //tournament_end__gte: TODAY,
         lifecycle_status__in: [1, 2, 3, 4, 7, 8],
-        show_recommended: true,
+        show_featured: true,
     });
 
-    const activeTournaments = tournaments?.payload?.slice(0, 10);
+    const activeTournaments = tournaments?.payload?.slice(
+        0,
+        FEATURED_TOURNAMENTS_LIMIT,
+    );
     const mockedTournaments = activeTournaments ?? [];
     const limitSlides = mockedTournaments.length > 0 && mockedTournaments.length < 3;
 
@@ -58,18 +63,16 @@ export const FeaturedTournaments = () => {
                     </div>
                 </div>
             )}
-            {activeTournaments?.length === 0 && (
+            {!isLoading && activeTournaments?.length === 0 && (
                 <div className={s.wrapper}>
                     <Empty
                         imageStyle={{ height: "fit-content" }}
                         image={<Typography.Title>🍃</Typography.Title>}
-                        description={
-                            "                        Активных рейтинговых турниров пока что нет\n"
-                        }
+                        description="В данный момент не проводится ни одного турнира"
                     >
-                        Но если вам хочется посоревноваться, можно найти
-                        пользовательские в нашем{" "}
-                        <Link href={"/tournaments"}>каталоге</Link>
+                        Но вы можете стать первым — создайте свой турнир в
+                        нашем{" "}
+                        <Link href={"/tournaments/create"}>конструкторе</Link>
                     </Empty>
                 </div>
             )}

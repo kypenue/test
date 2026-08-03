@@ -211,6 +211,30 @@ class TournamentAsyncRepo(BaseAsyncRepo):
             )
         )
 
+    def get_featured_tournaments_query(self, *filters):
+        """Турниры для блока "Актуальные турниры" на главной: активные (не
+        завершённые и не архивные), с приоритетом платных/рейтинговых —
+        пользовательские (FREE) идут следом, только если рейтинговых не хватает
+        на лимит (ограничение по количеству накладывается пагинатором сверху)."""
+        is_paid = TournamentModel.payment_type.in_([
+            TournamentPaymentType.PAYED,
+            TournamentPaymentType.PAYED_COMMUNITY,
+        ])
+        return (
+            self.get_full_tournament_query(*filters)
+            .filter(
+                TournamentModel.lifecycle_status.notin_([
+                    LifecycleTournamentStatus.TOURNAMENT_ENDED,
+                    LifecycleTournamentStatus.TOURNAMENT_ARCHIVED,
+                ]),
+            )
+            .order_by(
+                sqlalchemy.case((is_paid, 0), else_=1),
+                TournamentModel.is_primary,
+                TournamentModel.created_at,
+            )
+        )
+
     async def find_all_in_ids(self, ids: list[int]):
         """
         Новый удобный метод, где сразу подгружаем все связи.

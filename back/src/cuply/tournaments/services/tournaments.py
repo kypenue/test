@@ -100,6 +100,7 @@ class TournamentService:
         self,
         uow: AsyncUnitOfWork,
         show_recommended: Optional[bool],
+        show_featured: Optional[bool],
         show_my: Optional[bool],
         can_manage: Optional[bool],
         page: int,
@@ -124,6 +125,8 @@ class TournamentService:
         query = None
         if show_recommended is True:
             query = uow.tournament_repo.get_recommended_tournaments_query()
+        if show_featured is True:
+            query = uow.tournament_repo.get_featured_tournaments_query()
         if show_my is True:
             query = uow.tournament_repo.get_my_tournaments_query(user=user)
         if can_manage is True:

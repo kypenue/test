@@ -330,6 +330,7 @@ export type TournamentListRequestArgs = PaginatedRequest<{
     lifecycle_status__neq?: number;
     lifecycle_status__in?: Array<number>;
     show_recommended?: boolean;
+    show_featured?: boolean;
     show_my?: boolean;
     community_id?: string;
     can_manage?: boolean;
