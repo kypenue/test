@@ -345,7 +345,7 @@ export const HeaderMenu = () => {
                         )}
                         <a
                             className={s.drawerTelegram}
-                            href="https://t.me/cuply_support_bot"
+                            href="https://t.me/cuply_bot"
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Telegram поддержка"

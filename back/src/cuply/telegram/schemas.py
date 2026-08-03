@@ -19,7 +19,12 @@ class TelegramTokenVerifierReadSchema(BaseModel):
 
     @field_validator("full_link", mode="before")
     def generate_is_registered(cls, value, info: FieldValidationInfo):
-        return f"{config.ConfigEnv.TELEGRAM_SERVER_URL}/{config.ConfigEnv.TELEGRAM_BOT_NAME}?start={info.data['token']}"
+        # Верификация и /support теперь обслуживаются @cuply_bot (единый games-webhook),
+        # поэтому ссылка ведёт на TELEGRAM_GAMES_BOT_NAME, а не на старый support-бот.
+        return (
+            f"{config.ConfigEnv.TELEGRAM_SERVER_URL}/"
+            f"{config.ConfigEnv.TELEGRAM_GAMES_BOT_NAME}?start={info.data['token']}"
+        )
 
 
 class UserSetTelegramLoginSchema(BaseModel):

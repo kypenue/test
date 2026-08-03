@@ -127,7 +127,7 @@ const CTA = () => {
                                         type="default"
                                         size="large"
                                         className="option-card__button--neutral"
-                                        href="https://t.me/cuply_support_bot"
+                                        href="https://t.me/cuply_bot"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >

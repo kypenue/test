@@ -39,7 +39,7 @@ export const TelegramButton = () => {
                 <FloatButton
                     type="primary"
                     style={{ insetInlineEnd: 164 }}
-                    href="https://t.me/cuply_support_bot"
+                    href="https://t.me/cuply_bot"
                     icon={<SettingOutlined />}
                 />{" "}
             </Tooltip>

@@ -126,16 +126,23 @@ async def _handle_telegram_errors(coro, telegram_service: TelegramService, chat_
             cuply_logger.exception("Unexpected error when sending error message to Telegram")
 
 
-@router.post("/webhook/{tg_auth_token}")
-async def webhook(
+@router.post("/games-webhook/{tg_auth_token}")
+async def games_webhook(
         tg_auth_token: str,
         request: Request,
         uow: UOWDepAsync,
         background_tasks: BackgroundTasks,
 ):
-    """Вебхук бота верификации (@cuply_support_bot): /start TOKEN для привязки аккаунта,
-    а также команда /support для отправки заявки в поддержку прямо из бота."""
-    telegram_service = TelegramService(token=config.ConfigEnv.TELEGRAM_BOT_TOKEN)
+    """Единый вебхук бота @cuply_bot: верификация аккаунта (/start TOKEN),
+    приветствие (/start), заявка в поддержку (/support, /cancel), игры (/games).
+
+    Ранее верификация и /support обслуживались отдельным ботом @cuply_support_bot
+    через /webhook, но из-за нестабильной сети до его вебхука (Connection timed
+    out со стороны Telegram) весь функционал перенесён на @cuply_bot, который
+    отвечает стабильно."""
+    telegram_service = TelegramService(
+        token=config.ConfigEnv.TELEGRAM_GAMES_BOT_TOKEN or config.ConfigEnv.TELEGRAM_BOT_TOKEN
+    )
     verification_service = TelegramTokenVerifierService()
 
     command_handler_service = TelegramCommandHandlerService(
@@ -144,7 +151,7 @@ async def webhook(
         series_service=SeriesService(),
     )
 
-    if tg_auth_token != config.ConfigEnv.TELEGRAM_AUTH_TOKEN:
+    if tg_auth_token != config.ConfigEnv.TELEGRAM_GAMES_AUTH_TOKEN:
         return Response(status_code=status.HTTP_200_OK)
 
     extracted = await _extract_message_data(request, telegram_service)
@@ -182,45 +189,6 @@ async def webhook(
                     uow, token=token, username=username, chat_id=chat_id,
                 )
             elif message == "/start":
-                await command_handler_service.handle_welcome_start_command(
-                    uow, username=username, chat_id=chat_id,
-                )
-
-    await _handle_telegram_errors(process(), telegram_service, chat_id, username)
-
-    return Response(status_code=status.HTTP_200_OK)
-
-
-@router.post("/games-webhook/{tg_auth_token}")
-async def games_webhook(
-        tg_auth_token: str,
-        request: Request,
-        uow: UOWDepAsync,
-):
-    """Вебхук бота игр/турниров (@cuply_bot): приветствие, /games и кнопка 'Мои игры'."""
-    telegram_service = TelegramService(
-        token=config.ConfigEnv.TELEGRAM_GAMES_BOT_TOKEN or config.ConfigEnv.TELEGRAM_BOT_TOKEN
-    )
-    verification_service = TelegramTokenVerifierService()
-
-    command_handler_service = TelegramCommandHandlerService(
-        verifier_service=verification_service,
-        telegram_service=telegram_service,
-        series_service=SeriesService(),
-    )
-
-    if tg_auth_token != config.ConfigEnv.TELEGRAM_GAMES_AUTH_TOKEN:
-        return Response(status_code=status.HTTP_200_OK)
-
-    extracted = await _extract_message_data(request, telegram_service)
-    if extracted is None:
-        return Response(status_code=status.HTTP_200_OK)
-
-    chat_id, username, message = extracted
-
-    async def process():
-        async with uow:
-            if message == "/start":
                 await command_handler_service.handle_welcome_start_command(
                     uow, username=username, chat_id=chat_id,
                 )

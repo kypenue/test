@@ -156,10 +156,10 @@ const Contact = () => {
                                         Поддержка
                                     </h4>
                                     <a
-                                        href="https://t.me/cuply_support_bot"
+                                        href="https://t.me/cuply_bot"
                                         className="contact__link-content-link contact__link-content-link--block"
                                     >
-                                        @cuply_support_bot
+                                        @cuply_bot
                                     </a>
                                 </div>
                             </div>

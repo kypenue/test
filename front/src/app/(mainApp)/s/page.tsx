@@ -18,7 +18,7 @@ const SpacesPage = () => {
                     Вы можете написать нам в{" "}
                     <a
                         style={{ color: "lightblue" }}
-                        href={`https://t.me/cuply_support_bot`}
+                        href={`https://t.me/cuply_bot`}
                         target={"_blank"}
                     >
                         Telegram

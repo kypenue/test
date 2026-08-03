@@ -23,7 +23,7 @@ const items: MenuProps["items"] = [
         key: "support",
         label: (
             <a
-                href="https://t.me/cuply_support_bot"
+                href="https://t.me/cuply_bot"
                 target="_blank"
                 rel="noopener noreferrer"
             >

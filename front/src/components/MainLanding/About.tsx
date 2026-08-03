@@ -88,7 +88,7 @@ const About = () => {
                                     gap: "0.5rem",
                                     marginTop: "1rem",
                                 }}
-                                href="https://t.me/cuply_support_bot"
+                                href="https://t.me/cuply_bot"
                                 icon={"👋"}
                             >
                                 Связаться с нами
