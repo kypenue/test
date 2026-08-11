@@ -24,6 +24,10 @@ GENERIC_CONTENT_TYPES = {
     "binary/octet-stream",
 }
 
+MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
+UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB, для чтения при загрузке
+S3_STREAM_CHUNK_SIZE = 64 * 1024  # 64 KB, для отдачи файлов из S3
+
 
 def _guess_content_type_from_bytes(head: bytes) -> Optional[str]:
     """Определяет image content-type по magic bytes, если S3 не хранит ContentType."""
@@ -49,6 +53,40 @@ class UploadService:
             endpoint_url=ConfigEnv.S3_ENDPOINT_URL
         )
         self.bucket = ConfigEnv.S3_BUCKET
+
+    @staticmethod
+    def _resolve_content_type_and_stream(result: dict, object_key: str, chunk_size: int = S3_STREAM_CHUNK_SIZE):
+        """
+        Определяет content-type и возвращает генератор чанков тела файла,
+        не читая файл целиком в память. Если ContentType из S3 отсутствует
+        и по расширению угадать не удалось — читает только первые 16 байт
+        для сниффинга по magic bytes, а затем "приклеивает" их обратно
+        к потоку, чтобы не потерять начало файла.
+        """
+        body = result["Body"]
+        content_type = result.get("ContentType")
+
+        if content_type and content_type.lower() not in GENERIC_CONTENT_TYPES:
+            def stream():
+                yield from body.iter_chunks(chunk_size=chunk_size)
+            return content_type, stream()
+
+        guessed_type, _ = mimetypes.guess_type(object_key)
+        if guessed_type:
+            def stream():
+                yield from body.iter_chunks(chunk_size=chunk_size)
+            return guessed_type, stream()
+
+        # Не смогли определить тип ни из S3, ни по расширению —
+        # читаем небольшой head-чанк и склеиваем его обратно с потоком.
+        head = body.read(16)
+        content_type = _guess_content_type_from_bytes(head) or content_type
+
+        def stream():
+            yield head
+            yield from body.iter_chunks(chunk_size=chunk_size)
+
+        return content_type, stream()
 
     # -----------------------------
     # Методы, которые работают c SyncUnitOfWork:
@@ -102,9 +140,18 @@ class UploadService:
         temp = NamedTemporaryFile(delete=False)
         try:
             try:
-                contents = file.file.read()
+                total_size = 0
                 with temp as f:
-                    f.write(contents)
+                    while chunk := file.file.read(UPLOAD_CHUNK_SIZE):
+                        total_size += len(chunk)
+                        if total_size > MAX_UPLOAD_SIZE:
+                            raise HTTPException(
+                                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                                detail=f"Файл слишком большой, максимум {MAX_UPLOAD_SIZE // (1024 * 1024)} МБ",
+                            )
+                        f.write(chunk)
+            except HTTPException:
+                raise
             except Exception as e:
                 cuply_logger.error(e)
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=UPLOAD_ERROR_MSG)
@@ -134,6 +181,8 @@ class UploadService:
                     content_category=content_category
                 )
             )
+        except HTTPException:
+            raise
         except Exception as e:
             cuply_logger.error(e)
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=UPLOAD_ERROR_MSG)
@@ -154,19 +203,11 @@ class UploadService:
             )
         try:
             result = self.s3_client.get_object(Bucket=self.bucket, Key=latest_profile_upload.object_key)
-            body_bytes = result["Body"].read()
-
-            content_type = result.get("ContentType")
-            if not content_type or content_type.lower() in GENERIC_CONTENT_TYPES:
-                guessed_type, _ = mimetypes.guess_type(latest_profile_upload.object_key)
-                content_type = (
-                    guessed_type
-                    or _guess_content_type_from_bytes(body_bytes[:16])
-                    or content_type
-                )
-
+            content_type, stream = self._resolve_content_type_and_stream(
+                result, object_key=latest_profile_upload.object_key
+            )
             return StreamingResponse(
-                content=iter([body_bytes]),
+                content=stream,
                 media_type=content_type,
             )
         except Exception as e:
@@ -195,19 +236,9 @@ class UploadService:
     async def download_static_file(self, object_key: str):
         try:
             result = self.s3_client.get_object(Bucket=self.bucket, Key=object_key)
-            body_bytes = result["Body"].read()
-
-            content_type = result.get("ContentType")
-            if not content_type or content_type.lower() in GENERIC_CONTENT_TYPES:
-                guessed_type, _ = mimetypes.guess_type(object_key)
-                content_type = (
-                    guessed_type
-                    or _guess_content_type_from_bytes(body_bytes[:16])
-                    or content_type
-                )
-
+            content_type, stream = self._resolve_content_type_and_stream(result, object_key=object_key)
             return StreamingResponse(
-                content=iter([body_bytes]),
+                content=stream,
                 media_type=content_type,
             )
         except Exception as e:
