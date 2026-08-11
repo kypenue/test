@@ -17,7 +17,8 @@ build/
 *.log
 
 # Env
-*.env
+.env
+back/.env
 
 # OS
 .DS_Store
