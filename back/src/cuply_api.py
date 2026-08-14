@@ -51,7 +51,7 @@ cuply_app.add_middleware(
 )
 
 
-worker_id = os.getpid() % (multiprocessing.cpu_count() * 2 + 1)
+worker_id = int(os.environ.get("GUNICORN_WORKER_ID", os.getpid() % (multiprocessing.cpu_count() * 2 + 1)))
 
 
 @cuply_app.exception_handler(Exception)
@@ -107,45 +107,56 @@ async def lifespan():
 
 if worker_id == 0 and ConfigEnv.TELEGRAM_BOT_TOKEN:
     @cuply_app.on_event("startup")
+    @repeat_every(seconds=300, logger=cuply_logger, wait_first=True)
     async def update_telegram_usernames():
+        """
+        Периодически синхронизирует tg_login пользователей с их актуальным
+        username в Telegram.
+
+        ВАЖНО: раньше это был `while True` прямо внутри startup-хука —
+        бесконечный цикл, создающий новый TelegramService (а значит новый
+        httpx-клиент/SSL-контекст) на каждого пользователя. Если Telegram
+        API отвечал медленно, это блокировало event loop воркера на
+        неопределённое время, что приводило к WORKER TIMEOUT в gunicorn,
+        рестарту воркера и повторению того же зависания по кругу.
+        Теперь это одиночный проход по всем пользователям, вызываемый
+        каждые 5 минут через @repeat_every, с одним переиспользуемым
+        клиентом и явными таймаутами внутри TelegramService.
+        """
         from cuply.telegram.services import TelegramService
         from cuply.auth.models import UserModel
 
-        while True:
-            users_data = []
+        telegram_service = TelegramService()
 
-            uow = AsyncUnitOfWork()
-            async with uow:
-                users = await uow.user_repo.get_full_users(UserModel.chat_id != None)
-                for user in users:
-                    users_data.append({
-                        'id': user.id,
-                        'tg_login': user.tg_login,
-                        'chat_id': user.chat_id,
+        uow = AsyncUnitOfWork()
+        async with uow:
+            users = await uow.user_repo.get_full_users(UserModel.chat_id != None)
+            users_data = [
+                {'id': user.id, 'tg_login': user.tg_login, 'chat_id': user.chat_id}
+                for user in users
+            ]
+
+        for user in users_data:
+            try:
+                username = await telegram_service.get_username_by_chat_id(user['chat_id'])
+            except telegram.error.TelegramError:
+                cuply_logger.exception(f"Cannot load username for user with id={user['id']}")
+                continue
+            except (telegram.error.TimedOut, telegram.error.RetryAfter):
+                cuply_logger.exception(f"Cannot load username for user with id={user['id']}")
+                await asyncio.sleep(60)
+                continue
+
+            if username and user['tg_login'] != username:
+                uow = AsyncUnitOfWork()
+                async with uow:
+                    cuply_logger.info(f'Update telegram login from "{user['tg_login']}" to "{username}"')
+                    await uow.user_repo.edit_one(user['id'], {
+                        'tg_login': username,
                     })
+                    await uow.commit()
 
-            for user in users_data:
-                try:
-                    telegram_service = TelegramService()
-                    username = await telegram_service.get_username_by_chat_id(user['chat_id'])
-                except telegram.error.TelegramError:
-                    cuply_logger.exception(f"Cannot load username for user with id={user['id']}")
-                    continue
-                except (telegram.error.TimedOut, telegram.error.RetryAfter):
-                    cuply_logger.exception(f"Cannot load username for user with id={user['id']}")
-                    await asyncio.sleep(60)
-                    continue
-
-                if username and user['tg_login'] != username:
-                    uow = AsyncUnitOfWork()
-                    async with uow:
-                        cuply_logger.info(f'Update telegram login from "{user['tg_login']}" to "{username}"')
-                        await uow.user_repo.edit_one(user['id'], {
-                            'tg_login': username,
-                        })
-                        await uow.commit()
-
-                await asyncio.sleep(5)
+            await asyncio.sleep(1)
 
 
 if worker_id == 0 and ConfigEnv.TELEGRAM_GAMES_BOT_TOKEN:

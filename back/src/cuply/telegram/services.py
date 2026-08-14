@@ -38,11 +38,19 @@ class TelegramService:
         self.token = token if token is not None else config.ConfigEnv.TELEGRAM_BOT_TOKEN
 
         proxy_url = getattr(config.ConfigEnv, "TELEGRAM_PROXY_URL", None)
+        # Явные таймауты: без них зависший/недоступный Telegram API может
+        # держать event loop воркера заблокированным неопределённо долго.
+        request_kwargs = dict(
+            connect_timeout=5.0,
+            read_timeout=10.0,
+            write_timeout=10.0,
+            pool_timeout=5.0,
+        )
         if proxy_url:
-            request = HTTPXRequest(proxy=proxy_url)
-            self.bot = telegram.Bot(token=self.token, request=request)
+            request = HTTPXRequest(proxy=proxy_url, **request_kwargs)
         else:
-            self.bot = telegram.Bot(token=self.token)
+            request = HTTPXRequest(**request_kwargs)
+        self.bot = telegram.Bot(token=self.token, request=request)
 
     async def send_message(self, chat_id: int, message: str, reply_markup=None, parse_mode: str = None,
                            disable_web_page_preview: bool = False, thread_id: Optional[int] = None):
