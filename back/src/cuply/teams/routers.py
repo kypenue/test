@@ -353,4 +353,11 @@ async def auction_websocket_endpoint(
                     "error_message": "Произошла непредвиденная ошибка",
                 })
     except WebSocketDisconnect:
+        pass
+    finally:
+        # Раньше disconnect вызывался только при штатном WebSocketDisconnect.
+        # Любое другое исключение (обрыв сети, RuntimeError на разорванном
+        # сокете и т.п.) пробрасывалось наружу без очистки, и WebSocket
+        # навсегда оставался висеть в manager.active_connections - это
+        # была основная причина утечки памяти в gunicorn-воркерах.
         manager.disconnect(tournament_id, websocket)

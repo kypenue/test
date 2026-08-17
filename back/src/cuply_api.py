@@ -70,6 +70,39 @@ def check_health():
     return {"message": "It is working"}
 
 
+@cuply_app.get("/debug/memory")
+def debug_memory(token: str = ""):
+    """
+    Временный диагностический эндпоинт для отладки утечки памяти.
+    Защищён простым токеном через ConfigEnv.DEBUG_MEMORY_TOKEN, чтобы
+    не торчать наружу без авторизации. Удалить после того, как утечка
+    будет подтверждена и устранена.
+    """
+    if not ConfigEnv.DEBUG_MEMORY_TOKEN or token != ConfigEnv.DEBUG_MEMORY_TOKEN:
+        raise HTTPException(status_code=404)
+
+    from cuply.teams.ws import manager
+
+    ws_total = sum(len(conns) for conns in manager.active_connections.values())
+    ws_by_tournament = {
+        str(tid): len(conns) for tid, conns in manager.active_connections.items()
+    }
+
+    result = {
+        "websocket_connections_total": ws_total,
+        "websocket_tournaments_tracked": len(manager.active_connections),
+        "websocket_connections_by_tournament": ws_by_tournament,
+    }
+
+    try:
+        import objgraph
+        result["most_common_types"] = objgraph.most_common_types(limit=20)
+    except ImportError:
+        result["most_common_types"] = "objgraph не установлен (pip install objgraph)"
+
+    return result
+
+
 @cuply_app.get("/db_health")
 def check_db():
     session = next(get_db())
