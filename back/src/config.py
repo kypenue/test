@@ -66,8 +66,3 @@ class ConfigEnv:
 
     WORKER_ID = uuid.uuid4()
     WORKER_START_DATETIME = datetime.datetime.utcnow()
-
-    # Токен для временного диагностического эндпоинта /debug/memory.
-    # Если не задан - эндпоинт всегда отвечает 404. Удалить после
-    # завершения расследования утечки памяти.
-    DEBUG_MEMORY_TOKEN = os.environ.get("DEBUG_MEMORY_TOKEN")
