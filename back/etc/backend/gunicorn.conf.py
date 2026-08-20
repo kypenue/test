@@ -1,11 +1,13 @@
 import multiprocessing
 
 bind = "0.0.0.0:8000"
-workers = 3
+workers = 2
 worker_class = "uvicorn.workers.UvicornWorker"
 log_level = "info"
 wsgi_app = "cuply_api:cuply_app"
-max_requests = 1000
+max_requests = 500
+max_requests_jitter = 50
+timeout = 30
 reload = True
 
 
