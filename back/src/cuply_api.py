@@ -138,6 +138,27 @@ async def lifespan():
                 )
 
 
+if worker_id == 0:
+    @cuply_app.on_event("startup")
+    @repeat_every(seconds=600, logger=cuply_logger, wait_first=True)
+    async def cleanup_websocket_team_messages():
+        """
+        `websocket_team_messages` — очередь для live-обновлений по
+        вебсокету (например, ставки на аукционе), никогда не чистилась
+        и росла бесконечно. Это делало каждый тик `start_polling` (раз
+        в 0.3с, в каждом из воркеров) всё дороже: полный скан таблицы +
+        selectinload deliveries по каждому сообщению — источник CPU/RAM
+        пиков при активных турнирах. Держим только последний час,
+        `get_not_delivered_messages` в любом случае уже игнорирует всё
+        старше 2 минут.
+        """
+        uow = AsyncUnitOfWork()
+        async with uow:
+            cutoff = dt.datetime.utcnow() - dt.timedelta(hours=1)
+            await uow.websocket_team_message.delete_older_than(cutoff)
+            await uow.commit()
+
+
 if worker_id == 0 and ConfigEnv.TELEGRAM_BOT_TOKEN:
     @cuply_app.on_event("startup")
     @repeat_every(seconds=300, logger=cuply_logger, wait_first=True)
