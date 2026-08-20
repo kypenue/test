@@ -169,16 +169,41 @@ if worker_id == 0 and ConfigEnv.TELEGRAM_BOT_TOKEN:
                 for user in users
             ]
 
+        MAX_CONSECUTIVE_NETWORK_ERRORS = 5
+        consecutive_network_errors = 0
+
         for user in users_data:
             try:
                 username = await telegram_service.get_username_by_chat_id(user['chat_id'])
+            except (telegram.error.NetworkError, telegram.error.TimedOut, telegram.error.RetryAfter):
+                # NetworkError - родительский класс для TimedOut и для
+                # httpx.ReadError/ConnectError и т.п. Раньше более общий
+                # except telegram.error.TelegramError стоял ВЫШЕ этого
+                # блока и перехватывал все сетевые ошибки первым, из-за
+                # чего пауза в 60 секунд никогда не срабатывала: при
+                # недоступности Telegram API цикл долбил по всем
+                # пользователям подряд без задержки за секунды, вместо
+                # одной попытки и паузы перед следующей.
+                consecutive_network_errors += 1
+                cuply_logger.exception(f"Network error while loading username for user with id={user['id']}")
+                if consecutive_network_errors >= MAX_CONSECUTIVE_NETWORK_ERRORS:
+                    # Telegram API целиком недоступен - нет смысла идти
+                    # по всему оставшемуся списку с паузой в 60с на
+                    # каждого (это может растянуться на часы). Прерываем
+                    # проход, следующая попытка - через 5 минут на
+                    # обычном цикле repeat_every.
+                    cuply_logger.error(
+                        f"Прервано: {consecutive_network_errors} сетевых ошибок подряд, "
+                        f"похоже Telegram API недоступен. Остаток отложен до следующего запуска."
+                    )
+                    break
+                await asyncio.sleep(5)
+                continue
             except telegram.error.TelegramError:
                 cuply_logger.exception(f"Cannot load username for user with id={user['id']}")
                 continue
-            except (telegram.error.TimedOut, telegram.error.RetryAfter):
-                cuply_logger.exception(f"Cannot load username for user with id={user['id']}")
-                await asyncio.sleep(60)
-                continue
+
+            consecutive_network_errors = 0
 
             if username and user['tg_login'] != username:
                 uow = AsyncUnitOfWork()
