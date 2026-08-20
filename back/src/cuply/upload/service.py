@@ -7,6 +7,7 @@ from typing import List, Optional
 from uuid import uuid4
 
 import boto3
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException, UploadFile
 from starlette import status
 from starlette.responses import StreamingResponse
@@ -87,6 +88,35 @@ class UploadService:
             yield from body.iter_chunks(chunk_size=chunk_size)
 
         return content_type, stream()
+
+    @staticmethod
+    def _raise_from_s3_error(e: Exception, context: str = "") -> None:
+        """
+        Переводит ошибку boto3/botocore в корректный HTTPException.
+
+        Раньше код проверял hasattr(e, "message") - у современных
+        ClientError такого атрибута нет (это устаревший паттерн из
+        старого boto), поэтому ветка всегда уходила в else и отдавала
+        400 даже для "файла не существует" (NoSuchKey/404), хотя по
+        смыслу это 404 Not Found, а не ошибка запроса клиента.
+        """
+        if isinstance(e, ClientError):
+            error_code = e.response.get("Error", {}).get("Code", "")
+            error_message = e.response.get("Error", {}).get("Message", str(e))
+            status_code = e.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+
+            if error_code in ("NoSuchKey", "404"):
+                cuply_logger.warning(f"S3 object not found ({context}): {error_message}")
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Файл не найден")
+
+            cuply_logger.error(f"S3 ClientError ({context}): {error_code} {error_message}")
+            raise HTTPException(
+                status_code=status_code if isinstance(status_code, int) else status.HTTP_400_BAD_REQUEST,
+                detail=error_message,
+            )
+
+        cuply_logger.error(f"S3 error ({context}): {e}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # -----------------------------
     # Методы, которые работают c SyncUnitOfWork:
@@ -210,15 +240,8 @@ class UploadService:
                 content=stream,
                 media_type=content_type,
             )
-        except Exception as e:
-            cuply_logger.error(e)
-            if hasattr(e, "message"):
-                raise HTTPException(
-                    status_code=e.message["response"]["Error"]["Code"],
-                    detail=e.message["response"]["Error"]["Message"],
-                )
-            else:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        except (BotoCoreError, ClientError) as e:
+            self._raise_from_s3_error(e, context=f"profile photo for user_id={user_id}")
 
     async def delete_profile_photo(self, uow: AsyncUnitOfWork, user_id: int):
         """
@@ -241,15 +264,8 @@ class UploadService:
                 content=stream,
                 media_type=content_type,
             )
-        except Exception as e:
-            cuply_logger.error(e)
-            if hasattr(e, "message"):
-                raise HTTPException(
-                    status_code=e.message["response"]["Error"]["Code"],
-                    detail=e.message["response"]["Error"]["Message"],
-                )
-            else:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        except (BotoCoreError, ClientError) as e:
+            self._raise_from_s3_error(e, context=f"static file object_key={object_key}")
 
     async def async_delete_file(
             self,
