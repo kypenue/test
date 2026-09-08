@@ -115,6 +115,14 @@ class TournamentModel(BaseOrmModel):
         nullable=True,
         doc="Registration Type",
     )
+    is_lan = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+        server_default=false(),
+        doc="Is this a LAN tournament? If true, manual registration search creates/uses "
+            "one-off LAN guest profiles instead of searching real site accounts.",
+    )
     registration_start = Column(
         DateTime(timezone=True),
         nullable=True,

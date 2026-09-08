@@ -35,3 +35,16 @@ class UserAlreadyRegisteredError(BaseRegistrationError):
 
 class PlatformNotFoundError(BaseRegistrationError):
     """ Exception raised when specified platform is not available in tournament. """
+
+
+class GuestNameAlreadyTakenError(BaseRegistrationError):
+    """ Exception raised when a LAN guest name is already used in this tournament. """
+
+
+class NotLanTournamentError(BaseRegistrationError):
+    """ Exception raised when trying to create/use a LAN guest on a non-LAN tournament. """
+
+
+class ManualRegistrationNotAllowedError(BaseRegistrationError):
+    """ Exception raised when manual participant management is used on a tournament
+    that is not configured for manual registration. """

@@ -9,6 +9,8 @@ from sqlalchemy import (
     String,
     Text,
     Date, Integer,
+    Index,
+    ForeignKey,
 )
 from sqlalchemy.orm import relationship
 
@@ -49,6 +51,16 @@ class UserModel(SQLAlchemyBaseUserTable[int], BaseOrmModel):
     is_verified: bool = Column(Boolean, default=False, nullable=False, doc="Is User Verified?")
     is_superuser: bool = Column(Boolean, default=False, nullable=False, doc="Is Super User?")
 
+    # LAN-гость: "одноразовый" профиль, созданный организатором прямо при ручной
+    # регистрации на LAN-турнир, без реальной почты/пароля/логина на сайте.
+    is_guest: bool = Column(Boolean, default=False, nullable=False, doc="Is LAN guest (one-off) profile?")
+    guest_tournament_id = Column(
+        Integer,
+        ForeignKey("tournaments.id"),
+        nullable=True,
+        doc="Tournament this guest profile was created for (uniqueness scope for guest_name)",
+    )
+
     system_roles = relationship(
         "SystemUserRoleModel",
         back_populates="user",
@@ -60,4 +72,15 @@ class UserModel(SQLAlchemyBaseUserTable[int], BaseOrmModel):
     community_roles = relationship(
         "CommunityUserRoleModel",
         back_populates="user",
+    )
+
+    __table_args__ = (
+        # Имя LAN-гостя не может повторяться в рамках одного турнира.
+        # Частичный индекс: обычных пользователей (guest_tournament_id IS NULL) не затрагивает.
+        Index(
+            "ix_users_unique_guest_name_per_tournament",
+            "guest_tournament_id", "name",
+            unique=True,
+            postgresql_where=(guest_tournament_id.isnot(None)),
+        ),
     )

@@ -36,6 +36,7 @@ from cuply.tournaments.schemas.registration import (
 from cuply.tournaments.services.roles import TournamentUserRoleService
 from cuply.tournaments.services.tournaments import TournamentService
 from cuply.tournaments.services.registration import TournamentRegistrationService
+from cuply.tournaments.services.manual_registration import ManualRegistrationService
 from cuply.tournaments.exceptions.registration import (
     TelegramNotVerifiedRegistrationError,
     UserBlockedRegistrationError,
@@ -45,12 +46,17 @@ from cuply.tournaments.exceptions.registration import (
     AgeLimitRegistrationError,
     UserAlreadyRegisteredError,
     PlatformNotFoundError,
+    GuestNameAlreadyTakenError,
+    NotLanTournamentError,
+    ManualRegistrationNotAllowedError,
 )
 from cuply.tournaments.schemas.user_block import UserBlockReadSchema, UserBlockWriteSchema
 from cuply.tournaments.services.user_block import UserBlockService
 from cuply.tournaments.schemas.registration import (
     TournamentRegisteredUserWriteSchema,
     TournamentSetRegistrationStatusSchema,
+    ManualRegistrationAddAccountSchema,
+    ManualRegistrationAddLanGuestSchema,
 )
 from cuply.tournaments.schemas.platforms import (
     TournamentAllowedPlatformReadSchema,
@@ -67,6 +73,7 @@ router = APIRouter(
 
 tournament_service = TournamentService()
 registration_service = TournamentRegistrationService()
+manual_registration_service = ManualRegistrationService()
 user_block_service = UserBlockService()
 tournament_platform_service = TournamentAllowedPlatformService()
 tournament_role_service = TournamentUserRoleService()
@@ -342,6 +349,99 @@ async def unregister(
     """ Unregister from tournament. """
     async with uow:
         await registration_service.unregister(uow, tournament_id, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{tournament_id}/manual-registration/accounts",
+    response_model=TournamentRegisteredUserReadSchema,
+)
+async def manual_registration_add_account(
+    tournament_id: int,
+    uow: UOWDepAsync,
+    schema: ManualRegistrationAddAccountSchema,
+    user: UserModel = Depends(current_active_user),
+) -> TournamentRegisteredUserReadSchema | JSONResponse:
+    """ Organizer manually adds an existing site account to a MANUAL-registration tournament. """
+    try:
+        async with uow:
+            return await manual_registration_service.add_account(
+                uow,
+                tournament_id=tournament_id,
+                account_id=schema.account_id,
+                user=user,
+            )
+    except ManualRegistrationNotAllowedError:
+        err_type, err_msg = "manual_registration_not_allowed", "У турнира не включена ручная регистрация"
+    except UserAlreadyRegisteredError:
+        err_type, err_msg = "already_registered", "Этот участник уже добавлен в турнир"
+    except TooManyParticipantsError:
+        err_type, err_msg = "too_many_participants_error", "Максимальное количество участников уже достигнуто"
+
+    return JSONResponse(
+        content={"detail": {"type": err_type, "msg": err_msg}},
+        status_code=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+@router.post(
+    "/{tournament_id}/manual-registration/lan-guests",
+    response_model=TournamentRegisteredUserReadSchema,
+)
+async def manual_registration_add_lan_guest(
+    tournament_id: int,
+    uow: UOWDepAsync,
+    schema: ManualRegistrationAddLanGuestSchema,
+    user: UserModel = Depends(current_active_user),
+) -> TournamentRegisteredUserReadSchema | JSONResponse:
+    """ Organizer creates a one-off LAN guest profile and adds it to the tournament. """
+    try:
+        async with uow:
+            return await manual_registration_service.add_lan_guest(
+                uow,
+                tournament_id=tournament_id,
+                name=schema.name,
+                user=user,
+            )
+    except ManualRegistrationNotAllowedError:
+        err_type, err_msg = "manual_registration_not_allowed", "У турнира не включена ручная регистрация"
+    except NotLanTournamentError:
+        err_type, err_msg = "not_lan_tournament", "Турнир не помечен как LAN"
+    except GuestNameAlreadyTakenError:
+        err_type, err_msg = "guest_name_taken", "Участник с таким именем уже добавлен в этот турнир"
+    except TooManyParticipantsError:
+        err_type, err_msg = "too_many_participants_error", "Максимальное количество участников уже достигнуто"
+
+    return JSONResponse(
+        content={"detail": {"type": err_type, "msg": err_msg}},
+        status_code=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+@router.delete("/{tournament_id}/manual-registration/{registration_id}")
+async def manual_registration_remove_participant(
+    tournament_id: int,
+    registration_id: int,
+    uow: UOWDepAsync,
+    user: UserModel = Depends(current_active_user),
+):
+    """ Organizer removes a manually-added participant from the tournament. """
+    try:
+        async with uow:
+            await manual_registration_service.remove_participant(
+                uow,
+                tournament_id=tournament_id,
+                registration_id=registration_id,
+                user=user,
+            )
+    except ManualRegistrationNotAllowedError:
+        return JSONResponse(
+            content={"detail": {
+                "type": "manual_registration_not_allowed",
+                "msg": "У турнира не включена ручная регистрация",
+            }},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

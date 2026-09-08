@@ -64,7 +64,9 @@ class AccountService:
             search: str,
             filter_instance: AccountFilter,
     ) -> dict:
-        """ Get all accounts paginated. """
+        """ Get all accounts paginated. Excludes one-off LAN guest profiles:
+        those are scoped to the tournament they were created for and should
+        never surface in the general "search for a real account" flow. """
         paginator = AsyncPaginator(
             session=uow.session,
             model_class=AccountModel,
@@ -75,7 +77,9 @@ class AccountService:
             search=search,
             search_by=["login"],
             filter_instance=filter_instance,
-            query=uow.account_repo.get_full_account_query(),
+            query=uow.account_repo.get_full_account_query().join(UserModel, AccountModel.user_id == UserModel.id).filter(
+                UserModel.is_guest.is_(False),
+            ),
         )
         return await paginator.get_result()
 

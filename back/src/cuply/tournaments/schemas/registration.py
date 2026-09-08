@@ -42,6 +42,16 @@ class TournamentRegisteredUserWriteSchema(BaseModel):
     account_id: int
 
 
+class ManualRegistrationAddAccountSchema(BaseModel):
+    """ Organizer manually adds an existing site account to the tournament. """
+    account_id: int
+
+
+class ManualRegistrationAddLanGuestSchema(BaseModel):
+    """ Organizer manually adds a one-off LAN guest (no real site account) to the tournament. """
+    name: str
+
+
 class TournamentSetRegistrationStatusSchema(BaseModel):
     """ Schema for setting registration status for TournamentRegisteredUserModel. """
     status: int
