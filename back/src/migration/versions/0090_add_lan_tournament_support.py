@@ -1,6 +1,6 @@
 """Add LAN tournament support: is_lan on tournaments, is_guest/guest_tournament_id on users
 
-Revision ID: 0089
+Revision ID: 0090
 Revises: 0088
 Create Date: 2026-09-07 00:00:00.000000
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '0089'
+revision: str = '0090'
 down_revision: Union[str, None] = '0088'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
