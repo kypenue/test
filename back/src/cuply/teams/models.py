@@ -1,7 +1,7 @@
 import uuid
 from enum import StrEnum
 
-from sqlalchemy import Column, ForeignKey, Enum, UUID, Integer, Text, DateTime, JSON
+from sqlalchemy import Column, ForeignKey, Enum, UUID, Integer, Text, DateTime, JSON, Index
 from sqlalchemy.orm import relationship
 
 from backlib.databases import BaseOrmModel
@@ -142,6 +142,10 @@ class AuctionBetModel(BaseOrmModel):
 class WebSocketTeamMessageModel(BaseOrmModel):
     __tablename__ = "websocket_team_messages"
 
+    __table_args__ = (
+        Index("ix_websocket_team_messages_created_at", "created_at"),
+    )
+
     id = Column(
         UUID,
         primary_key=True,
@@ -186,7 +190,7 @@ class WebSocketTeamMessageDeliveryModel(BaseOrmModel):
 
     message_id = Column(
         UUID,
-        ForeignKey("websocket_team_messages.id"),
+        ForeignKey("websocket_team_messages.id", ondelete="CASCADE"),
         index=True,
         doc="Message ID",
     )
