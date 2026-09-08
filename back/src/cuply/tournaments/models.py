@@ -95,6 +95,7 @@ class TournamentModel(BaseOrmModel):
     )
     creator = relationship(
         "UserModel",
+        foreign_keys=[creator_id],
         backref="tournaments",
     )
 
