@@ -53,7 +53,7 @@ export const PlayingModalItem = ({
                             isLarge
                         />
                     </div> : <div className={s.countryLarge}>
-                        <img src={getFlag(player)} />
+                        {getFlag(player) && <img src={getFlag(player)} />}
                     </div>
 
                 }

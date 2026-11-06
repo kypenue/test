@@ -29,7 +29,7 @@ export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItem
                         {participant?.team &&
                             <Col>
                                 <span className={s.countrySmall}>
-                                    <img src={flag[0]?.flag} />
+                                    {flag[0]?.flag && <img src={flag[0].flag} />}
                                     <span style={{ fontSize: 10 }}>{participant?.account.user.city}</span>
                                 </span>
                             </Col>
@@ -50,7 +50,7 @@ export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItem
                         </Col>
                     </Row>
                 </Col>
-                {!!flag.length && (
+                {(!!flag.length || !!participant?.account?.user?.city) && (
                     <Col span={participant?.team ? 6 : 12}>
                         <Row
                             gutter={[8, 0]}
@@ -75,7 +75,7 @@ export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItem
                                 <>
                                     <Col>
                                         <div className={s.country}>
-                                            <img src={flag[0]?.flag} />
+                                            {flag[0]?.flag && <img src={flag[0].flag} />}
                                         </div>
                                     </Col>
                                     <Col style={{ fontSize: '12px' }}>{participant?.account.user.city}</Col>

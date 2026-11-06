@@ -55,7 +55,7 @@ export const ParticipantItem = ({
                             <Col className={s.playerLogin}>{account.login}</Col>
                         </Row>
                     </Col>
-                    {!!flag.length && (
+                    {(!!flag.length || !!account.user.city) && (
                         <Col xs={24}>
                             <Row
                                 gutter={[8, 0]}
@@ -64,7 +64,7 @@ export const ParticipantItem = ({
                             >
                                 <Col style={{ width: iconsWidth }}>
                                     <div className={s.country}>
-                                        <img src={flag[0]?.flag} />
+                                        {flag[0]?.flag && <img src={flag[0].flag} />}
                                     </div>
                                 </Col>
                                 <Col>

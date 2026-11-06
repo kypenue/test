@@ -23,7 +23,7 @@ export const ParticipantItem = ({ account, style }: ParticipantItemProps) => {
                 <Col>
                     <PlatformIcon platformName={account.platform.name} />
                 </Col>
-                {!!flag.length && (
+                {(!!flag.length || !!account.user.city) && (
                     <Col span={10}>
                         <Row
                             gutter={[8, 0]}
@@ -32,7 +32,7 @@ export const ParticipantItem = ({ account, style }: ParticipantItemProps) => {
                         >
                             <Col>
                                 <div className={s.country}>
-                                    <img src={flag[0]?.flag} />
+                                    {flag[0]?.flag && <img src={flag[0].flag} />}
                                 </div>
                             </Col>
                             <Col>{account.user.city}</Col>
