@@ -12,6 +12,10 @@ import React, { useState } from "react";
 import { AlignType } from "rc-table/es/interface";
 import { TeamLogo } from "../TournamentPlaying/TeamLogo";
 import { useMemo } from "react";
+import { skipToken } from "@reduxjs/toolkit/query";
+import { useToken } from "@/shared/hooks/useToken";
+import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
+import { rememberRequestedTab } from "@/shared/lib/pendingTab";
 
 const columns = [
     {
@@ -80,21 +84,27 @@ const columns = [
 ];
 
 const TournamentParticipants = () => {
+    const { isTokenAvailable } = useToken();
     const [pageSize, setPageSize] = useState(10);
     const [currentPage, setCurrentPage] = useState(1);
     const { tournamentId } = useParams<{ tournamentId: string }>();
+
     const {
         data: participantsWithTeam,
         isLoading: isLoadingParticipantsWithTeam,
-    } = useGetTournamentParticipantsQuery({
-        id: tournamentId,
-        // team_id__isnull: true,
-        // is_team_shown: false,
-        per_page: pageSize,
-        order_by: "updated_at",
-        page: currentPage,
-        status: 3,
-    });
+    } = useGetTournamentParticipantsQuery(
+        isTokenAvailable
+            ? {
+                  id: tournamentId,
+                  // team_id__isnull: true,
+                  // is_team_shown: false,
+                  per_page: pageSize,
+                  order_by: "updated_at",
+                  page: currentPage,
+                  status: 3,
+              }
+            : skipToken,
+    );
 
     const { currentData: tournamentData } = useGetTournamentByIdQuery({
         id: tournamentId,
@@ -127,6 +137,20 @@ const TournamentParticipants = () => {
         }
         return [...columns];
     }, [tournamentData?.teams_used]);
+
+    if (!isTokenAvailable) {
+        return (
+            <>
+                {/* Линия разграничения вкладок остаётся на месте, как и у
+                    авторизованных пользователей. */}
+                <div style={{ height: 46 }} />
+                <AuthRequiredPrompt
+                    text="Для просмотра участников необходимо"
+                    onLinkClick={() => rememberRequestedTab("participants")}
+                />
+            </>
+        );
+    }
 
     return (
         <div style={{ height: "100%" }}>
