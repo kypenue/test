@@ -475,7 +475,7 @@ async def get_participants(
     assigned_to_tournament: Optional[bool] = None,
     user: UserModel = Depends(current_active_user),
 ) -> dict:
-    """ Get tournament participants. """
+    """ Get tournament participants. Only for authenticated users. """
     async with uow:
         result = await registration_service.get_all_users_paginated(
             uow,

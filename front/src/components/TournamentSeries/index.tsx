@@ -2,7 +2,6 @@ import { Button, Col, Row, Select, Tooltip, Typography } from "antd";
 
 import { TournamentBrackets } from "@/components/TournamentBrackets";
 import { FaExpandArrowsAlt } from "react-icons/fa";
-import Link from "next/link";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import {
     useParams,
@@ -23,6 +22,11 @@ import { Steps } from "./Steps";
 import { Navigation } from "./Navigation";
 import { SwissStage } from "@/components/TournamentSeries/SwissStage";
 import { useToken } from "@/shared/hooks/useToken";
+import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
+import {
+    rememberRequestedTab,
+    restorePendingTab,
+} from "@/shared/lib/pendingTab";
 
 export const TournamentSeries = () => {
     const searchParams = useSearchParams();
@@ -39,7 +43,10 @@ export const TournamentSeries = () => {
     const { currentStep, currentBracketType, onStepChange } =
         useTournamentStepper();
 
-    const currentStageId = currentData?.stages[currentStep]?.id ?? "";
+    // Без авторизации сетку не показываем, поэтому и стадию не запрашиваем.
+    const currentStageId = isTokenAvailable
+        ? (currentData?.stages[currentStep]?.id ?? "")
+        : "";
 
     const { currentData: currentStage } = useGetStageByIdQuery(
         {
@@ -129,6 +136,13 @@ export const TournamentSeries = () => {
         }
     }, [currentData]);
 
+    // Возврат на вкладку «Турнирная сетка» после авторизации.
+    useEffect(() => {
+        if (isTokenAvailable) {
+            restorePendingTab();
+        }
+    }, [isTokenAvailable]);
+
     useEffect(() => {
         const tab = searchParams.get("tab");
         if (tab) {
@@ -162,11 +176,12 @@ export const TournamentSeries = () => {
                     onChange={onStepChange}
                     stages={currentData.stages}
                     current={currentStep}
+                    isHidden
                 />
-                <Typography.Paragraph style={{ textAlign: "center" }}>
-                    Для загрузки турнирной сетки необходимо{" "}
-                    <Link href="/auth">авторизоваться</Link>.
-                </Typography.Paragraph>
+                <AuthRequiredPrompt
+                    text="Для просмотра турнирной сетки необходимо"
+                    onLinkClick={() => rememberRequestedTab("brackets")}
+                />
             </>
         );
     }
