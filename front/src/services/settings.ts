@@ -67,14 +67,16 @@ export const baseQueryWithReauth: BaseQueryFn<
                         // result = await baseQuery(args, api, extraOptions);
                     }
 
-                    release();
-
                     if (refresh.error) {
                         STORAGE.deleteToken();
                         throw Error("Пользователь не авторизован");
                     }
                 } catch {
                     await redirect("/error401");
+                } finally {
+                    // Мьютекс освобождается всегда, иначе все последующие
+                    // запросы навсегда повиснут в waitForUnlock().
+                    release();
                 }
             } else {
                 await mutex.waitForUnlock();
