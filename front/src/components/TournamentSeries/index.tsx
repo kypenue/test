@@ -171,18 +171,10 @@ export const TournamentSeries = () => {
 
     if (!isTokenAvailable) {
         return (
-            <>
-                <Steps
-                    onChange={onStepChange}
-                    stages={currentData.stages}
-                    current={currentStep}
-                    isHidden
-                />
-                <AuthRequiredPrompt
-                    text="Для просмотра турнирной сетки необходимо"
-                    onLinkClick={() => rememberRequestedTab("brackets")}
-                />
-            </>
+            <AuthRequiredPrompt
+                text="Для просмотра турнирной сетки необходимо"
+                onLinkClick={() => rememberRequestedTab("brackets")}
+            />
         );
     }
 
