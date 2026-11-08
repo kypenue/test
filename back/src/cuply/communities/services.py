@@ -139,7 +139,23 @@ class CommunityService:
 
     async def get_all(self, uow: AsyncUnitOfWork):
         communities = await uow.community_repo.get_full_communities()
-        return [await self._to_short_schema(c) for c in communities]
+        schemas = [await self._to_short_schema(c) for c in communities]
+        await self._attach_creator_photos(uow, schemas)
+        return schemas
+
+    async def _attach_creator_photos(self, uow: AsyncUnitOfWork, schemas: list):
+        """
+        Аватар создателя в схемах списка.
+
+        Карточка пространства показывает фото создателя, а не логотип
+        пространства; без этого шага photo_url остаётся null и вместо
+        фото рисуется заглушка. Один запрос к uploads на всю страницу.
+        """
+        photos = await uow.upload_repo.find_profile_photos_by_owners(
+            schema.creator.id for schema in schemas if schema.creator
+        )
+        apply_photo_urls(schemas, photos)
+        return schemas
 
     async def _to_read_schema(
         self,
@@ -197,7 +213,9 @@ class CommunityService:
             context_data={"user": user},
             query=base_stmt
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await self._attach_creator_photos(uow, result["payload"])
+        return result
 
 
 class CommunityUserRoleService:
