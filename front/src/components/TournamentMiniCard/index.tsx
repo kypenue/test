@@ -58,35 +58,34 @@ export const TournamentMiniCard = ({ tournament }: TournamentCardProps) => {
                     </div>
                 }
             >
-                <Link href={`/tournaments/${tournament.id}`}>
-                    <div className={s.dateRow}>
-                        <span>
-                            {dayjs(tournament.tournament_start).format(
-                                "D MMMM",
-                            )}{" "}
-                            —{" "}
-                            {dayjs(tournament.tournament_end).format("D MMMM")}
-                        </span>
-                        {isTodayBetween(
-                            tournament.registration_start,
-                            tournament.registration_end,
-                        ) && (
-                            <Typography.Text type={"success"}>
-                                Регистрация открыта
-                            </Typography.Text>
-                        )}
-                    </div>
+                {/* Ссылка-оверлей: делает кликабельной всю площадь карточки */}
+                <Link
+                    href={`/tournaments/${tournament.id}`}
+                    className={s.cardLink}
+                    aria-label={tournament.name}
+                />
 
-                    <h3 className={s.tournamentTitle} title={tournament.name}>
-                        {tournament.name}
-                    </h3>
-                    <p
-                        className={s.tournamentDesc}
-                        title={tournament.description}
-                    >
-                        {tournament.description}
-                    </p>
-                </Link>
+                <div className={s.dateRow}>
+                    <span>
+                        {dayjs(tournament.tournament_start).format("D MMMM")} —{" "}
+                        {dayjs(tournament.tournament_end).format("D MMMM")}
+                    </span>
+                    {isTodayBetween(
+                        tournament.registration_start,
+                        tournament.registration_end,
+                    ) && (
+                        <Typography.Text type={"success"}>
+                            Регистрация открыта
+                        </Typography.Text>
+                    )}
+                </div>
+
+                <h3 className={s.tournamentTitle} title={tournament.name}>
+                    {tournament.name}
+                </h3>
+                <p className={s.tournamentDesc} title={tournament.description}>
+                    {tournament.description}
+                </p>
             </NewCard>
 
         </div>
