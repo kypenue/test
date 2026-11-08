@@ -17,7 +17,6 @@ import {
 
 import s from "./style.module.scss";
 import Link from "next/link";
-import { useGetProfilePhotoByIdQuery } from "@/services/User/user";
 import { SeriesCardSmall } from "@/components/SeriesCard/SeriesCardSmall";
 import { Participant } from "@/components/ParticipantsCard/Participant";
 import { useSeriesVoting } from "@/shared/hooks/useSeriesVoting";
@@ -65,15 +64,10 @@ export const ParticipantsCard = ({
         return null;
     }, [matches]);
 
-    const { currentData: photoHome } = useGetProfilePhotoByIdQuery(
-        { id: participants?.home?.user.id?.toString() ?? "" },
-        { skip: !participants || !participants?.home?.user?.id },
-    );
-
-    const { currentData: photoGuest } = useGetProfilePhotoByIdQuery(
-        { id: participants?.guest?.user.id?.toString() ?? "" },
-        { skip: !participants || !participants?.guest?.user?.id },
-    );
+    // Фото игроков — в их же данных, отдельные запросы на каждую
+    // аватарку больше не нужны.
+    const photoHome = participants?.home?.user?.photo_url ?? undefined;
+    const photoGuest = participants?.guest?.user?.photo_url ?? undefined;
 
     const { currentData: homeSeries, isLoading: isHomeSeriesLoading } =
         useGetCurrentTournamentUserSeriesQuery(

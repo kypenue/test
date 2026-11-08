@@ -27,6 +27,7 @@ class UploadRead(BaseModel):
     object_key: str
     content_category: str
     is_removed: bool
+    is_available: bool | None = None
     created_at: datetime.datetime
     updated_at: datetime.datetime
 

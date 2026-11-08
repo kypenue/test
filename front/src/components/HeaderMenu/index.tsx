@@ -29,10 +29,7 @@ import clsx from "clsx";
 import s from "./style.module.scss";
 import { useRouter } from "next/navigation";
 import { useLocalStorage, useToggle } from "usehooks-ts";
-import {
-    useGetCurrentUserQuery,
-    useGetProfilePhotoQuery,
-} from "@/services/User/user";
+import { useGetCurrentUserQuery } from "@/services/User/user";
 import { userMock } from "@/shared/constants/userMock";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
@@ -114,7 +111,9 @@ export const HeaderMenu = () => {
         deserializer: (v) => v,
     });
 
-    const { currentData: photo } = useGetProfilePhotoQuery();
+    // Фото — часть данных пользователя: отдельного запроса нет, а пока
+    // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
+    const photo = user?.photo_url ?? undefined;
 
     const profileMenu = useMemo(() => {
         return getHeaderProfileMenu(
@@ -161,9 +160,7 @@ export const HeaderMenu = () => {
     const menuToggleLabel = isDrawerOpen ? "Закрыть меню" : "Меню";
 
     const profileTrigger = photo ? (
-        <Avatar
-            src={<img src={photo as unknown as string} alt="avatar" />}
-        />
+        <Avatar src={<img src={photo} alt="avatar" />} />
     ) : (
         <Avatar icon={<UserOutlined />} />
     );
@@ -307,10 +304,11 @@ export const HeaderMenu = () => {
                                         shape="square"
                                         size="large"
                                         icon={
-                                            <img
-                                                src={photo ?? userMock.avatar}
-                                                alt=""
-                                            />
+                                            photo ? (
+                                                <img src={photo} alt="" />
+                                            ) : (
+                                                <UserOutlined />
+                                            )
                                         }
                                     />
                                 </Col>

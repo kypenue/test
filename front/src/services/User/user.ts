@@ -1,5 +1,4 @@
 import { Api as api } from "../api";
-import { getBase64 } from "@/shared/lib/getBase64";
 import {
     AuthenticateArg,
     AuthenticateResponse,
@@ -42,50 +41,17 @@ const userApi = api
                     };
                 },
             }),
-            getProfilePhoto: build.query<string, void>({
-                query: () => ({
-                    url: `/uploads/files/profile-photo`,
-                    responseType: "blob",
-                    responseHandler: async (res) => {
-                        if (!res.ok) {
-                            return null;
-                        }
-                        return await res.blob();
-                    },
-                }),
-                transformResponse: async (response: Blob | string) => {
-                    if (response instanceof Blob) {
-                        return await getBase64(response);
-                    }
-                    return "";
-                },
-                providesTags: ["CURRENT_USER"],
-            }),
+            // Запросов "дай фото" больше нет: URL приходит в
+            // UserModel.photo_url, а null означает "фото нет" —
+            // рисуем плейсхолдер и сеть не трогаем.
             deletePhoto: build.mutation<any, void>({
                 query: () => ({
                     url: `/uploads/files/profile-photo`,
                     method: "DELETE",
                 }),
-                invalidatesTags: ["CURRENT_USER"],
-            }),
-            getProfilePhotoById: build.query<string, { id: string }>({
-                query: ({ id }) => ({
-                    url: `/uploads/files/profile-photo${id === "current" ? "" : `/${id}`}`,
-                    responseType: "blob",
-                    responseHandler: async (res) => {
-                        if (!res.ok) {
-                            return null;
-                        }
-                        return await res.blob();
-                    },
-                }),
-                transformResponse: async (response: Blob | string) => {
-                    if (response instanceof Blob) {
-                        return await getBase64(response);
-                    }
-                    return "";
-                },
-                providesTags: ["USER"],
+                // photo_url — часть /users/current и /users/{id}, поэтому
+                // после удаления обновляем и данные пользователя.
+                invalidatesTags: ["CURRENT_USER", "CURRENT_USER_INFO", "USER"],
             }),
             authenticate: build.query<AuthenticateResponse, AuthenticateArg>({
                 query: (queryArg) => ({
@@ -168,8 +134,6 @@ export const {
     useVerifyTelegramMutation,
     useGetCountryQuery,
     useGetCityQuery,
-    useGetProfilePhotoQuery,
-    useGetProfilePhotoByIdQuery,
     useDeletePhotoMutation,
     useGetAllUsersQuery,
 } = userApi;

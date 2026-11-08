@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { NewCard } from "@/components/NewCard";
 import type { GetCommunitiesResponse } from "@/services/Communities/community.model";
-import { useGetProfilePhotoByIdQuery } from "@/services/User/user";
 import Image from "next/image";
 import s from "./style.module.scss";
 
@@ -36,11 +35,8 @@ export interface SpaceMiniCardProps {
 }
 
 export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
-    const creatorId = String(space.creator?.id ?? "");
-    const { data: creatorPhoto } = useGetProfilePhotoByIdQuery(
-        { id: creatorId },
-        { skip: !creatorId },
-    );
+    // Фото создателя приходит в его схеме, отдельного запроса больше нет.
+    const creatorPhoto = space.creator?.photo_url ?? undefined;
 
     const creatorUsername = space.creator?.username ?? space.creator?.name ?? "";
 
@@ -63,6 +59,9 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
                                     width={124}
                                     height={124}
                                     className={s.avatarImg}
+                                    // Фото из S3 через API: грузим напрямую,
+                                    // без серверной оптимизации Next.
+                                    unoptimized
                                 />
                             ) : (
                                 <span className={s.avatarText}>

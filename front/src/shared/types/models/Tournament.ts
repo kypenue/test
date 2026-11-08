@@ -164,6 +164,8 @@ export interface CreatorModel {
     surname: string;
     email: string;
     username: string;
+    // Готовый URL аватара с бэкенда; null/undefined — фото нет.
+    photo_url?: string | null;
 }
 
 export interface ParticipantsModel {
@@ -187,6 +189,7 @@ export type ParticipantAccountUser = Pick<
     | "country"
     | "birth_date"
     | "tg_login"
+    | "photo_url"
 >;
 
 export interface Participant {

@@ -8,7 +8,18 @@ from pydantic_core.core_schema import FieldValidationInfo
 from cuply.users.models import SystemRoleTypes
 
 
-class UserReadSchema(schemas.BaseUser[int]):
+class UserPhotoSchema(BaseModel):
+    """
+    URL аватара для схем пользователя.
+
+    None — фото нет (или файл утерян в бакете): клиент сразу рисует
+    плейсхолдер. URL приходит готовым, чтобы фронт не собирал его сам
+    и не выяснял наличие фото по 404.
+    """
+    photo_url: Optional[str] = None
+
+
+class UserReadSchema(UserPhotoSchema, schemas.BaseUser[int]):
     """ Schema for getting full user information. """
     id: int
     name: str
@@ -44,7 +55,7 @@ class UserWithRolesReadSchema(UserReadSchema):
         return info.context.get("system_roles")
 
 
-class UserShortReadSchema(BaseModel):
+class UserShortReadSchema(UserPhotoSchema, BaseModel):
     """ Schema for getting shortened user information. """
     id: int
     name: str
@@ -55,7 +66,7 @@ class UserShortReadSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class UserWithTgReadSchema(BaseModel):
+class UserWithTgReadSchema(UserPhotoSchema, BaseModel):
     """ Schema for getting shortened user information. """
     id: int
     name: str

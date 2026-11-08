@@ -26,6 +26,9 @@ export interface UserModel {
     rating: number;
     role: number;
     system_roles: Array<SYSTEM_ROLES>;
+    // Готовый URL аватара с бэкенда. null — фото нет: рисуем плейсхолдер
+    // и НЕ запрашиваем картинку (иначе браузер пишет 404 в консоль).
+    photo_url?: string | null;
 }
 
 export interface Token {

@@ -22,7 +22,21 @@ from cuply.auth.schemas import (
     UserUpdateEmailSchema,
 )
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
+from cuply.upload.photo_url import apply_photo_urls, photo_owner_ids, profile_photo_url
 from cuply.users.models import SystemUserRoleModel
+
+
+async def fill_photo_urls(uow: AsyncUnitOfWork, payload):
+    """
+    Проставить photo_url всем вложенным схемам пользователя одним запросом.
+
+    Нужен сервисам, которые отдают не сам профиль, а композитную схему
+    (матч, серия, участники): иначе каждая из них собирала бы id вручную.
+    """
+    photos = await uow.upload_repo.find_profile_photos_by_owners(
+        photo_owner_ids(payload)
+    )
+    return apply_photo_urls(payload, photos)
 
 
 class UserService:
@@ -32,8 +46,12 @@ class UserService:
         requested_user = await uow.user_repo.find_one(id=user_id)
         raise_not_found_if_none(requested_user, user_id)
         if not user or not user.is_verified or not user.tg_login:
-            return UserShortReadSchema.model_validate(requested_user)
-        return UserReadSchema.model_validate(requested_user)
+            schema = UserShortReadSchema.model_validate(requested_user)
+        else:
+            schema = UserReadSchema.model_validate(requested_user)
+        photos = await uow.upload_repo.find_profile_photos_by_owners([schema.id])
+        schema.photo_url = profile_photo_url(schema.id, photos.get(schema.id))
+        return schema
 
     async def get_all_users_paginated(
         self,
@@ -59,16 +77,25 @@ class UserService:
             query=uow.user_repo.get_full_user_query(sn_exp=sn_exp, ns_exp=ns_exp),
             check_fields=False,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        # Один запрос к uploads на всю страницу, а не по одному на пользователя.
+        photos = await uow.upload_repo.find_profile_photos_by_owners(
+            item.id for item in result["payload"]
+        )
+        apply_photo_urls(result["payload"], photos)
+        return result
 
     async def get_current_user(self, uow: AsyncUnitOfWork, user: UserModel) -> UserWithRolesReadSchema:
         """ Get user by id. """
         requested_user = await uow.user_repo.get_full_user(UserModel.id == user.id)
         system_roles = await uow.system_role_repo.get_full_user_roles(SystemUserRoleModel.user_id == user.id)
-        return UserWithRolesReadSchema.model_validate(
+        schema = UserWithRolesReadSchema.model_validate(
             requested_user,
             context={"system_roles": [role.role_type for role in system_roles]},
         )
+        photos = await uow.upload_repo.find_profile_photos_by_owners([schema.id])
+        schema.photo_url = profile_photo_url(schema.id, photos.get(schema.id))
+        return schema
 
     async def update(
         self,

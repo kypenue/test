@@ -20,6 +20,7 @@ from cuply.communities.schemas import (
 )
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.tournaments.services.permissions import TournamentPermissionService
+from cuply.upload.photo_url import apply_photo_urls
 from cuply.upload.service import UploadService
 
 
@@ -57,7 +58,7 @@ class CommunityService:
         await uow.commit()
 
         community = await uow.community_repo.get_full_community(CommunityModel.id == community_id)
-        return await self._to_read_schema(community, user)
+        return await self._to_read_schema(community, user, uow)
 
     async def get(self, uow: AsyncUnitOfWork, community_id_or_slug: str, user: UserModel):
         try:
@@ -70,7 +71,7 @@ class CommunityService:
                 CommunityModel.slug == community_id_or_slug,
             )
         raise_not_found_if_none(community, community_id_or_slug)
-        return await self._to_read_schema(community, user)
+        return await self._to_read_schema(community, user, uow)
 
     async def update(self, uow: AsyncUnitOfWork, community_id: UUID, schema: CommunityUpdateSchema, user: UserModel):
         community = await uow.community_repo.find_one(id=community_id)
@@ -110,7 +111,7 @@ class CommunityService:
             pass
         updated_community = await uow.community_repo.get_full_community(CommunityModel.id == community_id)
 
-        return await self._to_read_schema(updated_community, user)
+        return await self._to_read_schema(updated_community, user, uow)
 
     async def delete(self, uow: AsyncUnitOfWork, community_id: UUID, user: UserModel):
         community = await uow.community_repo.find_one(id=community_id)
@@ -140,12 +141,22 @@ class CommunityService:
         communities = await uow.community_repo.get_full_communities()
         return [await self._to_short_schema(c) for c in communities]
 
-    async def _to_read_schema(self, community: CommunityModel, user: UserModel) -> CommunityReadSchema:
-        return CommunityReadSchema.model_validate(community, context={
+    async def _to_read_schema(
+        self,
+        community: CommunityModel,
+        user: UserModel,
+        uow: AsyncUnitOfWork | None = None,
+    ) -> CommunityReadSchema:
+        schema = CommunityReadSchema.model_validate(community, context={
             'community_roles': [
                 role.role_type for role in community.roles if user and role.user_id == user.id
             ],
         })
+        if uow is None or community.creator_id is None:
+            return schema
+        # Аватарка создателя: один запрос и один проход по схеме.
+        photos = await uow.upload_repo.find_profile_photos_by_owners([community.creator_id])
+        return apply_photo_urls(schema, photos)
 
     async def _to_short_schema(self, community: CommunityModel) -> CommunityShortReadSchema:
         return CommunityShortReadSchema.model_validate(community)

@@ -4,12 +4,11 @@ import { ContentCard } from "@/components/ContentCard";
 import { useParams } from "next/navigation";
 import {
     useDeletePhotoMutation,
-    useGetProfilePhotoByIdQuery,
     useGetUserByIdQuery,
 } from "@/services/User/user";
 import { useUploadFileMutation } from "@/services/Files/files";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
-import { useIsCurrentUser } from "@/shared/hooks/useIsCurrentUser";
+import { useIsCurrentUserState } from "@/shared/hooks/useIsCurrentUser";
 import { userMock } from "@/shared/constants/userMock";
 import React, { useMemo } from "react";
 import s from "./style.module.scss";
@@ -17,28 +16,35 @@ import { BiLogoTelegram } from "react-icons/bi";
 export const ProfileUserTop = () => {
     const { userId } = useParams<{ userId: string }>();
     const { xs } = useBreakpoint();
-    const isCurrentUser = useIsCurrentUser(userId);
+    const { isCurrentUser, isResolved: isCurrentUserResolved } =
+        useIsCurrentUserState(userId);
 
     const { currentData, isLoading } = useGetUserByIdQuery(userId);
-    const { currentData: photo, isLoading: isLoadingPhoto } =
-        useGetProfilePhotoByIdQuery({ id: userId });
     const [upload] = useUploadFileMutation();
     const [deletePhoto] = useDeletePhotoMutation();
 
+    // Аватар приходит вместе с пользователем, отдельного запроса и его
+    // состояния загрузки больше нет. Неавторизованному посетителю
+    // /users/{id} отдаёт краткую схему без photo_url — для чужого
+    // профиля остаётся заглушка, для своего — «загрузить фото».
     const photoUrl = useMemo(() => {
-        if (photo) {
-            return photo;
+        if (currentData?.photo_url) {
+            return currentData.photo_url;
         }
         if (isCurrentUser) {
             return "";
         }
+        if (!isCurrentUserResolved) {
+            // Свой аккаунт ещё грузится: не подставляем чужую заглушку.
+            return "";
+        }
         return userMock.avatar;
-    }, [photo, isCurrentUser]);
+    }, [currentData?.photo_url, isCurrentUser, isCurrentUserResolved]);
 
     // @ts-ignore
     return (
         <>
-            {!currentData && isLoading && isLoadingPhoto && (
+            {!currentData && isLoading && (
                 <Row align={"middle"} gutter={[24, 24]}>
                     <Col>
                         <Skeleton.Avatar active size={100} />
