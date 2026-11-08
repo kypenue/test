@@ -1,37 +1,163 @@
+.info {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 15px;
+
+    @media (max-width: 1165px) {
+        gap: 8px;
+        margin: 0 12px;
+    }
+
+    @media (max-width: 865px) {
+        gap: 6px;
+        margin: 0 8px;
+    }
+}
+
+// Мобильная полоса плиток: листается пальцем горизонтально,
+// но визуально остаётся одной строкой
+.carousel {
+    display: flex;
+    gap: 8px;
+    margin: 0 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 .tag {
     font-size: 17px !important;
     display: flex !important;
-    margin: 0 5px;
     align-items: center;
+    margin: 0 !important;
+    width: 100%;
+    min-width: 0;
     background: rgba(255, 255, 255, 0.192);
     backdrop-filter: blur(8px);
     border-radius: 15px;
     border: 1px solid rgba(43, 43, 43, 0.568);
     padding: 16px !important;
-    border-color: #6122E04D !important;
-    min-width: 265px;
+    border-color: #6122e04d !important;
     gap: 16px;
+
+    @media (max-width: 1165px) {
+        font-size: 15px !important;
+        padding: 12px !important;
+        gap: 10px;
+        border-radius: 12px;
+    }
+
+    @media (max-width: 865px) {
+        font-size: 13px !important;
+        padding: 8px !important;
+        gap: 6px;
+        border-radius: 10px;
+    }
+
+    // В мобильной полосе плитке задаётся ширина, чтобы было что листать
+    .carousel & {
+        width: 72vw;
+        max-width: 320px;
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+        font-size: 14px !important;
+        padding: 12px !important;
+        gap: 8px;
+        border-radius: 12px;
+    }
 
     img {
         fill: white !important;
         width: 24px;
         height: 24px;
+        flex-shrink: 0;
         color: white !important;
 
         svg {
             fill: white !important;
         }
+
+        @media (max-width: 865px) {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    :global(.anticon) {
+        flex-shrink: 0;
+        font-size: 24px;
+
+        @media (max-width: 865px) {
+            font-size: 18px;
+        }
+    }
+
+    .carousel & img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .carousel &:global(.anticon) {
+        font-size: 22px;
+    }
+
+    // Обёртка значения из Tooltip
+    > span {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     span {
         line-height: 20px;
+
+        @media (max-width: 1165px) {
+            line-height: 18px;
+        }
+
+        @media (max-width: 865px) {
+            line-height: 16px;
+        }
+    }
+
+    .carousel & span {
+        line-height: 19px;
     }
 }
 
-.carousel {
-    margin-left: 15px;
+.value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
 
-    :global(.slick-slide) {
-        margin: 0 5px !important;
+.label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px !important;
+    line-height: 20px;
+
+    @media (max-width: 1165px) {
+        font-size: 12px !important;
+    }
+
+    @media (max-width: 865px) {
+        font-size: 11px !important;
+    }
+
+    .carousel & {
+        font-size: 12px !important;
     }
 }
