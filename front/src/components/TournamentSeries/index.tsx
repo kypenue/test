@@ -2,6 +2,7 @@ import { Button, Col, Row, Select, Tooltip, Typography } from "antd";
 
 import { TournamentBrackets } from "@/components/TournamentBrackets";
 import { FaExpandArrowsAlt } from "react-icons/fa";
+import Link from "next/link";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import {
     useParams,
@@ -21,6 +22,7 @@ import { stagesKeyMapper } from "@/components/TournamentsItem/ActiveItem";
 import { Steps } from "./Steps";
 import { Navigation } from "./Navigation";
 import { SwissStage } from "@/components/TournamentSeries/SwissStage";
+import { useToken } from "@/shared/hooks/useToken";
 
 export const TournamentSeries = () => {
     const searchParams = useSearchParams();
@@ -33,6 +35,7 @@ export const TournamentSeries = () => {
     const [activeTab, setActiveTab] = useState("rounds");
 
     const { currentData } = useGetTournamentByIdQuery({ id: tournamentId });
+    const { isTokenAvailable } = useToken();
     const { currentStep, currentBracketType, onStepChange } =
         useTournamentStepper();
 
@@ -150,6 +153,22 @@ export const TournamentSeries = () => {
 
     if (!currentData) {
         return null;
+    }
+
+    if (!isTokenAvailable) {
+        return (
+            <>
+                <Steps
+                    onChange={onStepChange}
+                    stages={currentData.stages}
+                    current={currentStep}
+                />
+                <Typography.Paragraph style={{ textAlign: "center" }}>
+                    Для загрузки турнирной сетки необходимо{" "}
+                    <Link href="/auth">авторизоваться</Link>.
+                </Typography.Paragraph>
+            </>
+        );
     }
 
     return (
