@@ -140,15 +140,10 @@ const TournamentParticipants = () => {
 
     if (!isTokenAvailable) {
         return (
-            <>
-                {/* Линия разграничения вкладок остаётся на месте, как и у
-                    авторизованных пользователей. */}
-                <div style={{ height: 46 }} />
-                <AuthRequiredPrompt
-                    text="Для просмотра участников необходимо"
-                    onLinkClick={() => rememberRequestedTab("participants")}
-                />
-            </>
+            <AuthRequiredPrompt
+                text="Для просмотра участников необходимо"
+                onLinkClick={() => rememberRequestedTab("participants")}
+            />
         );
     }
 
