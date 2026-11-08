@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { isTodayBetween } from "@/shared/lib/isTodayBetween";
 import { NewCard } from "@/components/NewCard";
 import Image from "next/image";
+import { clsx } from "clsx";
 import s from "./style.module.scss";
 
 function gameInitials(name: string): string {
@@ -18,17 +19,21 @@ function gameInitials(name: string): string {
 
 export interface TournamentCardProps {
     tournament: TournamentListModel;
+    /** Дополнительный класс обложки (например, на всю ширину ряда) */
+    coverClassName?: string;
 }
 
-export const TournamentMiniCard = ({ tournament }: TournamentCardProps) => {
+export const TournamentMiniCard = ({
+    tournament,
+    coverClassName,
+}: TournamentCardProps) => {
     return (
         <div className={s.slideWrapper} key={tournament.id}>
-
             <NewCard
                 style={{ width: "100%" }}
                 cover={
                     <div
-                        className={s.cover}
+                        className={clsx(s.cover, coverClassName)}
                         style={{
                             backgroundImage: `url("${getStaticImage(
                                 tournament?.cover_image?.object_key,
@@ -46,6 +51,11 @@ export const TournamentMiniCard = ({ tournament }: TournamentCardProps) => {
                                         width={64}
                                         height={64}
                                         className={s.gameIconImg}
+                                        // Картинка из S3 через API: отдаём её
+                                        // браузеру напрямую. Серверная
+                                        // оптимизация Next требует доступа к
+                                        // API из контейнера и пакета sharp.
+                                        unoptimized
                                     />
                                 ) : (
                                     <span className={s.gameIconInitials}>
@@ -87,7 +97,6 @@ export const TournamentMiniCard = ({ tournament }: TournamentCardProps) => {
                     {tournament.description}
                 </p>
             </NewCard>
-
         </div>
     );
 };
