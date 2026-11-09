@@ -1,7 +1,64 @@
-*.DS_Store
-.gitignore
+# Всё, что не нужно для сборки Next.js. Пути в .dockerignore считаются от
+# корня контекста, поэтому записи **/node_modules отсекают каталог на любой
+# глубине — и в prod (корень front), и в stage (корень .).
+#
+# Зависимости ставятся внутри образа (npm ci): локальные копии не нужны.
+node_modules
+**/node_modules
+
+# Результаты прошлых сборок и кэши тулинга. Если их скопировать в образ,
+# сборка может подхватить устаревший код вместо исходников.
+.next
+**/.next
+tsconfig.tsbuildinfo
+**/*.tsbuildinfo
+coverage
+**/.turbo
+**/.swc
+
+# Служебные каталоги и логи. Конфиги (.env, next.config.mjs, Dockerfile)
+# НЕ исключаем: Next.js читает их во время сборки.
+.git
+**/.git
+*.log
+**/*.log
+npm-debug.log*
+.DS_Store
+**/.DS_Store
+
+# IDE/редакторы.
+.idea
+**/.idea
+.gigaide
+**/.gigaide
+.vscode
+**/.vscode
+
+# Документация.
 README.md
-.dockerignore
+**/README.md
 LICENSE
-.docker
-.giverse
+CHANGELOG.md
+
+# Сам этот файл и docker-файлы.
+.dockerignore
+**/.dockerignore
+Dockerfile
+**/Dockerfile
+Dockerfile.*
+**/Dockerfile.*
+
+# Скрипты запуска не участвуют в сборке образа.
+build.sh
+start.sh
+dev.sh
+pre-dev.sh
+lefthook.yml
+
+# Дампы и бэкапы рядом с исходниками.
+*.dump
+*.sql
+**/*.dump
+**/*.sql
+backups
+**/backups
