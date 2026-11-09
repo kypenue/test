@@ -108,7 +108,7 @@
         font-size: 22px;
     }
 
-    // Обёртка значения из Tooltip
+    // Обёртка содержимого плашки (текст + подпись)
     > span {
         display: flex;
         flex-direction: column;
@@ -139,6 +139,23 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
+}
+
+// Длинный текст: при наведении на плашку плавно едет справа налево (без цикла),
+// при уходе курсора возвращается на место.
+// Сдвиг и длительность задаёт MarqueeText через --marquee-shift / --marquee-duration.
+.marquee {
+    text-indent: 0;
+    transition: text-indent 0.35s ease;
+
+    @media (hover: hover) {
+        .tag:hover & {
+            text-overflow: clip;
+            text-indent: calc(-1 * var(--marquee-shift, 0px));
+            transition: text-indent var(--marquee-duration, 0.5s) ease-in-out
+                0.15s;
+        }
+    }
 }
 
 .label {

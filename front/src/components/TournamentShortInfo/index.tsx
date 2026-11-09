@@ -1,4 +1,4 @@
-import { Skeleton, Tag, Tooltip, Typography } from "antd";
+import { Skeleton, Tag, Typography } from "antd";
 import { useEffect, useState } from "react";
 import s from "./style.module.scss";
 import GameIcon from "../../../public/icons/game-controller.svg";
@@ -7,6 +7,7 @@ import IdCardIcon from "../../../public/icons/identification-card.svg";
 import { ApartmentOutlined, TeamOutlined } from "@ant-design/icons";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { BRACKETS_TYPES_TEXT } from "@/shared/constants/bracketsTypes";
+import { MarqueeText } from "./MarqueeText";
 
 export interface TournamentShortInfoProps {
     tournamentId: string;
@@ -66,17 +67,11 @@ export const TournamentShortInfo = ({
                 bordered
                 className={s.tag}
             >
-                <Tooltip
-                    title={currentData.platforms
+                <span className={s.value}>
+                    {currentData.platforms
                         .map((platform) => platform.name)
                         .join(" / ")}
-                >
-                    <span className={s.value}>
-                        {currentData.platforms
-                            .map((platform) => platform.name)
-                            .join(" / ")}
-                    </span>
-                </Tooltip>
+                </span>
                 <Typography.Text type={"secondary"} className={s.label}>
                     платформы
                 </Typography.Text>
@@ -117,9 +112,7 @@ export const TournamentShortInfo = ({
                 {/*          currentData?.stages[0]?.stage_type*/}
                 {/*      ]*/}
                 {/*    : "Комплексный турнир"}*/}
-                <Tooltip title={stagesText}>
-                    <span className={s.value}>{stagesText}</span>
-                </Tooltip>
+                <MarqueeText>{stagesText}</MarqueeText>
                 <Typography.Text type={"secondary"} className={s.label}>
                     формат
                 </Typography.Text>
