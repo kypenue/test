@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button, Typography } from "antd";
 import Link from "next/link";
+import { buildAuthHref } from "@/shared/lib/authReturn";
 import Image from "next/image";
 
 const Hero = () => {
@@ -72,7 +73,7 @@ const Hero = () => {
                                     type="primary"
                                     size="large"
                                     className="gradient-button"
-                                    href="/auth"
+                                    href={buildAuthHref(true)}
                                 >
                                     <div>Создать турнир</div>
                                     <Typography.Text

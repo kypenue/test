@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { ReloadOutlined } from "@ant-design/icons";
 import { useEffect, useMemo, useState } from "react";
+import { buildAuthHref } from "@/shared/lib/authReturn";
 import { STORAGE } from "@/services/Storage";
 import { useRouter } from "next/navigation";
 import {
@@ -79,7 +80,7 @@ const RegisterPage = ({
 
     useEffect(() => {
         if (!isLoggedIn) {
-            router.push("/auth");
+            router.push(buildAuthHref());
         }
     }, [isLoggedIn]);
 

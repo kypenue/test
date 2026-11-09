@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Button, Badge, Table } from "antd";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { useState, useEffect } from "react";
+import { buildAuthHref } from "@/shared/lib/authReturn";
 
 type PlanFeature = {
     text: string;
@@ -103,7 +104,7 @@ const Pricing = () => {
                 { text: "Кастомизация дизайна", included: false },
             ],
             ctaText: "Создать турнир",
-            link: "/auth",
+            link: buildAuthHref(true),
         },
         {
             name: "Персональный",
