@@ -108,7 +108,7 @@
         font-size: 22px;
     }
 
-    // Обёртка значения из Tooltip
+    // Обёртка содержимого плашки (текст + подпись)
     > span {
         display: flex;
         flex-direction: column;
@@ -136,14 +136,40 @@
 .value {
     display: block;
     overflow: hidden;
+    // clip, в отличие от hidden, не оставляет элемент скроллируемым.
+    // Иначе браузер при клике/выделении текста сам меняет scrollLeft,
+    // и строка «уезжает» в конец, а при наведении упирается в левый край.
+    overflow: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
 }
 
+// Длинный текст: при наведении на плашку плавно едет справа налево (без цикла),
+// при уходе курсора возвращается на место.
+// Сдвиг и длительность задаёт MarqueeText через --marquee-shift / --marquee-duration.
+.marquee {
+    text-indent: 0;
+    transition: text-indent 0.35s ease;
+    // Текст — только для чтения: не даём выделять его мышью,
+    // чтобы клик не создавал каретку и не пытался прокрутить строку.
+    user-select: none;
+    -webkit-user-select: none;
+
+    @media (hover: hover) {
+        .tag:hover & {
+            text-overflow: clip;
+            text-indent: calc(-1 * var(--marquee-shift, 0px));
+            transition: text-indent var(--marquee-duration, 0.5s) ease-in-out
+                0.15s;
+        }
+    }
+}
+
 .label {
     display: block;
     overflow: hidden;
+    overflow: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 14px !important;
