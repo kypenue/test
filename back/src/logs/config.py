@@ -27,8 +27,8 @@ log_config = {
             "formatter": "detailed",
             "class": "logging.handlers.RotatingFileHandler",
             "filename": os.environ["LOG_FILE"],
-            "maxBytes": 1024 * 1024 * 500,  # 500 Mb
-            "backupCount": 10,
+            "maxBytes": 1024 * 1024 * 100,  # 100 Mb
+            "backupCount": 5,  # максимум 600 Mb на лог
         },
     },
     "loggers": {
