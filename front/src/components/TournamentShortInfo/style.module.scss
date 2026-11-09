@@ -136,6 +136,10 @@
 .value {
     display: block;
     overflow: hidden;
+    // clip, в отличие от hidden, не оставляет элемент скроллируемым.
+    // Иначе браузер при клике/выделении текста сам меняет scrollLeft,
+    // и строка «уезжает» в конец, а при наведении упирается в левый край.
+    overflow: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
@@ -147,6 +151,10 @@
 .marquee {
     text-indent: 0;
     transition: text-indent 0.35s ease;
+    // Текст — только для чтения: не даём выделять его мышью,
+    // чтобы клик не создавал каретку и не пытался прокрутить строку.
+    user-select: none;
+    -webkit-user-select: none;
 
     @media (hover: hover) {
         .tag:hover & {
@@ -161,6 +169,7 @@
 .label {
     display: block;
     overflow: hidden;
+    overflow: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 14px !important;

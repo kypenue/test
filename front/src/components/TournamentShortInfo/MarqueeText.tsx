@@ -32,14 +32,20 @@ export const MarqueeText = ({ children, className }: MarqueeTextProps) => {
         // Ширина самого текста минус видимая ширина контейнера
         const overflow = inner.getBoundingClientRect().width - outer.clientWidth;
         setShift(overflow > 0 ? Math.ceil(overflow) + END_GAP : 0);
+        // На случай старого браузера без overflow: clip — не даём клику
+        // оставить контейнер прокрученным.
+        outer.scrollLeft = 0;
     }, []);
 
     useEffect(() => {
         measure();
         const outer = outerRef.current;
-        if (!outer || typeof ResizeObserver === "undefined") return;
+        const inner = innerRef.current;
+        if (!outer || !inner || typeof ResizeObserver === "undefined") return;
         const observer = new ResizeObserver(measure);
         observer.observe(outer);
+        // Ширина текста тоже может измениться (например, после загрузки шрифта)
+        observer.observe(inner);
         return () => observer.disconnect();
     }, [measure, children]);
 
