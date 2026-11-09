@@ -5,6 +5,7 @@ import { Button, Drawer } from "antd";
 import { MenuOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import Link from "next/link";
+import { buildAuthHref } from "@/shared/lib/authReturn";
 
 const Header = () => {
     const [scrolled, setScrolled] = useState(false);
@@ -74,7 +75,7 @@ const Header = () => {
                         type="primary"
                         size="large"
                         className="btn-primary"
-                        href="/auth"
+                        href={buildAuthHref(true)}
                     >
                         Создать турнир
                     </Button>
@@ -120,7 +121,7 @@ const Header = () => {
                                 type="primary"
                                 size="large"
                                 className="btn-primary w-full"
-                                href="/auth"
+                                href={buildAuthHref(true)}
                                 onClick={toggleMobileMenu}
                             >
                                 Создать турнир

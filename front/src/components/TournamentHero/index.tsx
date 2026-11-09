@@ -2,6 +2,7 @@ import { Button, Col, Flex, Row, Spin, Typography } from "antd";
 import dayjs from "dayjs";
 import bg from "../../../public/tournament_bg.jpg";
 import { useToken } from "@/shared/hooks/useToken";
+import { buildAuthHref } from "@/shared/lib/authReturn";
 import {
     useGetTeamsQuery,
     useGetTournamentByIdPersonalInfoQuery,
@@ -88,7 +89,7 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                                         href={
                                             isTokenAvailable
                                                 ? `./${tournamentId}/register`
-                                                : "/auth"
+                                                : buildAuthHref()
                                         }
                                         block
                                         style={{ width: "50%", height: 50 }}

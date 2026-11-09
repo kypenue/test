@@ -1,6 +1,7 @@
 import { Flex, Typography } from "antd";
 import Link from "next/link";
 import { ReactNode } from "react";
+import { buildAuthHref } from "@/shared/lib/authReturn";
 
 interface AuthRequiredPromptProps {
     /** Text shown before the link. */
@@ -49,7 +50,7 @@ export const AuthRequiredPrompt = ({
         >
             <Typography.Paragraph style={{ margin: 0 }}>
                 {text}{" "}
-                <Link href="/auth" onClick={onLinkClick}>
+                <Link href={buildAuthHref()} onClick={onLinkClick}>
                     {linkText}
                 </Link>
                 {after}

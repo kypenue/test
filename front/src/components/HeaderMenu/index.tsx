@@ -27,14 +27,14 @@ import {
 } from "@ant-design/icons";
 import clsx from "clsx";
 import s from "./style.module.scss";
-import { useRouter } from "next/navigation";
-import { useLocalStorage, useToggle } from "usehooks-ts";
-import { useGetCurrentUserQuery } from "@/services/User/user";
+import { useToggle } from "usehooks-ts";
 import { userMock } from "@/shared/constants/userMock";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
 import { IoGameControllerOutline } from "react-icons/io5";
 import { FaTelegramPlane } from "react-icons/fa";
+import { buildAuthHref } from "@/shared/lib/authReturn";
+import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 
 const { Header } = Layout;
 
@@ -98,32 +98,17 @@ export const HeaderMenu = () => {
     const isDesktop = !!lg;
     const isTablet = !!md && !lg;
     const isMobile = !md;
-    const {
-        currentData: user,
-        isLoading,
-        isUninitialized,
-    } = useGetCurrentUserQuery();
-
     const { isActive, isVerified } = useIsVerifiedUser();
 
-    const router = useRouter();
-    const [token, _setToken, removeToken] = useLocalStorage("token", "", {
-        deserializer: (v) => v,
-    });
+    const { user, isProfileLoading, hasProfile, logout } = useHeaderProfile();
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
     const photo = user?.photo_url ?? undefined;
 
     const profileMenu = useMemo(() => {
-        return getHeaderProfileMenu(
-            router.replace,
-            removeToken,
-            user?.role ?? 0,
-        );
-    }, [user, router.replace, removeToken]);
-
-    const isTokenAvailable = !!token;
+        return getHeaderProfileMenu(logout, user?.role ?? 0);
+    }, [user, logout]);
 
     const tournamentMenuItems: MenuProps["items"] = useMemo(
         () => [
@@ -224,10 +209,9 @@ export const HeaderMenu = () => {
                 )}
 
                 <div className={s.actions}>
-                    {!isLoading &&
-                        !isUninitialized &&
+                    {!isProfileLoading &&
                         (isDesktop ? (
-                            isTokenAvailable ? (
+                            hasProfile ? (
                                 <Flex align="center" gap={16}>
                                     {isActive && isVerified && (
                                         <Button
@@ -249,11 +233,14 @@ export const HeaderMenu = () => {
                                     </Dropdown>
                                 </Flex>
                             ) : (
-                                <Button className={s.loginButton} href="/auth">
+                                <Button
+                                    className={s.loginButton}
+                                    href={buildAuthHref()}
+                                >
                                     Войти
                                 </Button>
                             )
-                        ) : isTokenAvailable ? (
+                        ) : hasProfile ? (
                             <Dropdown
                                 menu={{ items: profileMenu }}
                                 className={s.profile}
@@ -262,7 +249,10 @@ export const HeaderMenu = () => {
                                 {profileTrigger}
                             </Dropdown>
                         ) : (
-                            <Button className={s.loginButton} href="/auth">
+                            <Button
+                                className={s.loginButton}
+                                href={buildAuthHref()}
+                            >
                                 Войти
                             </Button>
                         ))}
@@ -291,7 +281,7 @@ export const HeaderMenu = () => {
             >
                 <>
                     {drawerPublicNav}
-                    {!isLoading && !isUninitialized && isTokenAvailable && (
+                    {!isProfileLoading && hasProfile && (
                         <>
                             <Divider />
                             <Row

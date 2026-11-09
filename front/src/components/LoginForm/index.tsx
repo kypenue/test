@@ -8,6 +8,7 @@ import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useRouter } from "next/navigation";
 import { useLocalStorage } from "usehooks-ts";
 import Link from "next/link";
+import { resolveNextPath } from "@/shared/lib/authReturn";
 
 const LoginForm = () => {
     const [_token, setToken] = useLocalStorage("token", "", {
@@ -27,7 +28,8 @@ const LoginForm = () => {
         authUser(loginData).then((res) => {
             if ("data" in res && res.data) {
                 setToken(res.data.access_token);
-                router.replace("/account/current");
+                // Возвращаемся туда, откуда нажали «Войти» (?next=).
+                router.replace(resolveNextPath());
             }
             if ("error" in res && res.error) {
                 getErrorMessage(res.error, message);
