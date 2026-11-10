@@ -1,7 +1,7 @@
 import { Flex, Typography } from "antd";
 import Link from "next/link";
 import { ReactNode } from "react";
-import { buildAuthHref } from "@/shared/lib/authReturn";
+import { useAuthHref } from "@/shared/hooks/useAuthHref";
 
 interface AuthRequiredPromptProps {
     /** Text shown before the link. */
@@ -36,6 +36,8 @@ export const AuthRequiredPrompt = ({
     onLinkClick,
     children,
 }: AuthRequiredPromptProps) => {
+    const authHref = useAuthHref();
+
     return (
         <Flex
             vertical
@@ -50,7 +52,7 @@ export const AuthRequiredPrompt = ({
         >
             <Typography.Paragraph style={{ margin: 0 }}>
                 {text}{" "}
-                <Link href={buildAuthHref()} onClick={onLinkClick}>
+                <Link href={authHref} onClick={onLinkClick}>
                     {linkText}
                 </Link>
                 {after}

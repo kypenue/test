@@ -33,8 +33,8 @@ import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
 import { IoGameControllerOutline } from "react-icons/io5";
 import { FaTelegramPlane } from "react-icons/fa";
-import { buildAuthHref } from "@/shared/lib/authReturn";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
+import { useAuthHref } from "@/shared/hooks/useAuthHref";
 
 const { Header } = Layout;
 
@@ -101,6 +101,7 @@ export const HeaderMenu = () => {
     const { isActive, isVerified } = useIsVerifiedUser();
 
     const { user, isProfileLoading, hasProfile, logout } = useHeaderProfile();
+    const authHref = useAuthHref();
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
@@ -235,7 +236,7 @@ export const HeaderMenu = () => {
                             ) : (
                                 <Button
                                     className={s.loginButton}
-                                    href={buildAuthHref()}
+                                    href={authHref}
                                 >
                                     Войти
                                 </Button>
@@ -251,7 +252,7 @@ export const HeaderMenu = () => {
                         ) : (
                             <Button
                                 className={s.loginButton}
-                                href={buildAuthHref()}
+                                href={authHref}
                             >
                                 Войти
                             </Button>
