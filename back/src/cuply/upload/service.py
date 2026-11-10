@@ -7,9 +7,11 @@ from typing import List, Optional
 from uuid import uuid4
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException, UploadFile
 from starlette import status
+from starlette.concurrency import run_in_threadpool
 from starlette.responses import StreamingResponse
 
 from backlib.repo_helpers import raise_not_found_if_none
@@ -49,9 +51,19 @@ class UploadService:
             aws_access_key_id=ConfigEnv.S3_ACCESS,
             aws_secret_access_key=ConfigEnv.S3_SECRET,
         )
+        # Синхронный boto3 по умолчанию ждёт до 60 с и держит всего
+        # 10 соединений. Под страницей со множеством картинок это
+        # приводит к долгим зависаниям запросов, поэтому задаём
+        # разумные таймауты и больший пул.
         self.s3_client = self.session.client(
             service_name="s3",
-            endpoint_url=ConfigEnv.S3_ENDPOINT_URL
+            endpoint_url=ConfigEnv.S3_ENDPOINT_URL,
+            config=Config(
+                connect_timeout=3,
+                read_timeout=10,
+                retries={"max_attempts": 2, "mode": "standard"},
+                max_pool_connections=50,
+            ),
         )
         self.bucket = ConfigEnv.S3_BUCKET
 
@@ -232,7 +244,12 @@ class UploadService:
                 detail="Изображение не найдено"
             )
         try:
-            result = self.s3_client.get_object(Bucket=self.bucket, Key=latest_profile_upload.object_key)
+            # boto3 синхронный: в потоке, чтобы не блокировать event loop.
+            result = await run_in_threadpool(
+                self.s3_client.get_object,
+                Bucket=self.bucket,
+                Key=latest_profile_upload.object_key,
+            )
             content_type, stream = self._resolve_content_type_and_stream(
                 result, object_key=latest_profile_upload.object_key
             )
@@ -269,11 +286,24 @@ class UploadService:
 
     async def download_static_file(self, object_key: str):
         try:
-            result = self.s3_client.get_object(Bucket=self.bucket, Key=object_key)
+            # Картинки запрашиваются десятками одновременно. Синхронный
+            # get_object здесь блокировал бы event loop и ставил обычные
+            # API-запросы в очередь за картинками, поэтому уводим его
+            # в пул потоков.
+            result = await run_in_threadpool(
+                self.s3_client.get_object,
+                Bucket=self.bucket,
+                Key=object_key,
+            )
             content_type, stream = self._resolve_content_type_and_stream(result, object_key=object_key)
+            # Ключ объекта уникален и меняется при загрузке нового файла,
+            # поэтому содержимое можно кэшировать надолго.
             return StreamingResponse(
                 content=stream,
                 media_type=content_type,
+                headers={
+                    "Cache-Control": "public, max-age=31536000, immutable",
+                },
             )
         except (BotoCoreError, ClientError) as e:
             self._raise_from_s3_error(e, context=f"static file object_key={object_key}")
