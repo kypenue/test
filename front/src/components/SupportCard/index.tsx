@@ -9,7 +9,7 @@ export const SupportCard = () => {
         <section className={s.card} aria-label="Поддержка">
             <div className={s.content}>
                 <p className={s.kicker}>Остались вопросы?</p>
-                <h2 className={s.title}>Cuply-team рядом</h2>
+                <h2 className={s.title}>Мы рядом</h2>
                 <p className={s.subtitle}>Обращайтесь по любым вопросам</p>
                 <Link className={s.cta} href="/organizers#contact">
                     Обратиться в поддержку

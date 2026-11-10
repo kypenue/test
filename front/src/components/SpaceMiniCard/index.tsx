@@ -40,6 +40,14 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
 
     const creatorUsername = space.creator?.username ?? space.creator?.name ?? "";
 
+    // Не дублируем название пространства в описании, если оно совпадает
+    // с именем создателя или заголовком пространства.
+    const normalizedDescription = (space.description ?? "").trim().toLowerCase();
+    const showDescription =
+        normalizedDescription.length > 0 &&
+        normalizedDescription !== creatorUsername.trim().toLowerCase() &&
+        normalizedDescription !== (space.title ?? "").trim().toLowerCase();
+
     return (
         <div className={s.slideWrapper} key={space.id}>
             <NewCard
@@ -77,9 +85,11 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
                         {creatorUsername}
                     </h3>
                     <p className={s.role}>Стример</p>
-                    <p className={s.desc} title={space.description}>
-                        {space.description}
-                    </p>
+                    {showDescription && (
+                        <p className={s.desc} title={space.description}>
+                            {space.description}
+                        </p>
+                    )}
                 </Link>
             </NewCard>
         </div>
