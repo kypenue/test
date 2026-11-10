@@ -27,32 +27,34 @@ export const NotFoundView = ({
 
                 <Code404 className={s.code} />
 
-                <h1 id="not-found-title" className={s.title}>
-                    {title}
-                </h1>
-                <p className={s.description}>{description}</p>
+                <div className={s.textBlock}>
+                    <h1 id="not-found-title" className={s.title}>
+                        {title}
+                    </h1>
+                    <p className={s.description}>{description}</p>
 
-                <div className={s.actions}>
-                    <Button type="primary" size="large" href="/">
-                        На главную
-                    </Button>
-                    <Button size="large" href="/tournaments">
-                        К турнирам
-                    </Button>
+                    <div className={s.actions}>
+                        <Button type="primary" size="large" href="/">
+                            На главную
+                        </Button>
+                        <Button size="large" href="/tournaments">
+                            К турнирам
+                        </Button>
+                    </div>
+
+                    <p className={s.hint}>
+                        Если вы уверены, что страница должна существовать,
+                        напишите нам в{" "}
+                        <a
+                            href="https://t.me/cuply_bot"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            Telegram
+                        </a>
+                        .
+                    </p>
                 </div>
-
-                <p className={s.hint}>
-                    Если вы уверены, что страница должна существовать,
-                    напишите нам в{" "}
-                    <a
-                        href="https://t.me/cuply_bot"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        Telegram
-                    </a>
-                    .
-                </p>
             </div>
         </section>
     );
