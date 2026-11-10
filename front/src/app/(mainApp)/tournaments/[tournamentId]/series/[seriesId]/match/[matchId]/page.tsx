@@ -71,6 +71,8 @@ const MatchPage = ({ params }: MatchPageProps) => {
         !!match &&
         (isTournamentManagementAvailable ||
             (isPlayer && isAllowedToWriteScore(match.status)));
+    const showComplaintsPanel =
+        isPlayer || isTournamentManagementAvailable;
 
     const openNotification = () => {
         api.open({
@@ -177,7 +179,7 @@ const MatchPage = ({ params }: MatchPageProps) => {
     return (
         <Row gutter={[16, 16]}>
             {pageHeader}
-            <Col xs={24} md={16}>
+            <Col xs={24} md={showComplaintsPanel ? 16 : 24}>
                 <form onSubmit={handleSubmit(onSubmit, console.log)}>
                     <ContentCard
                         title={
@@ -281,7 +283,13 @@ const MatchPage = ({ params }: MatchPageProps) => {
                     </ContentCard>
                 </form>
             </Col>
-            <Col xs={24} md={8}>
+            <Col
+                xs={24}
+                md={8}
+                style={{
+                    display: showComplaintsPanel ? undefined : "none",
+                }}
+            >
                 <Row gutter={[8, 24]}>
                     {(isPlayer || isTournamentManagementAvailable) && (
                         <Col span={24}>
