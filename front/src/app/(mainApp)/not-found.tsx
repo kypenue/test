@@ -1,6 +1,7 @@
-'use client'
-const NotFound = () => {
-    return <div>Страница не найдена</div>
-}
+import { NotFoundView } from "@/components/NotFoundView";
 
-export default NotFound
+const NotFound = () => {
+    return <NotFoundView />;
+};
+
+export default NotFound;
