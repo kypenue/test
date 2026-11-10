@@ -17,8 +17,14 @@ export const useRoleInMatch = ({
     const { isAdmin } = useIsAdmin();
     const { isSystemAdmin, isTournamentOrganizer, isTournamentModerator } =
         useTournamentRole(params?.tournamentId ?? "");
-    const isGuestPlayer = user?.id === guestPlayerId;
-    const isHomePlayer = user?.id === homePlayerId;
+
+    // Сравнивать id можно только когда известен и пользователь, и игрок.
+    // Иначе у неавторизованного пользователя оба id — undefined, и он
+    // ошибочно считается и хозяином, и гостем матча.
+    const userId = user?.id;
+    const isGuestPlayer =
+        !!userId && !!guestPlayerId && userId === guestPlayerId;
+    const isHomePlayer = !!userId && !!homePlayerId && userId === homePlayerId;
 
     return {
         isTournamentManagementAvailable:
