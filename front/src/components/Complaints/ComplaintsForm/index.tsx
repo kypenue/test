@@ -11,6 +11,7 @@ import { Controller, FormProvider, useForm } from "react-hook-form";
 import {
     ComplaintsSchema,
     complaintsSchema,
+    MAX_COMMENT_INPUT_LENGTH,
 } from "@/shared/validation/complaintsSchema";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
@@ -70,6 +71,7 @@ const ComplaintsForm = ({ params }: ComplaintsFormProps) => {
                                     <Input.TextArea
                                         {...field}
                                         autoComplete={"off"}
+                                        maxLength={MAX_COMMENT_INPUT_LENGTH}
                                         placeholder="Текст жалобы"
                                         onChange={field.onChange}
                                     />
