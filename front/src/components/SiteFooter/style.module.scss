@@ -10,9 +10,15 @@
 }
 
 .inner {
-    max-width: var(--cuply-header-footer-inner-max);
+    /*
+     * 32px в max-width — это боковые отступы: контентная полоса остаётся
+     * 1200px (как у шапки), но текст никогда не прилипает к краю окна.
+     */
+    max-width: calc(var(--cuply-header-footer-inner-max) + 32px);
     margin: 0 auto;
     width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
 }
 
 .blockTitle {
@@ -39,6 +45,11 @@
     display: grid;
     gap: 40px;
     margin-bottom: 56px;
+
+    /* На мобилке и планшете выравниваем блоки по центру. */
+    @media (max-width: 991px) {
+        text-align: center;
+    }
 
     @media (min-width: 992px) {
         display: flex;
@@ -77,9 +88,22 @@
 }
 
 .menuMobile {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px var(--cuply-layout-gutter);
+    /*
+     * На узких экранах меню идёт столбиками по 2–3 ссылки, а не одной
+     * длинной строкой с переносами. Колонки центрируем как группу,
+     * текст внутри колонки оставляем по левому краю — так ровнее.
+     */
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    justify-content: center;
+    justify-items: start;
+    /* На самых узких экранах (320px) уменьшаем зазор, чтобы колонки
+       не выходили за контентную полосу. */
+    gap: 14px clamp(14px, 4vw, 24px);
+    width: 100%;
+    text-align: left;
 
     @media (min-width: 992px) {
         display: none;
@@ -130,10 +154,11 @@
 .bottomMobile {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 24px;
     padding-top: 24px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
 
     @media (min-width: 992px) {
         display: none;
