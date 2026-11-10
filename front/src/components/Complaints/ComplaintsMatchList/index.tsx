@@ -1,5 +1,5 @@
 "use client";
-import { Col, Row, Spin } from "antd";
+import { Skeleton } from "antd";
 
 import { useGetComplaintsByMatchQuery } from "@/services/Complaints/complaints";
 import { ComplaintsList } from "../ComplaintsList";
@@ -16,19 +16,24 @@ const ComplaintsMatchList = ({ params, isAdmin }: ComplaintsMatchListProps) => {
         { ...params },
     );
 
+    if (isLoading) {
+        return <Skeleton active />;
+    }
+
+    // Пустая серая плашка «жалобы» без содержимого только путает.
+    // Показываем карточку, если есть хотя бы одна незакрытая жалоба.
+    const hasComplaints = !!complaints?.some(
+        (complaint) => complaint.status !== 4,
+    );
+
+    if (!hasComplaints) {
+        return null;
+    }
+
     return (
         <div className={s.card}>
             <p className={s.title}>жалобы</p>
-            {isLoading && (
-                <Row justify={"center"}>
-                    <Col span={24}>
-                        <Spin />
-                    </Col>
-                </Row>
-            )}
-            {!isLoading && (
-                <ComplaintsList complaints={complaints} isAdmin={isAdmin} />
-            )}
+            <ComplaintsList complaints={complaints} isAdmin={isAdmin} />
         </div>
     );
 };

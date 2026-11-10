@@ -22,16 +22,19 @@ const ComplaintsSeriesList = ({
         return <Skeleton active />;
     }
 
-    if (!isLoading && !complaints) {
+    // Не показываем пустую карточку «жалобы» без самих жалоб.
+    const hasComplaints = !!complaints?.some(
+        (complaint) => complaint.status !== 4,
+    );
+
+    if (!hasComplaints) {
         return null;
     }
 
     return (
         <div className={s.card}>
             <p className={s.title}>жалобы</p>
-            {!isLoading && (
-                <ComplaintsList complaints={complaints} isAdmin={isAdmin} />
-            )}
+            <ComplaintsList complaints={complaints} isAdmin={isAdmin} />
         </div>
     );
 };

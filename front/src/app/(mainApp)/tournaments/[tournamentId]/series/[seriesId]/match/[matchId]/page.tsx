@@ -4,6 +4,7 @@ import {
     App,
     Button,
     Col,
+    Empty,
     Form,
     Input,
     notification,
@@ -27,6 +28,7 @@ import { isAllowedToWriteScore } from "@/shared/lib/isAllowedToWriteScore";
 import { useRoleInMatch } from "@/shared/hooks/useRoleInSeries";
 import { ComplaintsForm } from "@/components/Complaints/ComplaintsForm";
 import { ComplaintsMatchList } from "@/components/Complaints/ComplaintsMatchList";
+import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useRouter } from "next/navigation";
 
@@ -50,14 +52,25 @@ const MatchPage = ({ params }: MatchPageProps) => {
 
     const [setScore, { isLoading }] = useSetMatchResultMutation();
 
-    const { currentData: match, isLoading: isLoadingMatch } =
-        useGetMatchByIdQuery({ ...params });
+    const {
+        currentData: match,
+        isLoading: isLoadingMatch,
+        error: matchError,
+    } = useGetMatchByIdQuery({ ...params });
 
     const { isGuestPlayer, isHomePlayer, isTournamentManagementAvailable } =
         useRoleInMatch({
             homePlayerId: match?.home_player_account?.user?.id,
             guestPlayerId: match?.guest_player_account?.user?.id,
         });
+
+    const isPlayer = isHomePlayer || isGuestPlayer;
+    // Вносить результат может организатор/модератор, а игрок — только пока
+    // матч не завершён. Иначе игрок видел форму на уже подтверждённой игре.
+    const canWriteScore =
+        !!match &&
+        (isTournamentManagementAvailable ||
+            (isPlayer && isAllowedToWriteScore(match.status)));
 
     const openNotification = () => {
         api.open({
@@ -96,10 +109,10 @@ const MatchPage = ({ params }: MatchPageProps) => {
     };
 
     useEffect(() => {
-        if (!isLoadingMatch) {
+        if (!isLoadingMatch && canWriteScore) {
             openNotification();
         }
-    }, [isLoadingMatch]);
+    }, [isLoadingMatch, canWriteScore]);
 
     const handleScoreChange = (
         homeScore: number | undefined,
@@ -114,71 +127,92 @@ const MatchPage = ({ params }: MatchPageProps) => {
         router.back();
     };
 
+    const pageHeader = (
+        <Col span={24}>
+            <Row justify={"space-between"}>
+                <Col>
+                    <Button
+                        type={"link"}
+                        onClick={handleBack}
+                        icon={<ArrowLeftOutlined />}
+                    >
+                        Назад
+                    </Button>
+                </Col>
+                <Col>
+                    <Typography.Title level={3}>
+                        {tournament?.name}
+                    </Typography.Title>
+                </Col>
+                <Col>&nbsp;</Col>
+            </Row>
+        </Col>
+    );
+
+    if (!match) {
+        const isUnauthorized =
+            (matchError as { status?: number } | undefined)?.status === 401;
+
+        return (
+            <Row gutter={[16, 16]}>
+                {pageHeader}
+                <Col span={24}>
+                    <ContentCard title={"Результат игры"}>
+                        {isUnauthorized ? (
+                            <AuthRequiredPrompt
+                                text={
+                                    "Чтобы посмотреть результаты игры, необходимо"
+                                }
+                            />
+                        ) : (
+                            <Empty description={"Игра не найдена"} />
+                        )}
+                    </ContentCard>
+                </Col>
+                {contextHolder}
+            </Row>
+        );
+    }
+
     return (
         <Row gutter={[16, 16]}>
-            <Col span={24}>
-                <Row justify={"space-between"}>
-                    <Col>
-                        <Button
-                            type={"link"}
-                            onClick={handleBack}
-                            icon={<ArrowLeftOutlined />}
-                        >
-                            Назад
-                        </Button>
-                    </Col>
-                    <Col>
-                        <Typography.Title level={3}>
-                            {tournament?.name}
-                        </Typography.Title>
-                    </Col>
-                    <Col>&nbsp;</Col>
-                </Row>
-            </Col>
+            {pageHeader}
             <Col xs={24} md={16}>
                 <form onSubmit={handleSubmit(onSubmit, console.log)}>
                     <ContentCard
                         title={
-                            isTournamentManagementAvailable ||
-                            isHomePlayer ||
-                            isGuestPlayer
+                            canWriteScore
                                 ? "Внесите результаты игры"
                                 : "Результат игры"
                         }
                     >
                         <Row gutter={[32, 32]} justify={"center"}>
                             <Col span={24}>
-                                {match && (
-                                    <SeriesCard
-                                        type={"match"}
-                                        disabled={false}
-                                        isScoreEditable={
-                                            isAllowedToWriteScore(
-                                                match.status,
-                                            ) || isTournamentManagementAvailable
-                                        }
-                                        status={match.status}
-                                        homePlayerAccount={
-                                            match.home_player_account
-                                        }
-                                        guestPlayerAccount={
-                                            match.guest_player_account
-                                        }
-                                        homeTeam={match.home_player_team}
-                                        guestTeam={match.guest_player_team}
-                                        homePlayerMatchResult={
-                                            match.home_player_match_result
-                                        }
-                                        guestPlayerMatchResult={
-                                            match.guest_player_match_result
-                                        }
-                                        onChange={handleScoreChange}
-                                    />
-                                )}
+                                <SeriesCard
+                                    type={"match"}
+                                    disabled={false}
+                                    isScoreEditable={canWriteScore}
+                                    status={match.status}
+                                    homePlayerAccount={
+                                        match.home_player_account
+                                    }
+                                    guestPlayerAccount={
+                                        match.guest_player_account
+                                    }
+                                    homeTeam={match.home_player_team}
+                                    guestTeam={match.guest_player_team}
+                                    homePlayerMatchResult={
+                                        match.home_player_match_result
+                                    }
+                                    guestPlayerMatchResult={
+                                        match.guest_player_match_result
+                                    }
+                                    onChange={handleScoreChange}
+                                />
                             </Col>
                             <Col span={24} style={{ alignSelf: "center" }}>
                                 <Row justify={"center"}>
-                                    {(isHomePlayer || isGuestPlayer) && (
+                                    {isPlayer && canWriteScore && (
                                         <>
                                             <Col span={24}>
                                                 <Typography.Title
@@ -228,9 +262,7 @@ const MatchPage = ({ params }: MatchPageProps) => {
                                             </Col>
                                         </>
                                     )}
-                                    {(isTournamentManagementAvailable ||
-                                        isHomePlayer ||
-                                        isGuestPlayer) && (
+                                    {canWriteScore && (
                                         <Col xs={24} md={16}>
                                             <Button
                                                 size={"large"}
@@ -251,13 +283,15 @@ const MatchPage = ({ params }: MatchPageProps) => {
             </Col>
             <Col xs={24} md={8}>
                 <Row gutter={[8, 24]}>
-                    <Col span={24}>
-                        <ComplaintsMatchList
-                            params={params}
-                            isAdmin={isTournamentManagementAvailable}
-                        />
-                    </Col>
-                    {!isTournamentManagementAvailable && (
+                    {(isPlayer || isTournamentManagementAvailable) && (
+                        <Col span={24}>
+                            <ComplaintsMatchList
+                                params={params}
+                                isAdmin={isTournamentManagementAvailable}
+                            />
+                        </Col>
+                    )}
+                    {isPlayer && (
                         <Col span={24}>
                             <ComplaintsForm params={params} />
                         </Col>

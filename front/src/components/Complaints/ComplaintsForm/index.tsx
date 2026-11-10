@@ -41,6 +41,9 @@ const ComplaintsForm = ({ params }: ComplaintsFormProps) => {
         create({ ...params, ...data }).then((res) => {
             if ("data" in res) {
                 reset();
+                message.success(
+                    "Жалоба отправлена организаторам турнира",
+                );
             }
             if ("error" in res && res.error) {
                 getErrorMessage(res.error, message);
