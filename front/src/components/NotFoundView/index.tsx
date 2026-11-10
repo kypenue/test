@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "antd";
-import Logo from "../../../public/logo.svg";
+import { Code404, LogoMark } from "./Graphics";
 import s from "./style.module.scss";
 
 type NotFoundViewProps = {
@@ -20,22 +20,12 @@ export const NotFoundView = ({
 }: NotFoundViewProps) => {
     return (
         <section className={s.root} aria-labelledby="not-found-title">
-            <div className={s.grid} aria-hidden="true" />
-            <div className={s.glow} aria-hidden="true" />
-
             <div className={s.inner}>
                 <Link href="/" aria-label="CUPLY — на главную">
-                    <Logo className={s.logo} />
+                    <LogoMark className={s.logoMark} />
                 </Link>
 
-                <div className={s.badge}>
-                    <span className={s.badgeDot} aria-hidden="true" />
-                    HTTP 404
-                </div>
-
-                <div className={s.code} aria-hidden="true">
-                    4<span className={s.zero}>0</span>4
-                </div>
+                <Code404 className={s.code} />
 
                 <h1 id="not-found-title" className={s.title}>
                     {title}
