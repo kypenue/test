@@ -12,8 +12,8 @@ import {
     Skeleton,
     Typography,
 } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
 import { ContentCard } from "@/components/ContentCard";
+import { TournamentPageHeader } from "@/components/TournamentPageHeader";
 import { SeriesCard } from "@/components/SeriesCard";
 import { Controller, useForm } from "react-hook-form";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
@@ -131,23 +131,10 @@ const MatchPage = ({ params }: MatchPageProps) => {
 
     const pageHeader = (
         <Col span={24}>
-            <Row justify={"space-between"}>
-                <Col>
-                    <Button
-                        type={"link"}
-                        onClick={handleBack}
-                        icon={<ArrowLeftOutlined />}
-                    >
-                        Назад
-                    </Button>
-                </Col>
-                <Col>
-                    <Typography.Title level={3}>
-                        {tournament?.name}
-                    </Typography.Title>
-                </Col>
-                <Col>&nbsp;</Col>
-            </Row>
+            <TournamentPageHeader
+                title={tournament?.name}
+                onBack={handleBack}
+            />
         </Col>
     );
 
