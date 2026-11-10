@@ -1,5 +1,6 @@
 import * as yup from "yup";
 import { InferType } from "yup";
+import { findCountry } from "@/shared/constants/countries";
 
 export const profileSchema = yup
     .object({
@@ -34,8 +35,17 @@ export type ProfileSchema = InferType<typeof profileSchema>;
 
 export const panelProfileSchema = yup
     .object({
-        city: yup.string(),
-        country: yup.string(),
+        // trim() убирает случайные пробелы, а test() не даёт сохранить
+        // подпись поля («Страна») вместо выбранного значения.
+        city: yup.string().trim(),
+        country: yup
+            .string()
+            .trim()
+            .test(
+                "known-country",
+                "Выберите страну из списка",
+                (value) => !value || Boolean(findCountry(value)),
+            ),
     })
     .concat(profileSchema);
 

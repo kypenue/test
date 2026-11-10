@@ -1,6 +1,6 @@
 import { Col, Row, Tooltip } from "antd";
 import { ParticipantModelDraw } from "@/shared/types/models/Tournament";
-import { countriesList } from "@/shared/constants/countries";
+import { findCountry } from "@/shared/constants/countries";
 
 import { PlatformIcon } from "@/components/PlatformIcon";
 
@@ -16,9 +16,7 @@ export interface ParticipantItemProps {
 
 export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItemProps) => {
 
-    const flag = countriesList.filter(
-        (country) => country?.value === participant?.account?.user?.country,
-    );
+    const flag = findCountry(participant?.account?.user?.country);
 
     return (
         <div style={style}>
@@ -29,7 +27,7 @@ export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItem
                         {participant?.team &&
                             <Col>
                                 <span className={s.countrySmall}>
-                                    {flag[0]?.flag && <img src={flag[0].flag} />}
+                                    {flag?.flag && <img src={flag.flag} />}
                                     <span style={{ fontSize: 10 }}>{participant?.account.user.city}</span>
                                 </span>
                             </Col>
@@ -50,7 +48,7 @@ export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItem
                         </Col>
                     </Row>
                 </Col>
-                {(!!flag.length || !!participant?.account?.user?.city) && (
+                {(!!flag || !!participant?.account?.user?.city) && (
                     <Col span={participant?.team ? 6 : 12}>
                         <Row
                             gutter={[8, 0]}
@@ -75,7 +73,7 @@ export const ParticipantItem = ({ participant, style, isLarge }: ParticipantItem
                                 <>
                                     <Col>
                                         <div className={s.country}>
-                                            {flag[0]?.flag && <img src={flag[0].flag} />}
+                                            {flag?.flag && <img src={flag.flag} />}
                                         </div>
                                     </Col>
                                     <Col style={{ fontSize: '12px' }}>{participant?.account.user.city}</Col>
