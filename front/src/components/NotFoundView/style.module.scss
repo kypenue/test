@@ -27,6 +27,8 @@
 }
 
 .logoMark {
+    position: relative;
+    top: -25px;
     display: block;
     width: 52px;
     height: auto;
@@ -35,6 +37,7 @@
     filter: drop-shadow(0 10px 28px rgba(97, 34, 224, 0.35));
 
     @media (min-width: 768px) {
+        top: -35px;
         width: 60px;
         margin-bottom: 26px;
     }
@@ -42,10 +45,19 @@
 
 .code {
     display: block;
-    width: clamp(272px, 58vw, 522px);
+    width: clamp(272px, 58vw, 516px);
     height: auto;
     filter: drop-shadow(0 22px 60px rgba(97, 34, 224, 0.42));
     user-select: none;
+}
+
+.textBlock {
+    position: relative;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
 }
 
 .title {
