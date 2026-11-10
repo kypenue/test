@@ -270,8 +270,19 @@ class UploadService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Изображение не найдено"
             )
+        object_key = latest_profile_upload.object_key
         await uow.upload_repo.delete_one(latest_profile_upload.id)
-        self.s3_client.delete_object(Bucket=self.bucket, Key=latest_profile_upload.object_key)
+        # Коммитим удаление записи ДО удаления файла. Иначе __aexit__ UOW
+        # откатит транзакцию, файл в S3 уже будет удалён, а photo_url
+        # продолжит указывать на несуществующий объект — аватар навсегда
+        # останется «битой» картинкой.
+        await uow.commit()
+        try:
+            self.s3_client.delete_object(Bucket=self.bucket, Key=object_key)
+        except (BotoCoreError, ClientError) as e:
+            # Запись уже удалена. Осиротевший объект в бакете безвреден,
+            # а пользователь не должен получать ошибку из-за сбоя S3.
+            cuply_logger.error(f"Не удалось удалить файл профиля {object_key}: {e}")
 
     async def download_static_file(self, object_key: str):
         try:

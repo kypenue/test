@@ -1,6 +1,11 @@
 import { Api as api } from "../api";
 
-export const addTagTypes = ["FILES"] as const;
+export const addTagTypes = [
+    "FILES",
+    "USER",
+    "CURRENT_USER",
+    "CURRENT_USER_INFO",
+] as const;
 const filesApi = api
     .enhanceEndpoints({
         addTagTypes,
@@ -22,6 +27,13 @@ const filesApi = api
                         formData: true,
                     };
                 },
+                // Новый аватар приходит в photo_url пользователя, поэтому
+                // после загрузки обновляем данные пользователя.
+                invalidatesTags: [
+                    "CURRENT_USER",
+                    "CURRENT_USER_INFO",
+                    "USER",
+                ],
             }),
             uploadTournamentFile: build.mutation<
                 any, //TournamentRegisterResponse,
