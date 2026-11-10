@@ -1,7 +1,5 @@
 import os
 
-from pygments.lexers import q
-
 log_config = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -25,10 +23,15 @@ log_config = {
         "file": {
             "level": "INFO",
             "formatter": "detailed",
-            "class": "logging.handlers.RotatingFileHandler",
+            # concurrent-log-handler сериализует запись и ротацию между
+            # процессами: gunicorn-воркеры больше не теряют строки при
+            # переименовании файла (обычный RotatingFileHandler не умеет
+            # этого делать).
+            "class": "concurrent_log_handler.ConcurrentRotatingFileHandler",
             "filename": os.environ["LOG_FILE"],
             "maxBytes": 1024 * 1024 * 100,  # 100 Mb
             "backupCount": 5,  # максимум 600 Mb на лог
+            "use_gzip": True,  # старые логи сжимаем: потолок ещё ниже
         },
     },
     "loggers": {
