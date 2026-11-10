@@ -41,7 +41,6 @@ export const ProfileUserTop = () => {
         return userMock.avatar;
     }, [currentData?.photo_url, isCurrentUser, isCurrentUserResolved]);
 
-    // @ts-ignore
     return (
         <>
             {!currentData && isLoading && (
@@ -62,14 +61,8 @@ export const ProfileUserTop = () => {
                 >
                     <Col>
                         <Avatar
-                            /*
-							 // @ts-ignore */
                             uploadPhoto={upload}
-                            /*
-							 // @ts-ignore */
                             deletePhoto={deletePhoto}
-                            /*
-							 // @ts-ignore */
                             url={photoUrl}
                             disabled={!isCurrentUser}
                         />

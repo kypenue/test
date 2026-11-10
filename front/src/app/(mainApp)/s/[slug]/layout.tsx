@@ -48,6 +48,7 @@ const CommunityLayout = ({
                                 avatar={getStaticImage(
                                     currentData?.avatar?.object_key,
                                 )}
+                                hasAvatar={!!currentData?.avatar}
                             />
                             <CommunityTabs slug={slug} />
                             {children}

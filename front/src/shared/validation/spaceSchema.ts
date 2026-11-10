@@ -10,8 +10,8 @@ export const spaceSchema = yup
         description: yup.string(),
         social_links: arrayOfString,
         game_ids: arrayOfNumber,
-        avatar_id: yup.number(),
-        header_id: yup.number(),
+        avatar_id: yup.number().nullable(),
+        header_id: yup.number().nullable(),
         slug: yup.string(),
     })
     .required();

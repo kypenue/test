@@ -77,8 +77,10 @@ class CommunityService:
         community = await uow.community_repo.find_one(id=community_id)
         raise_not_found_if_none(community, community_id)
 
-        data_to_update = schema.model_dump()
-        del data_to_update["game_ids"]
+        # exclude_unset: частичное обновление (например, удаление только
+        # аватарки) не должно затирать остальные поля None-ами.
+        data_to_update = schema.model_dump(exclude_unset=True)
+        data_to_update.pop("game_ids", None)
 
         old_header = None
         old_avatar = None
@@ -93,10 +95,10 @@ class CommunityService:
                 await uow.community_game_repo.add_one({"community_id": community_id, "game_id": g_id})
 
         # Смена аватарки
-        if schema.avatar_id is not None and schema.avatar_id != community.avatar_id:
+        if "avatar_id" in data_to_update and schema.avatar_id != community.avatar_id:
             old_avatar = community.avatar_id
 
-        if schema.header_id is not None and schema.header_id != community.header_id:
+        if "header_id" in data_to_update and schema.header_id != community.header_id:
             old_header = community.header_id
         if data_to_update:
             await uow.community_repo.edit_one(community_id, data_to_update)
@@ -107,6 +109,10 @@ class CommunityService:
                 await self.upload_service.async_delete_file(uow, old_avatar, check_owner=False, user=None)
             if old_header:
                 await self.upload_service.async_delete_file(uow, old_header, check_owner=False, user=None)
+            if old_avatar or old_header:
+                # async_delete_file удаляет записи uploads, но не коммитит:
+                # без commit() они откатятся в __aexit__ UOW.
+                await uow.commit()
         except Exception:
             pass
         updated_community = await uow.community_repo.get_full_community(CommunityModel.id == community_id)
