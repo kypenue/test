@@ -50,6 +50,7 @@ export const PanelPersonalForm = () => {
         control,
         handleSubmit,
         reset,
+        setValue,
         formState: { dirtyFields },
     } = formMethods;
 
@@ -204,6 +205,20 @@ export const PanelPersonalForm = () => {
                                             size={"large"}
                                             optionFilterProp="children"
                                             onSearch={setCountry}
+                                            onChange={(value) => {
+                                                // Город мог быть выбран для
+                                                // другой страны: сбрасываем,
+                                                // чтобы не получить пару
+                                                // «Великобритания, Одесса».
+                                                if (value !== field.value) {
+                                                    setCity("");
+                                                    setValue("city", "", {
+                                                        shouldDirty: true,
+                                                        shouldValidate: true,
+                                                    });
+                                                }
+                                                field.onChange(value);
+                                            }}
                                             notFoundContent={
                                                 "Начните вводить название"
                                             }

@@ -4,13 +4,13 @@ export const CountryFlag = ({
     country,
     width,
     height,
-    borderRadius,
+    borderRadius = "50%",
     style,
 }: {
     country: string;
     width?: number;
     height?: number;
-    borderRadius?: number;
+    borderRadius?: number | string;
     style?: React.CSSProperties;
 }) => {
     const flag = findCountry(country)?.flag;
