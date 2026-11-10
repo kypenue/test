@@ -302,3 +302,14 @@ BANNED_COUNTRIES = {
 }
 
 ALLOWED_COUNTRIES = COUNTRIES - BANNED_COUNTRIES
+
+# Названия, которые встречаются в старых профилях, но отсутствуют в COUNTRIES.
+# Нужны только для валидации уже сохранённых значений, в подсказки не попадают.
+LEGACY_COUNTRY_NAMES = {
+    "Белоруссия",
+}
+
+
+def is_known_country(value: str) -> bool:
+    """Проверить, что страна есть в справочнике (с учётом старых названий)."""
+    return value in COUNTRIES or value in LEGACY_COUNTRY_NAMES

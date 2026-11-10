@@ -5,7 +5,26 @@ from fastapi_users import schemas
 from pydantic import EmailStr, ConfigDict, BaseModel, Field, field_validator
 from pydantic_core.core_schema import FieldValidationInfo
 
+from cuply.addresses.constants import is_known_country
 from cuply.users.models import SystemRoleTypes
+
+
+def _normalize_location_value(value: Optional[str]) -> Optional[str]:
+    """Убрать лишние пробелы и превратить пустую строку в None."""
+    if value is None:
+        return None
+    value = " ".join(value.split())
+    return value or None
+
+
+def _normalize_country(value: Optional[str]) -> Optional[str]:
+    """Проверить страну по справочнику, чтобы не сохранить подпись поля."""
+    value = _normalize_location_value(value)
+    if value is None:
+        return None
+    if not is_known_country(value):
+        raise ValueError("Неизвестная страна")
+    return value
 
 
 class UserPhotoSchema(BaseModel):
@@ -97,6 +116,14 @@ class UserCreateSchema(schemas.BaseUserCreate):
     city: Optional[str] = None
     password: str
 
+    @field_validator("country")
+    def validate_country(cls, value: Optional[str]) -> Optional[str]:
+        return _normalize_country(value)
+
+    @field_validator("city")
+    def validate_city(cls, value: Optional[str]) -> Optional[str]:
+        return _normalize_location_value(value)
+
 
 class UserUpdateSchema(BaseModel):
     """ Schema for updating user information. """
@@ -105,6 +132,14 @@ class UserUpdateSchema(BaseModel):
     country: Optional[str] = None
     city: Optional[str] = None
     username: Optional[str] = None
+
+    @field_validator("country")
+    def validate_country(cls, value: Optional[str]) -> Optional[str]:
+        return _normalize_country(value)
+
+    @field_validator("city")
+    def validate_city(cls, value: Optional[str]) -> Optional[str]:
+        return _normalize_location_value(value)
 
 
 class UserUpdateEmailSchema(BaseModel):

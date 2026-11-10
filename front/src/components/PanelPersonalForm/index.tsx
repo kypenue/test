@@ -2,7 +2,7 @@ import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
     PanelProfileSchema,
-    profileSchema,
+    panelProfileSchema,
 } from "@/shared/validation/profileSchema";
 import { App, Button, Col, DatePicker, Form, Input, Row, Select } from "antd";
 import { useDebounceValue } from "usehooks-ts";
@@ -31,12 +31,18 @@ export const PanelPersonalForm = () => {
     const [updateUser] = useUpdateUserMutation();
 
     const formMethods = useForm<PanelProfileSchema>({
-        resolver: yupResolver(profileSchema),
+        resolver: yupResolver(panelProfileSchema),
         reValidateMode: "onChange",
         mode: "onBlur",
         defaultValues: async () => {
             const user = await getCurrentUser();
-            return user.data!;
+            return {
+                ...user.data!,
+                // null с бэкенда приводим к undefined: yup.string()
+                // не пропускает null в необязательное поле.
+                country: user.data?.country ?? undefined,
+                city: user.data?.city ?? undefined,
+            };
         },
     });
 

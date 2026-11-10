@@ -1,6 +1,6 @@
 import { Col, Row } from "antd";
 import { Participant } from "@/shared/types/models/Tournament";
-import { countriesList } from "@/shared/constants/countries";
+import { findCountry } from "@/shared/constants/countries";
 
 import { PlatformIcon } from "@/components/PlatformIcon";
 
@@ -12,9 +12,7 @@ export interface ParticipantItemProps {
 }
 
 export const ParticipantItem = ({ account, style }: ParticipantItemProps) => {
-    const flag = countriesList.filter(
-        (country) => country?.value === account.user.country,
-    );
+    const flag = findCountry(account.user.country);
 
     return (
         <div style={style}>
@@ -23,7 +21,7 @@ export const ParticipantItem = ({ account, style }: ParticipantItemProps) => {
                 <Col>
                     <PlatformIcon platformName={account.platform.name} />
                 </Col>
-                {(!!flag.length || !!account.user.city) && (
+                {(!!flag || !!account.user.city) && (
                     <Col span={10}>
                         <Row
                             gutter={[8, 0]}
@@ -32,7 +30,7 @@ export const ParticipantItem = ({ account, style }: ParticipantItemProps) => {
                         >
                             <Col>
                                 <div className={s.country}>
-                                    {flag[0]?.flag && <img src={flag[0].flag} />}
+                                    {flag?.flag && <img src={flag.flag} />}
                                 </div>
                             </Col>
                             <Col>{account.user.city}</Col>

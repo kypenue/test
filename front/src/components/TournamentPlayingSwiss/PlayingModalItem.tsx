@@ -1,5 +1,5 @@
 import { Col, Typography } from "antd";
-import { countriesList } from "@/shared/constants/countries";
+import { findCountry } from "@/shared/constants/countries";
 
 import { Participant, ParticipantsModel } from "@/shared/types/models/Tournament";
 import { TeamLogo } from './TeamLogo';
@@ -17,11 +17,12 @@ export const PlayingModalItem = ({
 }: PlayingModalItemProps) => {
 
     const getFlag = (participant: Participant | ParticipantsModel) => {
-        const flag = countriesList.filter(
-            (country) => country?.value === ("account" in participant ? participant.account.user.country : participant.user.country),
-        );
+        const country =
+            "account" in participant
+                ? participant.account.user.country
+                : participant.user.country;
 
-        return flag?.length ? flag[0]?.flag : "";
+        return findCountry(country)?.flag ?? "";
     };
 
     const isSwissPlayer = (

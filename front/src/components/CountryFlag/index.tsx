@@ -1,4 +1,4 @@
-import { countriesList } from "@/shared/constants/countries";
+import { findCountry } from "@/shared/constants/countries";
 
 export const CountryFlag = ({
     country,
@@ -13,10 +13,7 @@ export const CountryFlag = ({
     borderRadius?: number;
     style?: React.CSSProperties;
 }) => {
-    const normalized = country?.trim().toLowerCase();
-    const flag = countriesList.find(
-        (item) => item?.value?.toLowerCase() === normalized,
-    )?.flag;
+    const flag = findCountry(country)?.flag;
 
     // Флаги нет в списке: не показываем флаг, только инициалы/название
     if (!flag) return null;
