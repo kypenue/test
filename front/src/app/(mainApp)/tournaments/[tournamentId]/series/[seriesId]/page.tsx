@@ -1,8 +1,8 @@
 "use client";
-import { Button, Col, Row, Typography } from "antd";
+import { Col, Row } from "antd";
 import { useRouter } from "next/navigation";
-import { ArrowLeftOutlined } from "@ant-design/icons";
 import { SeriesList } from "@/components/SeriesList";
+import { TournamentPageHeader } from "@/components/TournamentPageHeader";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { ComplaintsSeriesList } from "@/components/Complaints/ComplaintsSeriesList";
 import { useRoleInMatch } from "@/shared/hooks/useRoleInSeries";
@@ -28,23 +28,10 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
     return (
         <Row gutter={[16, 16]}>
             <Col span={24}>
-                <Row justify={"space-between"}>
-                    <Col>
-                        <Button
-                            type={"link"}
-                            onClick={handleBack}
-                            icon={<ArrowLeftOutlined />}
-                        >
-                            Назад
-                        </Button>
-                    </Col>
-                    <Col>
-                        <Typography.Title level={3}>
-                            {currentData?.name}
-                        </Typography.Title>
-                    </Col>
-                    <Col>&nbsp;</Col>
-                </Row>
+                <TournamentPageHeader
+                    title={currentData?.name}
+                    onBack={handleBack}
+                />
             </Col>
             <Col span={24}>
                 <Row gutter={[16, 16]}>
