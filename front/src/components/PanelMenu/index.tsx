@@ -3,6 +3,7 @@ import { Avatar, Button, Col, Divider, Layout, Menu, Row } from "antd";
 import React, { useEffect, useState } from "react";
 import { useSelectedMenu } from "@/shared/hooks/useSelectedMenu";
 import { useGetCurrentUserQuery } from "@/services/User/user";
+import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { userMock } from "@/shared/constants/userMock";
 import s from "./style.module.scss";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
@@ -11,6 +12,7 @@ import { profileMenuItemsUtil } from "@/components/HeaderMenu";
 const PanelMenu = () => {
     const [menuItems, setMenuItems] = useState(profileMenuItemsUtil);
     const { currentData: user } = useGetCurrentUserQuery();
+    const { logout } = useHeaderProfile();
     const selectedMenu = useSelectedMenu(menuItems);
     const breakpoint = useBreakpoint();
 
@@ -57,7 +59,9 @@ const PanelMenu = () => {
                     />
                 </div>
                 <div style={{ padding: 12 }}>
-                    <Button block>Выйти из аккаунта</Button>
+                    <Button block onClick={logout}>
+                        Выйти из аккаунта
+                    </Button>
                 </div>
             </div>
         </Layout.Sider>
