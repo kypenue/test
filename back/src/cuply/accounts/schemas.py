@@ -2,7 +2,7 @@
 import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from cuply.auth.schemas import UserShortReadWithAddressesSchema, UserWithTgReadSchema, UserShortReadSchema
 from cuply.games.schemas import GameShortReadSchema
@@ -49,16 +49,47 @@ class AccountWithTgReadSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+ACCOUNT_LOGIN_MAX_LENGTH = 50
+
+
+def validate_account_login(value: str) -> str:
+    """ Normalize and validate a game account login (EA ID). """
+    login = value.strip()
+    if not login:
+        raise ValueError("Введите никнейм")
+    if "@" in login:
+        raise ValueError("Недопустимый символ @")
+    if len(login) > ACCOUNT_LOGIN_MAX_LENGTH:
+        raise ValueError(
+            f"Никнейм не должен быть длиннее {ACCOUNT_LOGIN_MAX_LENGTH} символов"
+        )
+    return login
+
+
 class AccountCreateSchema(BaseModel):
     """ Create schema for AccountModel. """
     game_id: int
     platform_id: int
     login: str
 
+    @field_validator("login")
+    @classmethod
+    def check_login(cls, value: str) -> str:
+        return validate_account_login(value)
+
 
 class AccountUpdateSchema(BaseModel):
     """ Update schema for AccountModel. """
-    login: str
+    game_id: Optional[int] = None
+    platform_id: Optional[int] = None
+    login: Optional[str] = None
+
+    @field_validator("login")
+    @classmethod
+    def check_login(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        return validate_account_login(value)
 
 
 class AccountRatingReadSchema(BaseModel):
