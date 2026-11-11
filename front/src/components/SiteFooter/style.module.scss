@@ -214,6 +214,61 @@
     line-height: 0;
 }
 
+.socials {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.socialLink {
+    /* Размер соизмерим с блоком копирайта, чтобы иконки не спорили с логотипом. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(227, 233, 245, 0.35);
+    border-radius: 50%;
+    color: var(--footer-text);
+    font-size: 17px;
+    line-height: 1;
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+
+    &:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.75);
+        background: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        transform: translateY(-2px) scale(1.06);
+    }
+
+    &:active {
+        transform: translateY(0) scale(0.96);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+}
+
+.socialLink[data-network="telegram"]:hover {
+    color: #2aabee;
+    border-color: rgba(42, 171, 238, 0.8);
+    background: rgba(42, 171, 238, 0.14);
+}
+
+.socialLink[data-network="twitch"]:hover {
+    color: #a970ff;
+    border-color: rgba(169, 112, 255, 0.8);
+    background: rgba(145, 70, 255, 0.16);
+}
+
 .copyright {
     display: flex;
     flex-direction: column;
