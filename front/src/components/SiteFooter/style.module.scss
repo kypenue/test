@@ -48,17 +48,20 @@
     display: grid;
     gap: 40px;
     margin-bottom: 56px;
-
-    /* На мобилке и планшете выравниваем блоки по центру. */
-    @media (max-width: 991px) {
-        text-align: center;
-    }
+    /*
+     * Мобилка и планшет: блоки по центру. Держим это в базовых стилях,
+     * а не только в max-width: 991px — на дробных ширинах около 991px
+     * (масштаб/DPR браузера) ни один брейкпоинт не срабатывает,
+     * и заголовки оставались прижатыми влево.
+     */
+    text-align: center;
 
     @media (min-width: 992px) {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 48px;
+        text-align: left;
     }
 }
 
