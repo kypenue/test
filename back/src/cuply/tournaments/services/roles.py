@@ -4,7 +4,11 @@ from backlib.pagination import AsyncPaginator
 from cuply.auth.models import UserModel
 from backlib.repo_helpers import raise_not_found_if_none
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
-from cuply.tournaments.exceptions.roles import UserCannotDeleteOwnTournamentRolesException
+from cuply.tournaments.exceptions.roles import (
+    UserAlreadyHasTournamentRoleException,
+    UserCannotAssignOwnTournamentRolesException,
+    UserCannotDeleteOwnTournamentRolesException,
+)
 from cuply.tournaments.filters.roles import TournamentUserRoleFilter
 from cuply.tournaments.models import TournamentUserRoleModel
 from cuply.tournaments.schemas.roles import (
@@ -86,17 +90,26 @@ class TournamentUserRoleService:
         data = schema.model_dump()
         data["tournament_id"] = tournament_id
 
+        # Себе роль не назначаем: организатор не должен иметь возможности
+        # «понизить» себя до модератора и наоборот.
+        if data["user_id"] == user.id:
+            raise UserCannotAssignOwnTournamentRolesException('User cannot assign own role')
+
         user_role = await uow.tournament_roles_repo.get_full_user_role(
             TournamentUserRoleModel.tournament_id == data["tournament_id"],
             TournamentUserRoleModel.user_id == data["user_id"],
             TournamentUserRoleModel.role_type == data["role_type"],
         )
 
-        if not user_role:
-            user_role_id = await uow.tournament_roles_repo.add_one(data)
-            user_role = await uow.tournament_roles_repo.get_full_user_role(
-                TournamentUserRoleModel.id == user_role_id,
-            )
+        # Раньше дубль молча возвращался с 200, а интерфейс писал
+        # «полномочия выданы», хотя ничего не менялось.
+        if user_role:
+            raise UserAlreadyHasTournamentRoleException('User already has this role')
+
+        user_role_id = await uow.tournament_roles_repo.add_one(data)
+        user_role = await uow.tournament_roles_repo.get_full_user_role(
+            TournamentUserRoleModel.id == user_role_id,
+        )
 
         await uow.commit()
 
