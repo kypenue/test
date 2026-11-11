@@ -146,6 +146,23 @@ const countryAliases: Record<string, string> = {
 };
 
 /**
+ * Привести устаревшее название страны к актуальному для отображения.
+ * Например, сохранённая в старом профиле «Россия» показывается как
+ * «Российская Федерация».
+ */
+export const normalizeCountryName = (value?: string | null) => {
+    const normalized = value?.trim().toLowerCase();
+    if (!normalized) {
+        return value;
+    }
+    const canonical = countryAliases[normalized] ?? normalized;
+    return (
+        countriesList.find((item) => item.value.toLowerCase() === canonical)
+            ?.value ?? value
+    );
+};
+
+/**
  * Найти страну в справочнике по значению из профиля.
  * Сравнение не зависит от регистра и лишних пробелов, учитывает алиасы.
  */

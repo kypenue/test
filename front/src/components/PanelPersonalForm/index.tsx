@@ -18,6 +18,7 @@ import {
 import dayjs from "dayjs";
 import { FormInput } from "@/components/PanelPersonalForm/FormInput";
 import { ConnectTelegram } from "@/components/ConnectTelegram";
+import { normalizeCountryName } from "@/shared/constants/countries";
 
 const { Option } = Select;
 
@@ -41,7 +42,8 @@ export const PanelPersonalForm = () => {
                 ...user.data!,
                 // null с бэкенда приводим к undefined: yup.string()
                 // не пропускает null в необязательное поле.
-                country: user.data?.country ?? undefined,
+                country:
+                    normalizeCountryName(user.data?.country) ?? undefined,
                 city: user.data?.city ?? undefined,
             };
         },
