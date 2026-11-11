@@ -15,7 +15,11 @@ from cuply.series.exceptions.forecast_competition import ForecastCompetitionIsNo
 from cuply.series.filters.forecast_competition import ForecastCompetitionBetFilter
 from cuply.series.routers import forecast_bets_service
 from cuply.series.services.forecast_competition import ForecastCompetitionBetService
-from cuply.tournaments.exceptions.roles import UserCannotDeleteOwnTournamentRolesException
+from cuply.tournaments.exceptions.roles import (
+    UserAlreadyHasTournamentRoleException,
+    UserCannotAssignOwnTournamentRolesException,
+    UserCannotDeleteOwnTournamentRolesException,
+)
 from cuply.tournaments.exceptions.tournaments import CannotStartTournamentException
 from cuply.tournaments.filters.registration import TournamentRegisteredUserFilter
 from cuply.tournaments.filters.roles import TournamentUserRoleFilter
@@ -734,9 +738,25 @@ async def create_tournament_user_role(
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
 ) -> TournamentUserRoleReadSchema:
-    async with uow:
-        result = await tournament_role_service.create_user_role(uow, tournament_id, schema, user)
-    return result
+    try:
+        async with uow:
+            result = await tournament_role_service.create_user_role(uow, tournament_id, schema, user)
+        return result
+    except UserCannotAssignOwnTournamentRolesException:
+        err_type, err_msg = (
+            "user_cannot_assign_own_tournament_roles",
+            "Нельзя назначить роль самому себе",
+        )
+    except UserAlreadyHasTournamentRoleException:
+        err_type, err_msg = (
+            "user_already_has_tournament_role",
+            "У пользователя уже есть эта роль",
+        )
+
+    return JSONResponse(
+        content={"detail": {"type": err_type, "msg": err_msg}},
+        status_code=status.HTTP_400_BAD_REQUEST,
+    )
 
 
 @router.delete("/{tournament_id}/roles/{user_role_id}")
@@ -750,7 +770,10 @@ async def delete_tournament_user_role(
         async with uow:
             await tournament_role_service.delete_user_role(uow, tournament_id, user_role_id, user)
     except UserCannotDeleteOwnTournamentRolesException:
-        err_type, err_msg = 'Пользователь не может удалять собственные роли', 'user_cannot_delete_own_tournament_roles'
+        err_type, err_msg = (
+            "user_cannot_delete_own_tournament_roles",
+            "Нельзя отобрать полномочия у самого себя",
+        )
         return JSONResponse(
             content={"detail": {"type": err_type, "msg": err_msg}},
             status_code=status.HTTP_400_BAD_REQUEST,
