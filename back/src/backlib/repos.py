@@ -105,7 +105,10 @@ class BaseAsyncRepo(AbstractRepo):
         res = await self.session.execute(stmt)
         return res.scalar_one_or_none()
 
-    async def delete_by(self, *filter_by):
+    async def delete_by(self, *filter_by) -> List[int | UUID]:
+        # RETURNING может вернуть много id (очистка очереди по дате и т.п.).
+        # scalar_one_or_none() в таком случае бросал MultipleResultsFound,
+        # из-за чего массовые удаления молча не выполнялись.
         stmt = delete(self.model).where(*filter_by).returning(self.model.id)
         res = await self.session.execute(stmt)
-        return res.scalar_one_or_none()
+        return list(res.scalars().all())

@@ -96,6 +96,7 @@ class TournamentReadSchema(BaseModel):
 
     registration_status: RegistrationStatus = Field(default=None, validate_default=True)
     tournament_roles: List[TournamentRoleTypes] = Field(default=None, validate_default=True)
+    can_manage: Optional[bool] = Field(default=None, validate_default=True)
 
     lifecycle_status: Optional[int]
 
@@ -134,6 +135,10 @@ class TournamentReadSchema(BaseModel):
     @field_validator("tournament_roles", mode="before")
     def generate_tournament_roles(cls, value, info: FieldValidationInfo):
         return info.context.get("tournament_roles")
+
+    @field_validator("can_manage", mode="before")
+    def generate_can_manage(cls, value, info: FieldValidationInfo):
+        return info.context.get("can_manage")
 
 
 class TournamentCreateSchema(TournamentBaseWriteSchema):

@@ -2,6 +2,14 @@
     font-size: 16px !important;
 }
 
+.toolbar {
+    position: sticky;
+    top: calc(var(--cuply-header-height, 64px) + 8px);
+    z-index: 20;
+    padding: 8px 0;
+    background: #1c173a;
+}
+
 .content {
     min-height: 100px;
     border-radius: 8px;

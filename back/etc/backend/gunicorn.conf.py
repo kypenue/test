@@ -7,7 +7,15 @@ log_level = "info"
 wsgi_app = "cuply_api:cuply_app"
 max_requests = 500
 max_requests_jitter = 50
-timeout = 30
+# UvicornWorker уведомляет master о живости примерно раз в 30 секунд
+# (timeout_notify = timeout). При timeout = 30 любой небольшой сдвиг
+# event loop (GC, всплеск запросов) приводил к ложному WORKER TIMEOUT:
+# gunicorn убивал воркер раньше, чем приходил следующий notify, и
+# обрывал открытые транзакции к БД. Держим timeout заметно больше
+# интервала уведомлений, чтобы убивались только действительно зависшие
+# воркеры.
+timeout = 120
+graceful_timeout = 30
 reload = True
 
 

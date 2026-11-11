@@ -13,6 +13,7 @@ import { H2Element } from "@/components/Editor/headings/H2Element";
 import { H3Element } from "@/components/Editor/headings/H3Element";
 import { ListKit } from "@/components/Editor/plugins/ListKit";
 import { DocxKit } from "@/components/Editor/plugins/DocxKit";
+import { LinkKit } from "@/components/Editor/plugins/LinkKit";
 
 export const useSetEditor = (value: string) => {
     return usePlateEditor({
@@ -26,6 +27,7 @@ export const useSetEditor = (value: string) => {
             ...AlignKit,
             ...ListKit,
             ...DocxKit,
+            ...LinkKit,
             BoldPlugin,
             ItalicPlugin,
             UnderlinePlugin,
