@@ -18,7 +18,7 @@ export const SupportCard = () => {
 
             <div className={s.art} aria-hidden>
                 <Image
-                    src="/icons/support.svg"
+                    src="/icons/support.png"
                     alt=""
                     fill
                     className={s.img}

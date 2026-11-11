@@ -7,6 +7,9 @@
     /* #101B3C — как шапка, см. --cuply-header-bg */
     background: var(--cuply-header-bg);
     color: var(--cuply-header-text);
+    /* Чуть мягче, чем --cuply-header-text: текст не «светит» на тёмном фоне */
+    --footer-heading: #f1f5ff;
+    --footer-text: #e3e9f5;
 }
 
 .inner {
@@ -26,11 +29,11 @@
     font-size: 17px;
     font-weight: 700;
     line-height: 1.2;
-    color: #fff;
+    color: var(--footer-heading);
 }
 
 .link {
-    color: var(--cuply-header-text);
+    color: var(--footer-text);
     font-size: 15px;
     font-weight: 500;
     line-height: 1.35;
@@ -55,7 +58,7 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 0;
+        gap: 48px;
     }
 }
 
@@ -127,7 +130,7 @@
     font-size: 15px;
     font-weight: 500;
     line-height: 1.4;
-    color: var(--cuply-header-text);
+    color: var(--footer-text);
 }
 
 .contactsTg {
