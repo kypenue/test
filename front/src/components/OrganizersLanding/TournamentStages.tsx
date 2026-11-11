@@ -2,8 +2,7 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { Tabs, TabsProps } from "antd";
-import { useState, useEffect, useCallback, useMemo, ReactNode } from "react";
+import { useState, useEffect, useCallback, ReactNode } from "react";
 import { CheckOutlined, FilterOutlined } from "@ant-design/icons";
 import Swiss from "../../../public/icons/swiss-icon.svg";
 import DE from "../../../public/icons/de-icon.svg";
@@ -48,7 +47,7 @@ const stages: Stage[] = [
         content: {
             title: "Double Elimination",
             description:
-                "Формат с двумя шансами – проигравший переходит в сетку лузеров. Более справедливый формат, дающий возможность восстановиться после одного поражения. Подходит для турниров среднего размера.",
+                "Формат с двумя шансами — проигравший переходит в сетку лузеров. Более справедливый формат, дающий возможность восстановиться после одного поражения. Подходит для турниров среднего размера.",
             image: "/organizersLanding/de-icon.svg",
             options: [
                 "Количество игр в основной сетке",
@@ -337,13 +336,7 @@ const TournamentStages = () => {
         setActiveTab(key);
     }, []);
 
-    const stagesTabs: TabsProps["items"] = useMemo(() => {
-        return stages.map((stage) => ({
-            key: stage.key,
-            label: stage.label,
-            children: renderStageContent(stage, isMobile),
-        }));
-    }, [isMobile]);
+    const activeStage = stages.find((stage) => stage.key === activeTab) ?? stages[0];
 
     return (
         <section
@@ -390,19 +383,40 @@ const TournamentStages = () => {
                     </p>
                 </motion.div>
 
-                <Tabs
-                    defaultActiveKey="single"
-                    activeKey={activeTab}
-                    centered
-                    className="custom-tabs"
-                    items={stagesTabs}
-                    style={{ color: "var(--text-primary)" }}
-                    tabBarStyle={{
-                        marginBottom: "2rem",
-                        borderBottom: "1px solid #222",
-                    }}
-                    onChange={handleTabChange}
-                />
+                <div
+                    className="stages-tabs"
+                    role="tablist"
+                    aria-label="Форматы турниров"
+                >
+                    {stages.map((stage) => {
+                        const isActive = stage.key === activeTab;
+
+                        return (
+                            <button
+                                key={stage.key}
+                                type="button"
+                                role="tab"
+                                id={`stages-tab-${stage.key}`}
+                                aria-selected={isActive}
+                                aria-controls={`stages-panel-${stage.key}`}
+                                className={`stages-tabs__tab${
+                                    isActive ? " stages-tabs__tab--active" : ""
+                                }`}
+                                onClick={() => handleTabChange(stage.key)}
+                            >
+                                {stage.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div
+                    role="tabpanel"
+                    id={`stages-panel-${activeStage.key}`}
+                    aria-labelledby={`stages-tab-${activeStage.key}`}
+                >
+                    {renderStageContent(activeStage, isMobile)}
+                </div>
             </div>
         </section>
     );
