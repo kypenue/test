@@ -21,6 +21,7 @@ import locale from "antd/locale/ru_RU";
 import { CookiesProvider, useCookies } from "react-cookie";
 import { Notification } from "@/components/CookiesNotification";
 import Favicon from "@/components/Favicon";
+import { AuthCookieSync } from "@/components/AuthCookieSync";
 
 require("dayjs/locale/ru");
 dayjs.locale("ru");
@@ -85,6 +86,7 @@ export default function RootLayout({
                     }}
                 >
                     <CookiesProvider defaultSetOptions={{ path: "/" }}>
+                        <AuthCookieSync />
                         <ApiProvider api={Api}>
                             <AntdRegistry>
                                 <ConfigProvider

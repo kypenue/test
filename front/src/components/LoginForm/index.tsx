@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useLocalStorage } from "usehooks-ts";
 import Link from "next/link";
 import { resolveNextPath } from "@/shared/lib/authReturn";
+import { syncAuthCookie } from "@/shared/lib/authCookie";
 
 const LoginForm = () => {
     const [_token, setToken] = useLocalStorage("token", "", {
@@ -25,9 +26,12 @@ const LoginForm = () => {
     const onSubmit = (data: LoginSchema) => {
         const body = { username: data.email, password: data.password };
         const loginData = new URLSearchParams(body).toString();
-        authUser(loginData).then((res) => {
+        authUser(loginData).then(async (res) => {
             if ("data" in res && res.data) {
                 setToken(res.data.access_token);
+                // Серверная cookie нужна до перехода: иначе серверные
+                // проверки прав ещё не увидят пользователя.
+                await syncAuthCookie(res.data.access_token);
                 // Возвращаемся туда, откуда нажали «Войти» (?next=).
                 router.replace(resolveNextPath());
             }

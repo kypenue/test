@@ -1,6 +1,9 @@
 "use client";
 
-import { useGetAllUsersQuery, useGetCurrentUserQuery } from "@/services/User/user";
+import {
+    useGetAllUsersQuery,
+    useGetCurrentUserQuery,
+} from "@/services/User/user";
 import { useDebounceValue } from "usehooks-ts";
 import {
     App,
@@ -18,6 +21,7 @@ import { userMock } from "@/shared/constants/userMock";
 import { TournamentRoles } from "@/components/TournamentRoles";
 import {
     useAssignTournamentRoleMutation,
+    useGetTournamentRolesQuery,
     useSetTournamentCreatorMutation,
 } from "@/services/Roles/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
@@ -29,6 +33,7 @@ import {
     TOURNAMENT_ROLES_MAP,
 } from "@/shared/types/models/Tournament";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
+import s from "./style.module.scss";
 
 interface ModeratorsPageProps {
     params: { tournamentId: string };
@@ -43,6 +48,9 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     const { currentData: currentUser } = useGetCurrentUserQuery();
     const { currentData: tournament } = useGetTournamentByIdQuery({
         id: tournamentId,
+    });
+    const { currentData: tournamentRoles } = useGetTournamentRolesQuery({
+        tournamentId,
     });
     const { isSystemAdmin, isTournamentOrganizer } =
         useTournamentRole(tournamentId);
@@ -60,22 +68,68 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     const [assignRole] = useAssignTournamentRoleMutation();
     const [setCreator] = useSetTournamentCreatorMutation();
 
-    const options = useMemo(() => {
-        return currentData?.payload.map((option) => ({
-            value: option.id,
-            label: (
-                <List>
-                    <List.Item>
-                        <List.Item.Meta
-                            avatar={<Avatar src={userMock.avatar} />}
-                            title={`@${option.username}`}
-                            description={option.email}
-                        />
-                    </List.Item>
-                </List>
-            ),
-        }));
-    }, [currentData?.payload]);
+    // Себе роль назначить нельзя (в том числе «понизить» себя с организатора
+    // до модератора), а тем, у кого эта роль уже есть, — тем более.
+    const usersWithCurrentRole = useMemo(() => {
+        return new Set(
+            (tournamentRoles?.payload ?? [])
+                .filter((role) => role.role_type === roleType)
+                .map((role) => role.user.id),
+        );
+    }, [tournamentRoles?.payload, roleType]);
+
+    const excludedRoleUserIds = useMemo(() => {
+        const excluded = new Set(usersWithCurrentRole);
+        if (currentUser?.id) {
+            excluded.add(currentUser.id);
+        }
+        if (tournament?.creator?.id) {
+            excluded.add(tournament.creator.id);
+        }
+        return excluded;
+    }, [usersWithCurrentRole, currentUser?.id, tournament?.creator?.id]);
+
+    const roleOptions = useMemo(
+        () =>
+            (currentData?.payload ?? [])
+                .filter((option) => !excludedRoleUserIds.has(option.id))
+                .map((option) => ({
+                    value: option.id,
+                    label: (
+                        <List>
+                            <List.Item>
+                                <List.Item.Meta
+                                    avatar={<Avatar src={userMock.avatar} />}
+                                    title={option.username}
+                                    description={option.email}
+                                />
+                            </List.Item>
+                        </List>
+                    ),
+                })),
+        [currentData?.payload, excludedRoleUserIds],
+    );
+
+    const creatorOptions = useMemo(
+        () =>
+            (currentData?.payload ?? [])
+                .filter((option) => option.id !== tournament?.creator?.id)
+                .map((option) => ({
+                    value: option.id,
+                    label: (
+                        <List>
+                            <List.Item>
+                                <List.Item.Meta
+                                    avatar={<Avatar src={userMock.avatar} />}
+                                    title={option.username}
+                                    description={option.email}
+                                />
+                            </List.Item>
+                        </List>
+                    ),
+                })),
+        [currentData?.payload, tournament?.creator?.id],
+    );
 
     const canTransferCreator =
         isSystemAdmin || tournament?.creator?.id === currentUser?.id;
@@ -120,7 +174,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
         modal.confirm({
             title: "Сменить создателя турнира?",
             content: selected
-                ? `Новым создателем станет @${selected.username}. Текущий создатель сохранит роль организатора.`
+                ? `Новым создателем станет ${selected.username}. Текущий создатель сохранит роль организатора.`
                 : "Новым создателем станет выбранный пользователь. Текущий создатель сохранит роль организатора.",
             okText: "Сменить",
             cancelText: "Отмена",
@@ -143,17 +197,17 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                     <Typography.Title level={5}>
                         Создатель турнира
                     </Typography.Title>
-                    <List.Item>
-                        <List.Item.Meta
-                            avatar={<Avatar src={userMock.avatar} />}
-                            title={
-                                tournament?.creator?.username
-                                    ? `@${tournament.creator.username}`
-                                    : "—"
-                            }
-                            description="Текущий создатель"
-                        />
-                    </List.Item>
+                    <div className={s.creatorRow}>
+                        <Avatar size={40} src={userMock.avatar} />
+                        <div className={s.creatorText}>
+                            <span className={s.creatorName}>
+                                {tournament?.creator?.username ?? "—"}
+                            </span>
+                            <span className={s.creatorMeta}>
+                                Текущий создатель
+                            </span>
+                        </div>
+                    </div>
                     <Select
                         value={null}
                         onChange={handleCreatorChange}
@@ -161,7 +215,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                         onSearch={handleUserSearch}
                         showSearch={true}
                         style={{ width: "100%", marginTop: 12 }}
-                        options={options}
+                        options={creatorOptions}
                         filterOption={() => true}
                         notFoundContent={
                             isFetching ? <Spin size="small" /> : null
@@ -193,11 +247,11 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                 <Select
                     value={null}
                     onChange={handleModeratorClick}
-                    placeholder={`Найти пользователя и назначить ${TOURNAMENT_ROLES_VALUE[roleType].toLowerCase()}`}
+                    placeholder="Найти пользователя"
                     onSearch={handleUserSearch}
                     showSearch={true}
                     style={{ width: "100%" }}
-                    options={options}
+                    options={roleOptions}
                     filterOption={() => true}
                     notFoundContent={
                         isFetching ? <Spin size="small" /> : null

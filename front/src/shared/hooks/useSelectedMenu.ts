@@ -6,9 +6,11 @@ export const useSelectedMenu = (menuItems: MenuProps["items"]) => {
     const params = usePathname();
 
     return useMemo(() => {
-        return (menuItems
-            ?.reverse()
-            ?.find(
+        // Не reverse() на месте: порядок пунктов меню не должен зависеть
+        // от того, сколько раз отработал этот хук.
+        return ([...(menuItems ?? [])]
+            .reverse()
+            .find(
                 (item) =>
                     item &&
                     "key" in item &&
