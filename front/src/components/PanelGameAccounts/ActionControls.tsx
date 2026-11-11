@@ -1,7 +1,9 @@
-import { Button, Col, Row } from "antd";
+import { Button, Col, Row, Typography } from "antd";
 
 interface ActionControlsProps {
     isEditing: boolean;
+    isSaving?: boolean;
+    isLimitReached?: boolean;
     onAdd: () => void;
     onSave: () => void;
     onCancel: () => void;
@@ -9,6 +11,8 @@ interface ActionControlsProps {
 
 export const ActionControls = ({
     isEditing,
+    isSaving,
+    isLimitReached,
     onAdd,
     onSave,
     onCancel,
@@ -17,15 +21,30 @@ export const ActionControls = ({
         <Row>
             <Col span={24} offset={0}>
                 {!isEditing && (
-                    <Button
-                        type="primary"
-                        size="large"
-                        block
-                        style={{ marginTop: 36, padding: 18 }}
-                        onClick={onAdd}
-                    >
-                        Добавить игровые аккаунты
-                    </Button>
+                    <>
+                        <Button
+                            type="primary"
+                            size="large"
+                            block
+                            style={{ marginTop: 36, padding: 18 }}
+                            onClick={onAdd}
+                            disabled={isLimitReached || isSaving}
+                        >
+                            Добавить игровые аккаунты
+                        </Button>
+                        {isLimitReached && (
+                            <Typography.Text
+                                type="secondary"
+                                style={{
+                                    display: "block",
+                                    marginTop: 8,
+                                    textAlign: "center",
+                                }}
+                            >
+                                Достигнут лимит игровых аккаунтов: 12
+                            </Typography.Text>
+                        )}
+                    </>
                 )}
                 {isEditing && (
                     <Row gutter={[16, 16]} style={{ marginTop: 18 }}>
@@ -38,6 +57,7 @@ export const ActionControls = ({
                                     display: "inline-flex",
                                 }}
                                 onClick={onCancel}
+                                disabled={isSaving}
                             >
                                 Не сохранять
                             </Button>
@@ -51,6 +71,7 @@ export const ActionControls = ({
                                     display: "inline-flex",
                                 }}
                                 onClick={onSave}
+                                loading={isSaving}
                             >
                                 Сохранить изменения
                             </Button>

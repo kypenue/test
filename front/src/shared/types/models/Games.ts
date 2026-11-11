@@ -31,8 +31,8 @@ export interface GamerModel {
 
 export interface GamerMutationModel {
     id: number;
-    game_id: string;
-    platform_id: string;
+    game_id: number;
+    platform_id: number;
     login: string;
 }
 
