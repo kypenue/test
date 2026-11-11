@@ -32,6 +32,7 @@ import {
 } from "@/services/Tournament/tournament";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { ProfileUnverifiedEmailAlert } from "@/components/ProfileUnverifiedEmailAlert";
+import { normalizeCountryName } from "@/shared/constants/countries";
 
 const RegisterPage = ({
     params: { tournamentId },
@@ -138,7 +139,7 @@ const RegisterPage = ({
                                 label={<>Страна и город </>}
                             >
                                 {isCityFilled ? (
-                                    `${user.country}, ${user.city}`
+                                    `${normalizeCountryName(user.country)}, ${user.city}`
                                 ) : (
                                     <>
                                         <Alert

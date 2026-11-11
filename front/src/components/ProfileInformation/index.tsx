@@ -26,6 +26,7 @@ import { useGetUserSeriesQuery } from "@/services/Tournament/tournament";
 import { SeriesCard } from "@/components/SeriesCard";
 import { EmptyList } from "@/components/TournamentsList/EmptyList";
 import { calculateAge } from "@/shared/lib/calculateAge";
+import { normalizeCountryName } from "@/shared/constants/countries";
 
 export const ProfileInformation = () => {
     const { userId } = useParams<{ userId: string }>();
@@ -142,8 +143,10 @@ export const ProfileInformation = () => {
                                         className={s.description}
                                         label="Местоположение"
                                     >
-                                        {currentData.country},{" "}
-                                        {currentData.city}
+                                        {normalizeCountryName(
+                                            currentData.country,
+                                        )}
+                                        , {currentData.city}
                                     </Descriptions.Item>
                                 )}
                             </Descriptions>
