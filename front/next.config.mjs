@@ -32,6 +32,21 @@ const nextConfig = {
             },
         ],
     },
+    // Бэкенд отдаёт относительные ссылки (photo_url = /api/v1/uploads/...).
+    // На проде /api проксирует nginx на тот же домен, в тесте его нет, и
+    // <img> уходил на фронт (404). Повторяем проксирование для тестового
+    // контура: API — сервис `cuply` в сети docker compose.
+    async rewrites() {
+        if (!isLocalApi) {
+            return [];
+        }
+        return [
+            {
+                source: "/api/:path*",
+                destination: "http://cuply:8000/api/:path*",
+            },
+        ];
+    },
     experimental: {
         webpackMemoryOptimizations: true,
         webpackBuildWorker: true,
