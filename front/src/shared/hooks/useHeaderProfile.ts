@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLocalStorage } from "usehooks-ts";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { Api } from "@/services/api";
+import { clearAuthCookie } from "@/shared/lib/authCookie";
 
 /** Разделы, которые без входа не имеют смысла: после выхода уводим с них. */
 const PROTECTED_PREFIXES = ["/account", "/panel"];
@@ -57,8 +58,11 @@ export const useHeaderProfile = () => {
     const hasProfile = hasToken && !profileFailed;
     const isLoaded = !!user;
 
-    const logout = () => {
+    const logout = async () => {
         removeToken();
+        // Cookie убираем до обновления страницы, иначе сервер ещё будет
+        // считать пользователя авторизованным.
+        await clearAuthCookie();
         dispatch(Api.util.resetApiState());
         if (isProtectedPath(window.location.pathname)) {
             router.replace("/");

@@ -2,6 +2,20 @@
     align-items: stretch;
 }
 
+/*
+ * Настройки занимают ровно высоту окна: футер уезжает за нижний край,
+ * а прокручивается только контент. Для «Описания» (редактор) оставляем
+ * обычный поток — там футер должен быть виден.
+ */
+.fill {
+    height: calc(100vh - var(--cuply-header-height));
+    overflow: hidden;
+}
+
+.fill .content {
+    overflow-y: auto;
+}
+
 .sider {
     position: relative;
 }
@@ -19,28 +33,17 @@
     min-height: 100%;
 }
 
-.toggleWrap {
-    display: flex;
-    justify-content: center;
-    padding: 12px 8px 4px;
-}
-
-.toggle {
-    width: 40px;
-    height: 40px;
-    color: rgba(185, 190, 236, 0.9);
-    font-size: 20px;
-}
-
-.toggle:hover {
-    color: #fff !important;
-    background: rgba(109, 67, 196, 0.18) !important;
-}
-
 .menu {
     flex: 1;
+    padding-top: 8px;
     border-right: 0;
     background: transparent;
+}
+
+/* Иконка сворачивания — обычный пункт меню, значит и размер иконки
+ * должен совпадать с остальными (у MenuFold/MenuUnfold он 16px). */
+.menu :global(.ant-menu-item .anticon) {
+    font-size: 14px;
 }
 
 .content {

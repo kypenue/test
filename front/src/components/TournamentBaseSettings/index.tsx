@@ -78,7 +78,7 @@ export const TournamentBaseSettings = () => {
                             <List.Item>
                                 <List.Item.Meta
                                     avatar={<Avatar src={userMock.avatar} />}
-                                    title={`@${user.username}`}
+                                    title={user.username}
                                     description={"Персональный аккаунт"}
                                 />
                             </List.Item>

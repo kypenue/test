@@ -9,6 +9,7 @@ import { Mutex } from "async-mutex";
 import { redirect } from "next/navigation";
 
 import { STORAGE } from "./Storage";
+import { clearAuthCookie } from "@/shared/lib/authCookie";
 import { API } from "@/shared/constants/api";
 import { BadRequestResponse } from "@/services/Auth/user.model";
 
@@ -41,6 +42,8 @@ export const baseQueryWithReauth: BaseQueryFn<
     if (result?.error) {
         if (result?.error.status === 401 && STORAGE.getToken()) {
             STORAGE.deleteToken();
+            // Без этого сервер продолжит считать сессию живой.
+            await clearAuthCookie();
             window.location.reload();
         }
 

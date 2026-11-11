@@ -68,7 +68,7 @@ export const TournamentRoles = ({
                 >
                     <List.Item.Meta
                         avatar={<Avatar src={userMock.avatar} />}
-                        title={`@${role.user.username}`}
+                        title={role.user.username}
                         description={TOURNAMENT_ROLES_VALUE[role.role_type]}
                     />
                 </List.Item>
