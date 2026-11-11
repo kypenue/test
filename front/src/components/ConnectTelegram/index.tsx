@@ -61,17 +61,22 @@ export const ConnectTelegram = () => {
                         validateTrigger="onBlur"
                         rules={[{ validator: checkNickname }]}
                         layout={"vertical"}
-                        label={"Ваш никнейм в Telegram"}
+                        label={"Telegram"}
                         name="nickname"
                     >
-                        <Row gutter={[8, 16]} align={"middle"}>
-                            <Col>
+                        <Row
+                            gutter={[8, 16]}
+                            align={"middle"}
+                            wrap={false}
+                        >
+                            <Col flex={"auto"}>
                                 <Tooltip
                                     trigger={["focus"]}
                                     title={infoText}
                                     placement="topLeft"
                                 >
                                     <Input
+                                        style={{ width: "100%" }}
                                         placeholder={
                                             currentData?.tg_login
                                                 ? `@${currentData?.tg_login}`
@@ -83,7 +88,7 @@ export const ConnectTelegram = () => {
                                     />
                                 </Tooltip>
                             </Col>
-                            <Col>
+                            <Col flex={"none"}>
                                 {currentData?.tg_login ? (
                                     "✅ Верифицирован"
                                 ) : (

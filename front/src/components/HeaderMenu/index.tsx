@@ -20,7 +20,6 @@ import {
     CloseOutlined,
     DownOutlined,
     MenuOutlined,
-    PhoneOutlined,
     PlusOutlined,
     TeamOutlined,
     UserOutlined,
@@ -78,11 +77,6 @@ export const profileMenuItemsUtil: MenuProps["items"] = [
         key: "/panel/teams",
         icon: <TeamOutlined />,
         label: <Link href={"/panel/teams"}>Справочник команд</Link>,
-    },
-    {
-        key: "/panel/telegram",
-        icon: <PhoneOutlined />,
-        label: <Link href={"/panel/telegram"}>Telegram</Link>,
     },
     { type: "divider" },
     {

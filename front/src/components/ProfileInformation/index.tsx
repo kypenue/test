@@ -11,6 +11,7 @@ import {
 } from "antd";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { FaTelegramPlane } from "react-icons/fa";
 import {
     useGetCurrentUserQuery,
     useGetUserByIdQuery,
@@ -164,45 +165,36 @@ export const ProfileInformation = () => {
                                     />
                                 )}
                             <Divider className={s.divider} />
-                            {isCurrentUser && (
-                                <>
-                                    <Descriptions
-                                        layout={"vertical"}
-                                        title="Для связи"
-                                    >
-                                        <Descriptions.Item
-                                            className={s.description}
-                                            label="Telegram"
-                                        >
-                                            {currentData?.tg_login ? (
-                                                <Link
-                                                    href={`https://t.me/${currentData.tg_login}`}
-                                                >
-                                                    {currentData.tg_login}
+                            {currentData.tg_login ? (
+                                <a
+                                    className={s.telegramLink}
+                                    href={`https://t.me/${currentData.tg_login}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Telegram: ${currentData.tg_login}`}
+                                    title={`Telegram: ${currentData.tg_login}`}
+                                >
+                                    <FaTelegramPlane
+                                        className={s.telegramIcon}
+                                        aria-hidden
+                                    />
+                                </a>
+                            ) : (
+                                isCurrentUser && (
+                                    <Alert
+                                        message={"Укажите Telegram"}
+                                        description={
+                                            <>
+                                                Для участия в турнирах
+                                                необходимо указать Telegram для
+                                                связи{" "}
+                                                <Link href={"/panel"}>
+                                                    в настройках
                                                 </Link>
-                                            ) : (
-                                                "Не прикреплен"
-                                            )}
-                                        </Descriptions.Item>
-                                    </Descriptions>
-                                    {!currentData.tg_login && isCurrentUser && (
-                                        <Alert
-                                            message={"Укажите Telegram"}
-                                            description={
-                                                <>
-                                                    Для участия в турнирах
-                                                    необходимо указать Telegram
-                                                    для связи{" "}
-                                                    <Link
-                                                        href={"/panel/telegram"}
-                                                    >
-                                                        в настройках
-                                                    </Link>
-                                                </>
-                                            }
-                                        />
-                                    )}
-                                </>
+                                            </>
+                                        }
+                                    />
+                                )
                             )}
                         </Flex>
                     )}
