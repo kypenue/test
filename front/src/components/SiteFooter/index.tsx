@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FaTelegramPlane, FaTwitch } from "react-icons/fa";
 import s from "./style.module.scss";
 
 const MENU_LINKS: { href: string; label: string }[] = [
@@ -31,6 +32,40 @@ const CopyrightBlock = ({ className }: { className?: string }) => (
     <div className={className}>
         <span>Все права защищены.</span>
         <span>© 2024–2026</span>
+    </div>
+);
+
+const SOCIAL_LINKS = [
+    {
+        href: "https://t.me/OLDSKILL_CUP",
+        label: "Telegram",
+        network: "telegram",
+        icon: <FaTelegramPlane aria-hidden />,
+    },
+    {
+        href: "https://www.twitch.tv/oldskillcup",
+        label: "Twitch",
+        network: "twitch",
+        icon: <FaTwitch aria-hidden />,
+    },
+] as const;
+
+const SocialLinks = () => (
+    <div className={s.socials}>
+        {SOCIAL_LINKS.map((item) => (
+            <a
+                key={item.href}
+                href={item.href}
+                className={s.socialLink}
+                data-network={item.network}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
+                title={item.label}
+            >
+                {item.icon}
+            </a>
+        ))}
     </div>
 );
 
@@ -124,11 +159,13 @@ export const SiteFooter = () => {
                         />
                     </Link>
                     <div className={s.bottomRight}>
+                        <SocialLinks />
                         <CopyrightBlock className={s.copyright} />
                     </div>
                 </div>
 
                 <div className={s.bottomMobile}>
+                    <SocialLinks />
                     <CopyrightBlock className={s.copyright} />
                     <Link href="/" className={s.brandWrap}>
                         <img
