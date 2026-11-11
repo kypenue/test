@@ -162,6 +162,14 @@ class TournamentPermissionService:
         community_id: uuid.UUID = None,
         raise_exc: bool = True,
     ):
+        # Создатель турнира сохраняет доступ к управлению даже если его
+        # роль организатора по каким-то причинам удалили.
+        if user is not None:
+            if tournament is None and tournament_id is not None:
+                tournament = await uow.tournament_repo.find_one(id=tournament_id)
+            if tournament is not None and tournament.creator_id == user.id:
+                return True
+
         return await self.check_roles(
             uow, user,
             allowed_system_roles=[SystemRoleTypes.ADMIN],
