@@ -59,6 +59,7 @@ export const TournamentBrackets = memo(
 
         const isEmpty =
             !data ||
+            (Array.isArray(data) && data.length === 0) ||
             (deStageId &&
                 typeof data === "object" &&
                 !Array.isArray(data) &&

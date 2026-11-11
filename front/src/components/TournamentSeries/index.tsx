@@ -154,16 +154,24 @@ export const TournamentSeries = () => {
     }, []);
 
     useEffect(() => {
-        if (
-            (activeTab === "rating" &&
-                currentBracketType === BRACKETS_TYPES.DOUBLE_ELIMINATION) ||
-            (activeTab === "backet" && currentBracketType === "SWISS")
-        ) {
+        // Не даём неизвестному значению tab из URL (опечатка, старая ссылка)
+        // оставить пользователя на пустой странице.
+        if (!currentBracketType) {
+            return;
+        }
+
+        const allowedTabs = isSwissStage
+            ? ["rounds", "rating"]
+            : isEliminationStage
+              ? ["rounds", "bracket"]
+              : ["rounds"];
+
+        if (!allowedTabs.includes(activeTab)) {
             setActiveTab("rounds");
             const qs = createQueryString("tab", "rounds", searchParams);
             router.replace(pathname + "?" + qs);
         }
-    }, [currentBracketType]);
+    }, [activeTab, currentBracketType, isEliminationStage, isSwissStage]);
 
     if (!currentData) {
         return null;
@@ -243,7 +251,7 @@ export const TournamentSeries = () => {
                                 </Col>
                             </>
                         )}
-                        {activeTab === "backet" && (
+                        {activeTab === "bracket" && (
                             <Row style={{ width: "100%" }} justify={"center"}>
                                 <Col span={24}>
                                     <Typography.Title level={3}>
