@@ -38,7 +38,7 @@ const DE_TABS = [
     },
     {
         label: "Турнирная сетка",
-        value: "backet",
+        value: "bracket",
         icon: <ApartmentOutlined />,
     },
 ];
