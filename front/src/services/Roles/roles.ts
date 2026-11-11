@@ -8,7 +8,7 @@ import {
     RemoveTournamentRoleArgs,
 } from "@/services/Roles/roles.model";
 
-export const addTagTypes = ["PERSONAL_ROLES", "TOURNAMENT_ROLES"] as const;
+export const addTagTypes = ["PERSONAL_ROLES", "TOURNAMENT_ROLES", "TOURNAMENT", "TOURNAMENTS"] as const;
 const baseApi = api
     .enhanceEndpoints({
         addTagTypes,
@@ -35,6 +35,21 @@ const baseApi = api
                 }),
                 invalidatesTags: ["TOURNAMENT_ROLES"],
             }),
+            setTournamentCreator: build.mutation<
+                void,
+                { tournamentId: string; user_id: number }
+            >({
+                query: ({ tournamentId, ...body }) => ({
+                    url: `/tournaments/${tournamentId}/creator`,
+                    method: "PUT",
+                    body,
+                }),
+                invalidatesTags: [
+                    "TOURNAMENT_ROLES",
+                    "TOURNAMENT",
+                    "TOURNAMENTS",
+                ],
+            }),
             assignTournamentRole: build.mutation<
                 AssignTournamentRolesResponse,
                 AssignTournamentRoleArgs
@@ -58,4 +73,5 @@ export const {
     useGetTournamentRolesQuery,
     useRemoveTournamentRoleMutation,
     useAssignTournamentRoleMutation,
+    useSetTournamentCreatorMutation,
 } = baseApi;

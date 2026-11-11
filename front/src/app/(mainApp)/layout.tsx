@@ -105,7 +105,13 @@ export default function RootLayout({
                                                     flexDirection: "column",
                                                 }}
                                             >
-                                                <div style={{ flex: 1 }}>
+                                                <div
+                                                    style={{
+                                                        flex: 1,
+                                                        display: "flex",
+                                                        flexDirection: "column",
+                                                    }}
+                                                >
                                                     {children}
                                                 </div>
                                                 <SiteFooter />
