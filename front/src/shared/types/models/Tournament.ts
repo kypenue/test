@@ -137,6 +137,7 @@ type PaymentType = "FREE" | "PAYED" | "PAYED_COMMUNITY";
 export interface TournamentListModel {
     id: number;
     name: string;
+    creator?: CreatorModel;
     description: string;
     tournament_format: string;
     rules_info: string;

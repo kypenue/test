@@ -19,6 +19,7 @@ from cuply.tournaments.schemas.tournaments import (
     TournamentPersonalReadSchema,
     TournamentRegulationReadSchema,
     TournamentSetLifecycleStatusSchema,
+    TournamentSetCreatorSchema,
     TournamentPartialUpdateSchema,
 )
 from cuply.stages.models import TournamentStageStatus, StageModel
@@ -324,6 +325,61 @@ class TournamentService:
                 raise CannotStartTournamentException()
 
         await uow.tournament_repo.edit_one(tournament_id, data)
+
+        await uow.commit()
+
+    async def delete_tournament(
+        self,
+        uow: AsyncUnitOfWork,
+        tournament_id: int,
+        user: UserModel,
+    ):
+        """ Permanently delete a tournament and all related data. """
+        tournament = await uow.tournament_repo.find_one(id=tournament_id)
+        raise_not_found_if_none(tournament, tournament_id)
+
+        await self.permission_service.check_delete_tournament(
+            uow, user, tournament=tournament,
+        )
+
+        await uow.tournament_repo.delete_tournament(tournament_id)
+        await uow.commit()
+
+    async def set_creator(
+        self,
+        uow: AsyncUnitOfWork,
+        tournament_id: int,
+        schema: TournamentSetCreatorSchema,
+        user: UserModel,
+    ):
+        """ Transfer tournament ownership to another user. """
+        tournament = await uow.tournament_repo.find_one(id=tournament_id)
+        raise_not_found_if_none(tournament, tournament_id)
+
+        await self.permission_service.check_change_tournament_creator(
+            uow, user, tournament=tournament,
+        )
+
+        new_creator = await uow.user_repo.find_one(id=schema.user_id)
+        raise_not_found_if_none(new_creator, schema.user_id)
+
+        await uow.tournament_repo.edit_one(
+            tournament_id, {"creator_id": schema.user_id},
+        )
+
+        # The new owner must be able to manage the tournament even if they
+        # had no tournament role before.
+        existing_role = await uow.tournament_roles_repo.find_one(
+            tournament_id=tournament_id,
+            user_id=schema.user_id,
+            role_type=TournamentRoleTypes.ORGANIZER,
+        )
+        if not existing_role:
+            await uow.tournament_roles_repo.add_one({
+                "tournament_id": tournament_id,
+                "user_id": schema.user_id,
+                "role_type": TournamentRoleTypes.ORGANIZER,
+            })
 
         await uow.commit()
 

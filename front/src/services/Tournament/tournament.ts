@@ -261,6 +261,13 @@ const tournamentApi = api
                 }),
                 providesTags: ["TOURNAMENTS"],
             }),
+            deleteTournament: build.mutation<void, TournamentRequestArgs>({
+                query: ({ id }) => ({
+                    url: `/tournaments/${id}`,
+                    method: "DELETE",
+                }),
+                invalidatesTags: ["TOURNAMENT", "TOURNAMENTS"],
+            }),
             setTournamentStatus: build.mutation<any, TournamentSetStatusArgs>({
                 query: ({ id, ...body }) => ({
                     url: `/tournaments/${id}/set-lifecycle-status`,
@@ -492,6 +499,7 @@ export const {
     useCreateTournamentMutation,
     useGetTournamentsQuery,
     useSetTournamentStatusMutation,
+    useDeleteTournamentMutation,
     useSetTournamentReglamentMutation,
     useGetBlockedParticipantsQuery,
     useRemoveParticipantBlockMutation,

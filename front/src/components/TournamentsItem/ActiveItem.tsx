@@ -21,7 +21,12 @@ import {
     _STAGES_URL,
     TournamentListModel,
 } from "@/shared/types/models/Tournament";
-import { useSetTournamentStatusMutation } from "@/services/Tournament/tournament";
+import {
+    useDeleteTournamentMutation,
+    useSetTournamentStatusMutation,
+} from "@/services/Tournament/tournament";
+import { useGetCurrentUserQuery } from "@/services/User/user";
+import { useIsAdmin } from "@/shared/hooks/useIsAdmin";
 import {
     useEndRoundMutation,
     useGetStagesQuery,
@@ -46,6 +51,7 @@ import {
     TournamentStage,
 } from "@/shared/types/models/Stages";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { isEven } from "@/shared/lib/isEven";
 import {
     TOURNAMENT_LIFECYCLE_MAP,
@@ -90,6 +96,11 @@ export const ActiveItem = ({
     isStagesStepperVisible,
 }: ActiveItemProps) => {
     const { message } = App.useApp();
+    const router = useRouter();
+    const { currentData: currentUser } = useGetCurrentUserQuery();
+    const { isAdmin } = useIsAdmin();
+    const canDeleteTournament =
+        isAdmin || currentUser?.id === tournament.creator?.id;
 
     const { currentData: stages, isLoading } = useGetStagesQuery(
         {
@@ -128,6 +139,8 @@ export const ActiveItem = ({
 
     const [setStatus, { isLoading: isLoadingStatus }] =
         useSetTournamentStatusMutation();
+    const [deleteTournament, { isLoading: isLoadingDelete }] =
+        useDeleteTournamentMutation();
     const [startRound, { isLoading: isLoadingStartRound }] =
         useStartRoundMutation();
     const [endRound, { isLoading: isLoadingEndRound }] = useEndRoundMutation();
@@ -145,7 +158,19 @@ export const ActiveItem = ({
         });
     };
 
-    const isLoadingOnCard = isLoadingStage || isLoadingStatus || isLoading;
+    const isLoadingOnCard =
+        isLoadingStage || isLoadingStatus || isLoading || isLoadingDelete;
+
+    const handleDelete = () => {
+        deleteTournament({ id: id.toString() }).then((res) => {
+            if ("error" in res && res.error) {
+                getErrorMessage(res.error, message);
+                return;
+            }
+            message.success("Турнир удалён");
+            router.push("/panel/tournaments");
+        });
+    };
 
     const handleNextStage = () => {
         setNewStage({ tournamentId: tournament.id }).then((res) => {
@@ -252,15 +277,15 @@ export const ActiveItem = ({
     const shortStageType = stageType?.split("_")[0];
 
     const nextLifecycleStatus = useMemo(() => {
+        if (lifecycle_status === 6) {
+            // Архивный турнир больше не участвует в жизненном цикле.
+            return 9999999;
+        }
         if (tournament.teams_used && lifecycle_status === 3) {
             return 7;
         }
         if (tournament.teams_used && lifecycle_status === 8) {
             return 4;
-        }
-        if (tournament.teams_used && lifecycle_status === 6) {
-            // Недосягаемый статус, чтобы не было ошибки
-            return 9999999;
         }
         return lifecycle_status + 1
     }, [lifecycle_status, tournament.teams_used]);
@@ -379,21 +404,25 @@ export const ActiveItem = ({
                                             </Popconfirm>
                                         )}
 
-                                    <Popconfirm
-                                        title="Архивация турнира"
-                                        description="Подтверждаете действие?"
-                                        okText="Да"
-                                        cancelText="Нет"
-                                        onConfirm={() => handleChangeStatus(6)}
-                                    >
-                                        <Button
-                                            type="text"
-                                            className={s.deleteButton}
-                                            icon={<DeleteOutlined />}
-                                            disabled={isLoadingOnCard}
-                                            size="large"
-                                        />
-                                    </Popconfirm>
+                                    {canDeleteTournament && (
+                                        <Popconfirm
+                                            title="Удаление турнира"
+                                            description="Турнир и все связанные данные будут удалены без возможности восстановления. Подтверждаете действие?"
+                                            okText="Удалить"
+                                            okButtonProps={{ danger: true }}
+                                            cancelText="Нет"
+                                            onConfirm={handleDelete}
+                                        >
+                                            <Button
+                                                type="text"
+                                                className={s.deleteButton}
+                                                icon={<DeleteOutlined />}
+                                                disabled={isLoadingOnCard}
+                                                danger={true}
+                                                size="large"
+                                            />
+                                        </Popconfirm>
+                                    )}
 
                                     {isSettingsButtonVisible && (
                                         <Button
