@@ -90,13 +90,5 @@ export const baseQueryWithReauth: BaseQueryFn<
         }
     }
 
-    // React иногда «теряет» обновление стора, пришедшее во время гидратации:
-    // данные в кэше RTK Query уже есть, а подписанные компоненты остаются на
-    // серверном скелетоне. No-op dispatch после ответа (успешного или с
-    // ошибкой) заставляет подписчиков перечитать стор. Состояние он не меняет.
-    if (result) {
-        setTimeout(() => api.dispatch({ type: "@@cuply/resync" }), 0);
-    }
-
     return result;
 };
