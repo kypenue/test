@@ -4,20 +4,26 @@ import {
 } from "@/services/Roles/roles";
 import { App, Avatar, Button, Empty, List, Popconfirm, Typography } from "antd";
 import { userMock } from "@/shared/constants/userMock";
-import { TOURNAMENT_ROLES_MAP } from "@/shared/types/models/Tournament";
 import { useTournamentRole } from "@/shared/hooks/useTournamentRole";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { useGetCurrentUserQuery } from "@/services/User/user";
 
 interface TournamentRolesProps {
     tournamentId: string;
+    canManage?: boolean;
 }
 
-export const TournamentRoles = ({ tournamentId }: TournamentRolesProps) => {
+export const TournamentRoles = ({
+    tournamentId,
+    canManage,
+}: TournamentRolesProps) => {
     const { message } = App.useApp();
 
     const { currentData } = useGetTournamentRolesQuery({ tournamentId });
+    const { currentData: currentUser } = useGetCurrentUserQuery();
     const { isTournamentOrganizer } = useTournamentRole(tournamentId);
+    const canRemoveRoles = canManage ?? isTournamentOrganizer;
     const [removeRole] = useRemoveTournamentRoleMutation();
 
     const handleRoleRemoval = (roleId: string) => {
@@ -36,35 +42,33 @@ export const TournamentRoles = ({ tournamentId }: TournamentRolesProps) => {
                 <Empty
                     imageStyle={{ height: "fit-content" }}
                     image={<Typography.Title>🍃</Typography.Title>}
-                    description={"Модераторы не назначены"}
+                    description={"Роли не назначены"}
                 ></Empty>
             )}
             {currentData?.payload.map((role) => (
                 <List.Item
                     key={role.id}
                     actions={
-                        isTournamentOrganizer
-                            ? role.role_type === TOURNAMENT_ROLES_MAP.MODERATOR
-                                ? [
-                                      <Popconfirm
-                                          title="Подтвердите удаление"
-                                          description="У пользователя будут отобраны полномочия модератора"
-                                          okText="Удалить"
-                                          cancelText="Отмена"
-                                          onConfirm={() =>
-                                              handleRoleRemoval(role.id)
-                                          }
-                                      >
-                                          <Button danger>Удалить</Button>
-                                      </Popconfirm>,
-                                  ]
-                                : []
+                        canRemoveRoles && role.user.id !== currentUser?.id
+                            ? [
+                                  <Popconfirm
+                                      title="Подтвердите удаление"
+                                      description={`У пользователя будут отобраны полномочия «${TOURNAMENT_ROLES_VALUE[role.role_type]}»`}
+                                      okText="Удалить"
+                                      cancelText="Отмена"
+                                      onConfirm={() =>
+                                          handleRoleRemoval(role.id)
+                                      }
+                                  >
+                                      <Button danger>Удалить</Button>
+                                  </Popconfirm>,
+                              ]
                             : []
                     }
                 >
                     <List.Item.Meta
                         avatar={<Avatar src={userMock.avatar} />}
-                        title={`${role.user.surname} ${role.user.name}`}
+                        title={`@${role.user.username}`}
                         description={TOURNAMENT_ROLES_VALUE[role.role_type]}
                     />
                 </List.Item>
