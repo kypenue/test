@@ -10,6 +10,29 @@
     color: white !important;
 }
 
+.telegramLink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #fff;
+    color: #09101e;
+    flex-shrink: 0;
+    text-decoration: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+        opacity: 0.92;
+        color: #09101e;
+    }
+}
+
+.telegramIcon {
+    font-size: 34px;
+}
+
 .section {
     margin-top: 24px !important;
     width: 100%

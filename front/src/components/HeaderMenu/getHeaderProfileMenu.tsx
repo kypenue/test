@@ -1,15 +1,11 @@
 import { MenuProps } from "antd";
 import Link from "next/link";
-import { profileMenuItemsUtil } from "@/components/HeaderMenu/index";
-import { ApartmentOutlined } from "@ant-design/icons";
-import React from "react";
 
 export const getHeaderProfileMenu = (
     // Выход без ухода со страницы: чистит токен, кэш и обновляет страницу.
     logout: () => void,
     userRole: number,
 ): MenuProps["items"] => {
-
     return [
         {
             key: "/account",
@@ -17,8 +13,7 @@ export const getHeaderProfileMenu = (
         },
         {
             key: "/panel",
-            label: "Панель управления",
-            children: profileMenuItemsUtil!,
+            label: <Link href="/panel">Панель управления</Link>,
         },
         { type: "divider" },
         {

@@ -190,7 +190,7 @@ const RegisterPage = ({
                                                     Укажите в&nbsp;
                                                     <Link
                                                         target={"_blank"}
-                                                        href={"/panel/telegram"}
+                                                        href={"/panel"}
                                                     >
                                                         {" "}
                                                         настройках профиля

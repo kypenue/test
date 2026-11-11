@@ -17,6 +17,7 @@ import {
 } from "@/services/User/user";
 import dayjs from "dayjs";
 import { FormInput } from "@/components/PanelPersonalForm/FormInput";
+import { ConnectTelegram } from "@/components/ConnectTelegram";
 
 const { Option } = Select;
 
@@ -161,6 +162,9 @@ export const PanelPersonalForm = () => {
                                 label={"Email"}
                                 disabled={true}
                             />
+                        </Col>
+                        <Col span={12}>
+                            <ConnectTelegram />
                         </Col>
                     </Row>
                     <Row gutter={8}>

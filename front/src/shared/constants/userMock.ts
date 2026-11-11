@@ -8,7 +8,7 @@ export const userMock = {
     telegram: "alialek",
     country: {
         id: 1,
-        value: "Россия",
+        value: "Российская Федерация",
     },
     city: { id: 1, value: "Санкт-Петербург" },
     rating: 0,

@@ -23,8 +23,8 @@ const MENU_DESKTOP_ROWS: { href: string; label: string }[][] = [
 ];
 
 const EXTRA_LINKS: { href: string; label: string }[] = [
-    { href: "/cookies-policy", label: "Файлы Cookie" },
-    { href: "/personal-policy", label: "Политика конфиденциальности" },
+    { href: "/cookies-policy", label: "Политика cookie" },
+    { href: "/privacy-policy", label: "Политика конфиденциальности" },
     { href: "/personal-policy", label: "Правила обработки ПД" },
 ];
 

@@ -12,7 +12,6 @@ import { useIsCurrentUserState } from "@/shared/hooks/useIsCurrentUser";
 import { userMock } from "@/shared/constants/userMock";
 import React, { useMemo } from "react";
 import s from "./style.module.scss";
-import { BiLogoTelegram } from "react-icons/bi";
 export const ProfileUserTop = () => {
     const { userId } = useParams<{ userId: string }>();
     const { xs } = useBreakpoint();
@@ -75,17 +74,19 @@ export const ProfileUserTop = () => {
                             >
                                 {currentData.username}
                             </Typography.Title>
-                            <Button
-                                size={"small"}
-                                href={`https://t.me/${currentData.tg_login}`}
-                                type={"link"}
-                            >
-                                <BiLogoTelegram />
-                            </Button>
                         </Flex>
                         <Typography.Paragraph type={"secondary"}>
                             {currentData.name} {currentData?.surname}
                         </Typography.Paragraph>
+                        {isCurrentUser && (
+                            <Button
+                                className={s.panelButton}
+                                href={"/panel"}
+                                size={"middle"}
+                            >
+                                Панель управления
+                            </Button>
+                        )}
                     </Col>
                 </Row>
             )}

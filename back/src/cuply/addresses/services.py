@@ -3,7 +3,10 @@ from dadata import Dadata
 
 from backlib.utils import only_russian_letters
 from config import ConfigEnv
-from cuply.addresses.constants import ALLOWED_COUNTRIES
+from cuply.addresses.constants import (
+    ALLOWED_COUNTRIES,
+    COUNTRY_SEARCH_ALIASES,
+)
 from cuply.addresses.schemas import (
     AddressSuggestionResponseSchema,
     AddressSuggestionRequestSchema,
@@ -64,5 +67,11 @@ class AddressService:
         for item in ALLOWED_COUNTRIES:
             if country_prefix in item.lower():
                 variants.add(item)
+
+        # «Россия» больше не отдельная запись справочника, но по такому
+        # запросу нужно показывать «Российскую Федерацию».
+        for alias, canonical in COUNTRY_SEARCH_ALIASES.items():
+            if country_prefix in alias and canonical in ALLOWED_COUNTRIES:
+                variants.add(canonical)
 
         return AddressSuggestionResponseSchema(countries=set(variants), cities=set())
