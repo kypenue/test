@@ -34,8 +34,18 @@ export const useHeaderProfile = () => {
     const router = useRouter();
     const [token, _setToken, removeToken] = useLocalStorage("token", "", {
         deserializer: (v) => v,
+        // Причина ошибок гидратации #418/#423: по умолчанию токен читался из
+        // localStorage уже в первом клиентском рендере, а сервер его не видит.
+        // Шапка рисовалась по-разному на сервере и в браузере. Теперь первый
+        // рендер одинаков, токен подхватывается после монтирования.
+        initializeWithValue: false,
     });
     const hasToken = !!token;
+
+    // До монтирования токен ещё не прочитан: показываем нейтральное состояние
+    // (как «профиль грузится»), чтобы «Войти» не мигала у авторизованного.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
 
     const { currentData: user, isLoading, isError, isUninitialized } =
         useGetCurrentUserQuery(undefined, { skip: !hasToken });
@@ -74,7 +84,7 @@ export const useHeaderProfile = () => {
     return {
         user,
         /** Ждём профиль: шапку показываем, но без «Войти»/профиля. */
-        isProfileLoading: hasToken && !isLoaded && !profileFailed,
+        isProfileLoading: !mounted || (hasToken && !isLoaded && !profileFailed),
         /** Показывать ли профиль пользователя и «Выйти». */
         hasProfile,
         logout,
