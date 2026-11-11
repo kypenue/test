@@ -7,6 +7,11 @@ TIME_FORMAT_BIRTH_DATE = "%d.%m.%Y"
 
 NOT_ENOUGH_PERMISSIONS_MSG = "Недостаточно прав для выполнения действия"
 NOT_FOUND_MSG = "Объект не найден"
+ACCOUNT_NOT_FOUND_MSG = "Игровой аккаунт не найден"
+ACCOUNT_LIMIT_PER_USER = 12
+ACCOUNT_LIMIT_REACHED_MSG = f"Достигнут лимит игровых аккаунтов: {ACCOUNT_LIMIT_PER_USER}"
+ACCOUNT_DUPLICATE_MSG = "Такой игровой аккаунт уже добавлен"
+ACCOUNT_USED_MSG = "Аккаунт уже использовался в турнирах и не может быть удалён"
 UPLOAD_ERROR_MSG = "Ошибка при загрузке файла"
 TOURNAMENT_NOT_REGISTERED_MSG = "Для доступа необходимо быть зарегистрированным на турнир"
 

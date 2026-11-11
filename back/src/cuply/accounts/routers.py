@@ -138,9 +138,9 @@ async def update_account(
         async with uow:
             result = await account_service.update(uow, account_id, gamer, user)
         return result
-    except AccountInTournamentCannotBeChanged:
+    except AccountInTournamentCannotBeChanged as exc:
         err_type = "account_in_tournament_cannot_be_changed"
-        err_msg = "Аккаунт, участвующий в турнире, не может быть изменен"
+        err_msg = str(exc) or "Аккаунт, участвующий в турнире, не может быть изменен"
 
     return JSONResponse(
         content={"detail": {"type": err_type, "msg": err_msg}},
@@ -159,9 +159,9 @@ async def delete_account(
         async with uow:
             await account_service.delete(uow, account_id, user)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
-    except AccountInTournamentCannotBeChanged:
+    except AccountInTournamentCannotBeChanged as exc:
         err_type = "account_in_tournament_cannot_be_changed"
-        err_msg = "Аккаунт, участвующий в турнире, не может быть изменен"
+        err_msg = str(exc) or "Аккаунт, участвующий в турнире, не может быть изменен"
 
     return JSONResponse(
         content={"detail": {"type": err_type, "msg": err_msg}},

@@ -1,6 +1,6 @@
 """ Services to interact with accounts. """
 from fastapi import HTTPException
-from sqlalchemy import desc, asc
+from sqlalchemy import desc, asc, select
 from sqlalchemy.orm import joinedload
 from starlette import status
 
@@ -118,11 +118,36 @@ class AccountService:
         data = schema.model_dump()
         data["user_id"] = user.id
 
+        # Сериализуем создание в рамках пользователя: иначе два одновременных
+        # запроса могут оба пройти проверки лимита/дубликата.
+        await uow.session.execute(
+            select(UserModel.id).where(UserModel.id == user.id).with_for_update(),
+        )
+
+        accounts_count = await uow.account_repo.count_by_user(user.id)
+        if accounts_count >= constants.ACCOUNT_LIMIT_PER_USER:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=constants.ACCOUNT_LIMIT_REACHED_MSG,
+            )
+
         game = await uow.game_repo.find_one(id=data["game_id"])
         raise_not_found_if_none(game, data["game_id"])
 
         platform = await uow.platform_repo.find_one(id=data["platform_id"])
         raise_not_found_if_none(platform, data["platform_id"])
+
+        duplicate_id = await uow.account_repo.find_duplicate_id(
+            user_id=user.id,
+            game_id=data["game_id"],
+            platform_id=data["platform_id"],
+            login=data["login"],
+        )
+        if duplicate_id is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=constants.ACCOUNT_DUPLICATE_MSG,
+            )
 
         account_id = await uow.account_repo.add_one(data)
         account = await uow.account_repo.get_full_account(AccountModel.id == account_id)
@@ -139,21 +164,55 @@ class AccountService:
             user: UserModel,
     ) -> AccountReadSchema:
         """ Update account by id. """
-        data = schema.model_dump()
+        data = schema.model_dump(exclude_none=True)
 
         account = await uow.account_repo.find_one(id=account_id)
+        if account is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=constants.ACCOUNT_NOT_FOUND_MSG,
+            )
 
         AccountPermissionService().check_update(account, user)
-        raise_not_found_if_none(account, account_id)
+
+        # Блокируем пользователя, чтобы параллельные изменения не создали дубликат.
+        await uow.session.execute(
+            select(UserModel.id).where(UserModel.id == user.id).with_for_update(),
+        )
 
         stage_participants = await uow.stage_participant.find_all(
             account_id=account_id,
             status=StageParticipantStatus.PLAYING,
         )
         if len(stage_participants) > 0:
-            raise AccountInTournamentCannotBeChanged("Account playing in tournament cannot be changed.")
+            raise AccountInTournamentCannotBeChanged(
+                "Аккаунт, участвующий в турнире, не может быть изменён",
+            )
 
-        await uow.account_repo.edit_one(account_id, data)
+        if "game_id" in data:
+            game = await uow.game_repo.find_one(id=data["game_id"])
+            raise_not_found_if_none(game, data["game_id"])
+
+        if "platform_id" in data:
+            platform = await uow.platform_repo.find_one(id=data["platform_id"])
+            raise_not_found_if_none(platform, data["platform_id"])
+
+        if "game_id" in data or "platform_id" in data or "login" in data:
+            duplicate_id = await uow.account_repo.find_duplicate_id(
+                user_id=user.id,
+                game_id=data.get("game_id", account.game_id),
+                platform_id=data.get("platform_id", account.platform_id),
+                login=data.get("login", account.login),
+                exclude_id=account_id,
+            )
+            if duplicate_id is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=constants.ACCOUNT_DUPLICATE_MSG,
+                )
+
+        if data:
+            await uow.account_repo.edit_one(account_id, data)
         account = await uow.account_repo.get_full_account(AccountModel.id == account_id)
 
         await uow.commit()
@@ -168,16 +227,18 @@ class AccountService:
     ):
         """ Delete account by id. """
         account = await uow.account_repo.find_one(id=account_id)
+        if account is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=constants.ACCOUNT_NOT_FOUND_MSG,
+            )
 
         AccountPermissionService().check_delete(account, user)
-        raise_not_found_if_none(account, account_id)
 
-        stage_participants = await uow.stage_participant.find_all(
-            account_id=account_id,
-            status=StageParticipantStatus.PLAYING,
-        )
-        if len(stage_participants) > 0:
-            raise AccountInTournamentCannotBeChanged("Account playing in tournament cannot be deleted.")
+        if await uow.account_repo.is_used_anywhere(account_id):
+            raise AccountInTournamentCannotBeChanged(
+                constants.ACCOUNT_USED_MSG,
+            )
 
         await uow.account_repo.delete_one(account_id)
         await uow.commit()
