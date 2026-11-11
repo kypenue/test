@@ -60,7 +60,7 @@
 @media (min-width: 768px) {
     :root {
         --cuply-layout-max: 720px;
-        --cuply-layout-pad-inline: 0px;
+        --cuply-layout-pad-inline: 24px;
         --cuply-layout-gutter: 16px;
     }
 }
@@ -68,7 +68,7 @@
 @media (min-width: 992px) {
     :root {
         --cuply-layout-max: 1200px;
-        --cuply-layout-pad-inline: 0px;
+        --cuply-layout-pad-inline: 24px;
         --cuply-layout-gutter: 24px;
         --cuply-footer-layout-offset: 360px;
     }
