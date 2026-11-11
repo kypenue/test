@@ -2,20 +2,37 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { MenuProps } from "antd";
 
+/**
+ * Возвращает key пункта меню, который соответствует текущему URL.
+ *
+ * Раньше использовался `pathname.includes(key)`, из-за чего ключ `/panel`
+ * совпадал с любым адресом `/panel/...` и подсвечивался «Мой профиль».
+ * Теперь сравниваем путь целиком либо как префикс с границей сегмента.
+ */
 export const useSelectedMenu = (menuItems: MenuProps["items"]) => {
-    const params = usePathname();
+    const pathname = usePathname();
 
     return useMemo(() => {
-        // Не reverse() на месте: порядок пунктов меню не должен зависеть
-        // от того, сколько раз отработал этот хук.
-        return ([...(menuItems ?? [])]
-            .reverse()
-            .find(
-                (item) =>
-                    item &&
-                    "key" in item &&
-                    item["key"] &&
-                    params.includes(item.key as string),
-            )?.key ?? "") as string;
-    }, [params, menuItems]);
+        const currentPath = (pathname || "/").replace(/\/+$/, "") || "/";
+
+        const keys = (menuItems ?? []).flatMap((item) =>
+            item &&
+            "key" in item &&
+            typeof item["key"] === "string" &&
+            item["key"]
+                ? [item["key"]]
+                : [],
+        );
+
+        const exactMatch = keys.find((key) => key === currentPath);
+        if (exactMatch) {
+            return exactMatch;
+        }
+
+        const nestedMatch = keys
+            .filter((key) => currentPath.startsWith(`${key}/`))
+            .sort((a, b) => b.length - a.length)[0];
+
+        return nestedMatch ?? "";
+    }, [pathname, menuItems]);
 };

@@ -1,8 +1,14 @@
 .sider {
-    margin: 24px 0 24px 24px;
-    height: 95% !important;
+    margin: 0;
+    /* Панель занимает ровно высоту окна между шапкой и нижним отступом. */
+    height: calc(
+        100vh - var(--cuply-header-height) - clamp(32px, 4vw, 48px)
+    );
     border-radius: 12px;
-    position: sticky;
+    position: sticky !important;
+    top: calc(var(--cuply-header-height) + clamp(16px, 2vw, 24px));
+    align-self: flex-start;
+    overflow-y: auto;
 }
 
 .menu {

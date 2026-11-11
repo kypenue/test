@@ -38,7 +38,16 @@ export const EditableCell = ({
                                 <Text type="secondary" style={{ marginRight: 10 }}>{label}:</Text>
                             </Col>
                             <Col span={14}>
-                                <Form.Item name={dataIndex} style={{ margin: 0 }}>
+                                <Form.Item
+                                    name={dataIndex}
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: `Выберите ${dataIndex === "platform" ? "платформу" : "игру"}`,
+                                        },
+                                    ]}
+                                    style={{ margin: 0 }}
+                                >
                                     <Select
                                         placeholder={placeholder}
                                         options={options}
@@ -61,7 +70,16 @@ export const EditableCell = ({
         return (
             <td className="ant-table-cell" style={{ textAlign: "center" }}>
                 {editable ? (
-                    <Form.Item name={dataIndex} style={{ margin: 0 }}>
+                    <Form.Item
+                        name={dataIndex}
+                        rules={[
+                            {
+                                required: true,
+                                message: `Выберите ${dataIndex === "platform" ? "платформу" : "игру"}`,
+                            },
+                        ]}
+                        style={{ margin: 0 }}
+                    >
                         <Select
                             style={{ minWidth: 200 }}
                             placeholder={placeholder}

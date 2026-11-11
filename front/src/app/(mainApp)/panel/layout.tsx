@@ -3,29 +3,23 @@ import { Layout } from "antd";
 import React from "react";
 import PanelMenu from "@/components/PanelMenu";
 
+import s from "./layout.module.scss";
+
 const { Content } = Layout;
-const ProfileLayout = ({
+
+const PanelLayout = ({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) => {
     return (
-        <Layout style={{ flexWrap: "nowrap" }}>
+        <Layout className={s.panel}>
             <PanelMenu />
-            <Layout>
-                <Content
-                    style={{
-                        minHeight: 280,
-                        maxWidth: 1440,
-                        margin: "0 auto",
-                        width: "100%",
-                    }}
-                >
-                    {children}
-                </Content>
+            <Layout className={s.contentLayout}>
+                <Content className={s.content}>{children}</Content>
             </Layout>
         </Layout>
     );
 };
 
-export default ProfileLayout;
+export default PanelLayout;

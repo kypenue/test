@@ -1,0 +1,20 @@
+.panel {
+    flex-wrap: nowrap;
+    /* Футер на /panel скрыт, поэтому страница занимает всё окно. */
+    min-height: calc(100vh - var(--cuply-header-height));
+    padding: clamp(16px, 2vw, 24px);
+    gap: clamp(16px, 2vw, 24px);
+    background: var(--cuply-main-bg);
+}
+
+.contentLayout {
+    min-width: 0;
+    background: transparent;
+}
+
+.content {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0;
+}
