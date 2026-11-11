@@ -207,6 +207,10 @@ class TournamentSetLifecycleStatusSchema(BaseModel):
     lifecycle_status: int
 
 
+class TournamentSetCreatorSchema(BaseModel):
+    user_id: int
+
+
 class TournamentShortReadSchema(BaseModel):
     """ Short read schema for TournamentModel. """
     id: int

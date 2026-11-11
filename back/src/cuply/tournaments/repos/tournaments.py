@@ -4,7 +4,7 @@ from operator import and_
 from typing import Optional
 
 import sqlalchemy
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, text
 from sqlalchemy.orm import selectinload, joinedload
 
 from backlib.repos import BaseSyncRepo, BaseAsyncRepo
@@ -276,3 +276,94 @@ class TournamentAsyncRepo(BaseAsyncRepo):
         result = await self.session.execute(stmt)
         return result.scalar() or 0
 
+
+
+    async def delete_tournament(self, tournament_id: int) -> None:
+        """Hard-delete a tournament and every row that references it.
+
+        PostgreSQL FKs in this schema do not use ON DELETE CASCADE, so rows
+        must be removed in dependency order inside the caller's transaction.
+        """
+        de_stage_ids = (
+            "SELECT id FROM double_elimination_stages WHERE stage_id IN "
+            "(SELECT id FROM tournament_stages WHERE tournament_id = :tournament_id)"
+        )
+        se_stage_ids = (
+            "SELECT id FROM single_elimination_stages WHERE stage_id IN "
+            "(SELECT id FROM tournament_stages WHERE tournament_id = :tournament_id)"
+        )
+        swiss_stage_ids = (
+            "SELECT id FROM swiss_stages WHERE stage_id IN "
+            "(SELECT id FROM tournament_stages WHERE tournament_id = :tournament_id)"
+        )
+        wildcard_stage_ids = (
+            "SELECT id FROM wildcard_stages WHERE stage_id IN "
+            "(SELECT id FROM tournament_stages WHERE tournament_id = :tournament_id)"
+        )
+        de_round_ids = f"SELECT id FROM de_rounds WHERE de_stage_id IN ({de_stage_ids})"
+        se_round_ids = f"SELECT id FROM se_rounds WHERE se_stage_id IN ({se_stage_ids})"
+        swiss_round_ids = f"SELECT id FROM swiss_rounds WHERE swiss_stage_id IN ({swiss_stage_ids})"
+        wildcard_round_ids = (
+            f"SELECT id FROM wildcard_rounds WHERE wildcard_stage_id IN ({wildcard_stage_ids})"
+        )
+        series_ids = "SELECT id FROM series WHERE tournament_id = :tournament_id"
+        match_ids = "SELECT id FROM series_matches WHERE tournament_id = :tournament_id"
+        participant_ids = (
+            "SELECT id FROM tournament_registered_users WHERE tournament_id = :tournament_id"
+        )
+        team_ids = "SELECT id FROM teams WHERE tournament_id = :tournament_id"
+        group_ids = f"SELECT id FROM swiss_series_groups WHERE round_id IN ({swiss_round_ids})"
+
+        # Self-referencing "next match" columns must be cleared before delete,
+        # otherwise NO ACTION FKs may fire while rows are still pointing at
+        # each other.
+        statements = [
+            "UPDATE tournament_de_series SET next_winner_id = NULL, next_loser_id = NULL "
+            f"WHERE series_id IN ({series_ids}) OR round_id IN ({de_round_ids})",
+            f"UPDATE se_series SET next_winner_id = NULL "
+            f"WHERE series_id IN ({series_ids}) OR round_id IN ({se_round_ids})",
+            "DELETE FROM websocket_team_messages WHERE tournament_id = :tournament_id",
+            f"DELETE FROM auction_bets WHERE team_id IN ({team_ids}) "
+            f"OR participant_id IN ({participant_ids})",
+            f"DELETE FROM forecast_competition_bets WHERE series_id IN ({series_ids})",
+            "DELETE FROM match_complaints WHERE tournament_id = :tournament_id "
+            f"OR series_id IN ({series_ids}) OR match_id IN ({match_ids})",
+            f"DELETE FROM match_results WHERE match_id IN ({match_ids})",
+            f"DELETE FROM series_feedbacks WHERE series_id IN ({series_ids})",
+            f"DELETE FROM tournament_de_series WHERE series_id IN ({series_ids}) "
+            f"OR round_id IN ({de_round_ids})",
+            f"DELETE FROM se_series WHERE series_id IN ({series_ids}) "
+            f"OR round_id IN ({se_round_ids})",
+            f"DELETE FROM swiss_series WHERE series_id IN ({series_ids}) "
+            f"OR swiss_series_group_id IN ({group_ids})",
+            f"DELETE FROM wildcard_series WHERE series_id IN ({series_ids}) "
+            f"OR wildcard_round_id IN ({wildcard_round_ids})",
+            "DELETE FROM series_matches WHERE tournament_id = :tournament_id",
+            "DELETE FROM series WHERE tournament_id = :tournament_id",
+            "DELETE FROM stage_participants WHERE stage_id IN "
+            "(SELECT id FROM tournament_stages WHERE tournament_id = :tournament_id)",
+            f"DELETE FROM se_rounds WHERE se_stage_id IN ({se_stage_ids})",
+            f"DELETE FROM de_rounds WHERE de_stage_id IN ({de_stage_ids})",
+            f"DELETE FROM swiss_series_groups WHERE round_id IN ({swiss_round_ids})",
+            f"DELETE FROM swiss_rounds WHERE swiss_stage_id IN ({swiss_stage_ids})",
+            f"DELETE FROM wildcard_rounds WHERE wildcard_stage_id IN ({wildcard_stage_ids})",
+            f"DELETE FROM single_elimination_stages WHERE id IN ({se_stage_ids})",
+            f"DELETE FROM double_elimination_stages WHERE id IN ({de_stage_ids})",
+            f"DELETE FROM swiss_stages WHERE id IN ({swiss_stage_ids})",
+            f"DELETE FROM wildcard_stages WHERE id IN ({wildcard_stage_ids})",
+            "DELETE FROM league_stages WHERE stage_id IN "
+            "(SELECT id FROM tournament_stages WHERE tournament_id = :tournament_id)",
+            "DELETE FROM tournament_stages WHERE tournament_id = :tournament_id",
+            "DELETE FROM tournament_registered_users WHERE tournament_id = :tournament_id",
+            "DELETE FROM tournament_user_roles WHERE tournament_id = :tournament_id",
+            "DELETE FROM tournament_allowed_platforms WHERE tournament_id = :tournament_id",
+            "DELETE FROM teams WHERE tournament_id = :tournament_id",
+            "UPDATE users SET guest_tournament_id = NULL "
+            "WHERE guest_tournament_id = :tournament_id",
+            "DELETE FROM tournaments WHERE id = :tournament_id",
+        ]
+
+        for statement in statements:
+            await self.session.execute(
+                text(statement), {"tournament_id": tournament_id},
+            )

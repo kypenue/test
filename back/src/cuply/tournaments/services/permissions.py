@@ -263,6 +263,49 @@ class TournamentPermissionService:
             raise_exc=raise_exc,
         )
 
+    async def check_delete_tournament(
+        self,
+        uow: AsyncUnitOfWork,
+        user: UserModel,
+        *,
+        tournament: TournamentModel = None,
+        tournament_id: int = None,
+        raise_exc: bool = True,
+    ):
+        """ Check if user can permanently delete a tournament. """
+        return await self.check_change_tournament_creator(
+            uow, user,
+            tournament=tournament,
+            tournament_id=tournament_id,
+            raise_exc=raise_exc,
+        )
+
+    async def check_change_tournament_creator(
+        self,
+        uow: AsyncUnitOfWork,
+        user: UserModel,
+        *,
+        tournament: TournamentModel = None,
+        tournament_id: int = None,
+        raise_exc: bool = True,
+    ):
+        """ Only the current creator or a site admin may transfer ownership. """
+        if user is not None:
+            if tournament is None and tournament_id is not None:
+                tournament = await uow.tournament_repo.find_one(id=tournament_id)
+            if tournament is not None and tournament.creator_id == user.id:
+                return True
+
+        return await self.check_roles(
+            uow, user,
+            allowed_system_roles=[SystemRoleTypes.ADMIN],
+            allowed_tournament_roles=[],
+            allowed_community_roles=[],
+            tournament=tournament,
+            tournament_id=tournament_id,
+            raise_exc=raise_exc,
+        )
+
     async def check_open_registration(
         self,
         uow: AsyncUnitOfWork,

@@ -26,6 +26,7 @@ from cuply.tournaments.schemas.tournaments import (
     TournamentPersonalReadSchema,
     TournamentRegulationReadSchema,
     TournamentSetLifecycleStatusSchema,
+    TournamentSetCreatorSchema,
     TournamentCreateSchema,
     TournamentReadSchema,
     TournamentPartialUpdateSchema,
@@ -199,6 +200,31 @@ async def set_lifecycle_status(
         content={"detail": {"type": err_type, "msg": err_msg}},
         status_code=status.HTTP_400_BAD_REQUEST,
     )
+
+@router.delete("/{tournament_id}")
+async def delete_tournament(
+    tournament_id: int,
+    uow: UOWDepAsync,
+    user: UserModel = Depends(current_active_user),
+):
+    """ Permanently delete tournament by id. """
+    async with uow:
+        await tournament_service.delete_tournament(uow, tournament_id, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/{tournament_id}/creator")
+async def set_tournament_creator(
+    tournament_id: int,
+    uow: UOWDepAsync,
+    schema: TournamentSetCreatorSchema,
+    user: UserModel = Depends(current_active_user),
+):
+    """ Transfer tournament ownership to another user. """
+    async with uow:
+        await tournament_service.set_creator(uow, tournament_id, schema, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 
 @router.get(
     "/{tournament_id}/me",
