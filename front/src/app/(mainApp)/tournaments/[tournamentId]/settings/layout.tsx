@@ -1,5 +1,5 @@
 "use client";
-import { Layout, Menu, MenuProps, Result, Spin, Tag, theme, Typography } from "antd";
+import { Layout, Menu, MenuProps, Spin, Tag, theme, Typography } from "antd";
 import React, { useMemo, useState } from "react";
 import Sider from "antd/es/layout/Sider";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
@@ -7,7 +7,7 @@ import { useGetCurrentUserQuery } from "@/services/User/user";
 import { menuItems } from "@/app/(mainApp)/tournaments/[tournamentId]/settings/menuItems";
 import { useSelectedMenu } from "@/shared/hooks/useSelectedMenu";
 import { useRouter } from "next/navigation";
-import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
+import { NotFoundView } from "@/components/NotFoundView";
 import s from "./style.module.scss";
 
 const TournamentSettingsLayout = ({
@@ -60,26 +60,11 @@ const TournamentSettingsLayout = ({
         );
     }
 
-    // Настройки турнира — служебный раздел: без авторизации и без прав
-    // организатора/модератора турнира (или админа сайта) он недоступен.
-    if (!user) {
-        return (
-            <Layout style={{ padding: 24 }}>
-                <AuthRequiredPrompt text="Чтобы открыть настройки турнира, необходимо" />
-            </Layout>
-        );
-    }
-
-    if (!tournament?.can_manage) {
-        return (
-            <Layout style={{ padding: 24 }}>
-                <Result
-                    status="403"
-                    title="403"
-                    subTitle="У вас нет прав для управления этим турниром."
-                />
-            </Layout>
-        );
+    // Настройки турнира — служебный раздел. Для всех, у кого нет прав
+    // (в том числе для неавторизованных), показываем 404 и не раскрываем,
+    // что страница вообще существует.
+    if (!user || !tournament?.can_manage) {
+        return <NotFoundView />;
     }
 
     return (
