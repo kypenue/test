@@ -1,8 +1,17 @@
 import { withSentryConfig } from "@sentry/nextjs";
 
 /** @type {import('next').NextConfig} */
+// Тестовый контур собирается с NEXT_PUBLIC_APP_URL=http://localhost:18000.
+// Оптимизатор next/image ходит за картинкой с сервера Next, то есть изнутри
+// контейнера, где localhost:18000 — не API (ECONNREFUSED, 500). Поэтому для
+// localhost оптимизацию отключаем: браузер грузит картинку напрямую с API.
+const isLocalApi = /^https?:\/\/localhost(:\d+)?/.test(
+    process.env.NEXT_PUBLIC_APP_URL ?? "",
+);
+
 const nextConfig = {
     images: {
+        unoptimized: isLocalApi,
         remotePatterns: [
             {
                 protocol: "https",
@@ -12,6 +21,13 @@ const nextConfig = {
             {
                 protocol: "https",
                 hostname: "www.cuply.pro",
+                pathname: "/api/**",
+            },
+            // Тестовый контур: API отдаётся с localhost:18000 (см. .env.test)
+            {
+                protocol: "http",
+                hostname: "localhost",
+                port: "18000",
                 pathname: "/api/**",
             },
         ],
