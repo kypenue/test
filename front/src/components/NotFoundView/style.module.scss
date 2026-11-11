@@ -5,7 +5,8 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: max(520px, var(--cuply-page-fill-min-height));
+    min-height: max(520px, calc(100vh - var(--cuply-header-height)));
+    min-height: max(520px, calc(100dvh - var(--cuply-header-height)));
     padding: 72px var(--cuply-layout-pad-inline) 96px;
     overflow: hidden;
     background: var(--cuply-main-bg);
