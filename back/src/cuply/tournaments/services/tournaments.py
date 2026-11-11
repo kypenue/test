@@ -93,6 +93,7 @@ class TournamentService:
                 "tournament_roles": [
                     role.role_type for role in tournament.roles if user and role.user_id == user.id
                 ],
+                "can_manage": is_moderator,
             },
         )
 
@@ -297,6 +298,7 @@ class TournamentService:
                 "tournament_roles": [
                     role.role_type for role in tournament.roles if user and role.user_id == user.id
                 ],
+                "can_manage": True,
             },
         )
 
@@ -353,6 +355,7 @@ class TournamentService:
                 "tournament_roles": [
                     role.role_type for role in tournament.roles if user and role.user_id == user.id
                 ],
+                "can_manage": True,
             },
         )
 
@@ -384,6 +387,7 @@ class TournamentService:
                 "tournament_roles": [
                     role.role_type for role in tournament.roles if user and role.user_id == user.id
                 ],
+                "can_manage": True,
             },
         )
 

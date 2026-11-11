@@ -278,7 +278,13 @@ class UploadService:
         # останется «битой» картинкой.
         await uow.commit()
         try:
-            self.s3_client.delete_object(Bucket=self.bucket, Key=object_key)
+            # boto3 синхронный: в потоке, чтобы не блокировать event loop
+            # (connect/read-таймауты S3 в сумме могут превышать 30 секунд).
+            await run_in_threadpool(
+                self.s3_client.delete_object,
+                Bucket=self.bucket,
+                Key=object_key,
+            )
         except (BotoCoreError, ClientError) as e:
             # Запись уже удалена. Осиротевший объект в бакете безвреден,
             # а пользователь не должен получать ошибку из-за сбоя S3.
@@ -333,7 +339,11 @@ class UploadService:
 
         # Удаляем запись из БД
         await uow.upload_repo.delete_one(upload_id)
-        # Удаляем файл из s3
-        self.s3_client.delete_object(Bucket=self.bucket, Key=item.object_key)
+        # Удаляем файл из s3 (синхронный boto3 — в пул потоков)
+        await run_in_threadpool(
+            self.s3_client.delete_object,
+            Bucket=self.bucket,
+            Key=item.object_key,
+        )
 
         # !!! не забыть commit() сделать снаружи, если нужно

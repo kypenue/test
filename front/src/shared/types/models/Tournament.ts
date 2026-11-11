@@ -103,6 +103,9 @@ export interface TournamentModel {
     cover_image?: LogoModel | null;
     header_image?: LogoModel;
     tournament_roles: Array<TOURNAMENT_ROLES>;
+    // Может ли текущий пользователь управлять турниром (админ сайта,
+    // организатор/модератор турнира или пространства).
+    can_manage?: boolean;
     teams_used: boolean;
     community: Pick<
         Community,
