@@ -23,6 +23,13 @@
 
 .content {
     min-width: 0;
+
+    @media (max-width: 767px) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
 }
 
 .kicker {
@@ -102,6 +109,6 @@
 
 .img {
     object-fit: contain;
-    object-position: right center;
+    object-position: center;
 }
 
