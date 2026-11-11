@@ -8,7 +8,6 @@
 
 import "./globals.css";
 import React, { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { App, Button, ConfigProvider, Layout, notification, Space } from "antd";
 import { HeaderMenu } from "@/components/HeaderMenu";
@@ -34,8 +33,6 @@ export default function RootLayout({
 }>) {
     const [api, contextHolder] = notification.useNotification();
     const [cookies, setCookie] = useCookies(["cuply_policy"]);
-    const pathname = usePathname();
-    const hideFooter = pathname?.startsWith("/panel") ?? false;
 
     const isDev = process.env.NEXT_PUBLIC_APP_URL === "https://stage.cuply.pro";
 
@@ -119,7 +116,7 @@ export default function RootLayout({
                                                 >
                                                     {children}
                                                 </div>
-                                                {!hideFooter && <SiteFooter />}
+                                                <SiteFooter />
                                             </Layout>
                                         </Layout>
                                     </App>

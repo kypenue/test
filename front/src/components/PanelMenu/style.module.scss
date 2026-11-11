@@ -8,6 +8,7 @@
     position: sticky !important;
     top: calc(var(--cuply-header-height) + clamp(16px, 2vw, 24px));
     align-self: flex-start;
+    overflow-x: hidden;
     overflow-y: auto;
 }
 
