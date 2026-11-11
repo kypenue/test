@@ -224,34 +224,15 @@
 }
 
 .statsRow {
-    display: flex;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: 1fr;
     gap: 12px;
     padding: 0 16px 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    /* Скролл только свайпом, полоса прокрутки скрыта (мобилка) */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    &::-webkit-scrollbar {
-        display: none;
-        width: 0;
-        height: 0;
-    }
 
     @media (min-width: 768px) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         padding: 0 0 12px;
-        overflow: visible;
-        scroll-snap-type: none;
-        scrollbar-width: auto;
-        -ms-overflow-style: auto;
-        width: 100%;
     }
 
     @media (min-width: 992px) {
@@ -262,11 +243,7 @@
 }
 
 .statCard {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-    width: calc(72vw - 12px);
-    max-width: 260px;
-    min-width: 200px;
+    width: 100%;
     padding: 20px 18px;
     border-radius: 12px;
     background: #101b3c;
@@ -275,10 +252,6 @@
     box-sizing: border-box;
 
     @media (min-width: 768px) {
-        min-width: 0;
-        width: 100%;
-        max-width: none;
-        flex: initial;
         padding: 22px 20px;
         border-radius: 16px;
     }

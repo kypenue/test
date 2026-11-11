@@ -1,10 +1,11 @@
 .body {
     margin: 24px auto;
     min-height: 280px;
-    max-width: 960px;
+    max-width: calc(
+        960px + var(--cuply-layout-pad-inline) + var(--cuply-layout-pad-inline)
+    );
     width: 100%;
-    padding: 8px;
-
+    padding: 8px var(--cuply-layout-pad-inline);
 }
 
 .title {
