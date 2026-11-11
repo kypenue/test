@@ -34,8 +34,11 @@ const SupportedGames = () => {
             Поддерживаемые <span className="gradient-text">игры</span>
           </h2>
           <p className="section__subtitle">
-            Сейчас мы поддерживаем небольшой набор игр для организаторов. Не нашли нужную игру? 
-            <Link href="#contact" className="supported-games__link"> Напишите нам</Link> - мы оперативно обсудим детали!
+            Сейчас мы поддерживаем небольшой набор игр для организаторов. Не нашли нужную игру?{" "}
+            <Link href="#contact" className="supported-games__link">
+              Напишите нам
+            </Link>{" — "}
+            мы оперативно обсудим детали!
           </p>
         </motion.div>
 

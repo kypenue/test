@@ -12,6 +12,14 @@
     height: 100%;
     background: radial-gradient(circle at 80% 20%, rgba(85, 32, 193, 0.05), transparent 60%);
     z-index: 0;
+    pointer-events: none;
+  }
+
+  // Текст секции должен лежать над декоративным градиентом,
+  // иначе псевдоэлемент перехватывает мышь и текст нельзя выделить.
+  > .container {
+    position: relative;
+    z-index: 1;
   }
   
   &__link {
