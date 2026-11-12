@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button, Drawer } from "antd";
-import { MenuOutlined } from "@ant-design/icons";
+import { Button, Drawer, Dropdown } from "antd";
+import { DownOutlined, MenuOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { buildAuthHref } from "@/shared/lib/authReturn";
@@ -19,6 +19,17 @@ const Header = () => {
         window.addEventListener("scroll", handleScroll);
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
+
+    const tournamentMenuItems = [
+        {
+            key: "tournaments-all",
+            label: <Link href="/tournaments">Все турниры</Link>,
+        },
+        {
+            key: "spaces",
+            label: <Link href="/s">Пространства</Link>,
+        },
+    ];
 
     const navLinks = [
         { title: "Возможности", href: "#features" },
@@ -49,14 +60,30 @@ const Header = () => {
     return (
         <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
             <div className="container flex items-center justify-between">
-                <Link href="/" className="flex items-center">
-                    <Image
-                        src="/logo.svg"
-                        alt="CUPLY Logo"
-                        width={120}
-                        height={40}
-                    />
-                </Link>
+                <div className="header-left">
+                    <Link href="/" className="flex items-center">
+                        <Image
+                            src="/logo.svg"
+                            alt="CUPLY Logo"
+                            width={120}
+                            height={40}
+                        />
+                    </Link>
+                    <Dropdown
+                        menu={{ items: tournamentMenuItems }}
+                        trigger={["click"]}
+                        placement="bottomLeft"
+                        overlayClassName="organizers-tournaments-dropdown"
+                    >
+                        <button
+                            type="button"
+                            className="tournaments-trigger"
+                            aria-haspopup="menu"
+                        >
+                            Турниры <DownOutlined />
+                        </button>
+                    </Dropdown>
+                </div>
 
                 {/* Desktop Navigation */}
                 <nav

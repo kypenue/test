@@ -9,6 +9,13 @@
     }
 }
 
+.form {
+    /* Форму держим по центру страницы, а не растягиваем на всю ширину. */
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
 .backButton {
     border: none !important;
     background: rgba(255, 255, 255, 0.08) !important;

@@ -462,8 +462,9 @@ const tournamentApi = api
                 PaginatedResponse<Array<InnerSeries>>,
                 GetCurrentUserSeriesArgs
             >({
-                query: () => ({
+                query: ({ ...params }) => ({
                     url: `/tournaments/series/my`,
+                    params,
                 }),
                 providesTags: ["USER_SERIES"],
             }),
@@ -510,6 +511,7 @@ export const {
     useDrawOneParticipantMutation,
     useGetParticipantsPairQuery,
     useGetUserSeriesQuery,
+    useGetCurrentUserSeriesQuery,
     useGetWildcardParticipantsPairQuery,
     useGetLastTournamentSeriesQuery,
     useGetEliminationParticipantsForDrawQuery,

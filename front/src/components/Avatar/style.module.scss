@@ -4,18 +4,81 @@
             border: 2px solid var(--color-error) !important;
         }
 
+        /* Круглая кнопка загрузки: сплошная обводка на 1px толще. */
+        .ant-upload-select {
+            border: 2px solid #6122e0 !important;
+            border-radius: 50%;
+            overflow: hidden;
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .ant-upload-select:hover {
+            border-color: #7b3cf0 !important;
+        }
+
+        /*
+         * Фото должно заполнять весь круг. У Ant Design у picture-circle
+         * есть padding у элемента списка — из-за него вокруг фото оставался
+         * зазор. Убираем его, сохраняя внешнюю обводку.
+         */
+        .ant-upload-list-item-container,
+        .ant-upload-list-item {
+            width: 100px !important;
+            height: 100px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            overflow: hidden;
+        }
+
+        .ant-upload-list-item {
+            border: 2px solid #6122e0 !important;
+            background: transparent !important;
+        }
+
+        .ant-upload-list-item-thumbnail {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 50% !important;
+            overflow: hidden;
+        }
+
+        .ant-upload-list-item-thumbnail img {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+        }
 
         .ant-upload-list-item-actions {
             display: flex;
             justify-content: center;
-            align-items: baseline;
+            align-items: center;
             gap: 8px;
         }
-
-        img {
-            object-fit: cover !important;
-        }
     }
+}
+
+.uploadPlus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(185, 190, 236, 0.85);
+    font-size: 38px;
+    font-weight: 300;
+    line-height: 1;
+    user-select: none;
+    transition:
+        transform 0.2s ease,
+        color 0.2s ease;
+}
+
+.upload:hover :global(.ant-upload-select) .uploadPlus {
+    color: #fff;
+    transform: scale(1.12);
 }
 
 .cropArea {

@@ -20,10 +20,15 @@ interface CardSelectorProps {
     value: string | number | null | undefined;
     onChange: (id: number | string) => void;
     iconStyle?: CSSProperties;
+    /** Подпись на полупрозрачной «пилюле» поверх фонового изображения. */
+    titlePill?: boolean;
 }
 
 export const CardSelector = React.forwardRef(
-    ({ options, value, onChange, iconStyle }: CardSelectorProps, ref) => {
+    (
+        { options, value, onChange, iconStyle, titlePill }: CardSelectorProps,
+        ref,
+    ) => {
         return (
             <div className={styles.cardContainer}>
                 {options?.map((option) => (
@@ -34,6 +39,7 @@ export const CardSelector = React.forwardRef(
                         className={clsx(styles.card, {
                             [styles.selectedCard]: value === option.id,
                             [styles.disabled]: option?.disabled,
+                            [styles.titlePill]: titlePill,
                         })}
                         onClick={() => onChange(option.id)}
                         style={{

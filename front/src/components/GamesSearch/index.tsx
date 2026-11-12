@@ -70,6 +70,7 @@ export const GamesSearch = () => {
                                 >
                                     <CardSelector
                                         options={filteredGames ?? []}
+                                        titlePill={true}
                                         {...field}
                                     />
                                 </Form.Item>

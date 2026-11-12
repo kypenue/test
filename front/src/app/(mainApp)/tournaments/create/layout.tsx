@@ -10,7 +10,16 @@ const TournamentCreationLayout = ({
 }>) => {
     return (
         <Layout>
-            <ContentCard title={"Создание турнира"}>{children}</ContentCard>
+            <ContentCard
+                title={"Создание турнира"}
+                // Страница создания занимает весь экран, поэтому футер
+                // остаётся ниже области просмотра.
+                style={{
+                    minHeight: "calc(100vh - var(--cuply-header-height))",
+                }}
+            >
+                {children}
+            </ContentCard>
         </Layout>
     );
 };

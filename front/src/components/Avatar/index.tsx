@@ -89,7 +89,11 @@ const getErrorText = (error: unknown, fallback: string) => {
 };
 
 export const Avatar = ({
-    uploadText = `Загрузить\nфото`,
+    uploadText = (
+        <span className={s.uploadPlus} aria-hidden>
+            +
+        </span>
+    ),
     url,
     uploadPhoto,
     deletePhoto,

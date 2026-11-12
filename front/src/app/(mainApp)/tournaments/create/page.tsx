@@ -188,7 +188,7 @@ const TournamentCreationPage = () => {
         <FormProvider {...form}>
             <form onSubmit={handleSubmit(onSubmit, onErrorSubmit)}>
                 <Layout.Content className={s.body}>
-                    <Flex gap={32} vertical={true}>
+                    <Flex gap={32} vertical={true} className={s.form}>
                         <div>
                             <Steps current={current} items={steps} />
                         </div>
