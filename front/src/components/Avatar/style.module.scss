@@ -33,8 +33,23 @@
         }
 
         .ant-upload-list-item {
+            position: relative;
             border: 2px solid #6122e0 !important;
             background: transparent !important;
+        }
+
+        /*
+         * Затемнение фото при наведении: под иконками предпросмотра
+         * и удаления нужен фон, иначе они теряются на светлой фотографии.
+         * Затемняем саму картинку — так эффект не зависит от порядка
+         * отрисовки псевдоэлементов и работает во всех браузерах.
+         */
+        .ant-upload-list-item-thumbnail img {
+            transition: filter 0.2s ease;
+        }
+
+        .ant-upload-list-item:hover .ant-upload-list-item-thumbnail img {
+            filter: brightness(0.55);
         }
 
         .ant-upload-list-item-thumbnail {
@@ -51,11 +66,35 @@
             object-fit: cover !important;
         }
 
+        /*
+         * Меню предпросмотра/удаления должно быть поверх фотографии:
+         * у залитого на весь круг изображения иначе перекрывается клик
+         * и иконки визуально «проваливаются».
+         */
         .ant-upload-list-item-actions {
+            z-index: 20;
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 8px;
+        }
+
+        .ant-upload-list-item:hover .ant-upload-list-item-actions {
+            opacity: 1 !important;
+        }
+
+        .ant-upload-list-item-actions .ant-upload-list-item-action,
+        .ant-upload-list-item:hover .ant-upload-list-item-action {
+            opacity: 1 !important;
+        }
+
+        .ant-upload-list-item-actions .anticon {
+            color: rgba(255, 255, 255, 0.85) !important;
+            transition: color 0.2s ease;
+        }
+
+        .ant-upload-list-item-actions .anticon:hover {
+            color: #fff !important;
         }
     }
 }
