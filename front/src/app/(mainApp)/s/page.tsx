@@ -56,7 +56,12 @@ const SpacesPage = () => {
     };
 
     const handleCreate = async () => {
-        const values = await form.validateFields();
+        let values;
+        try {
+            values = await form.validateFields();
+        } catch {
+            return;
+        }
         const title = values.title?.trim();
         if (!title) {
             return;
@@ -141,6 +146,7 @@ const SpacesPage = () => {
                         rules={[
                             {
                                 required: true,
+                                whitespace: true,
                                 message: "Введите название пространства",
                             },
                         ]}
