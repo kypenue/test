@@ -210,6 +210,7 @@ export const PanelPersonalForm = () => {
                                             placeholder="Страна"
                                             size={"large"}
                                             optionFilterProp="children"
+                                            filterOption={false}
                                             onSearch={setCountry}
                                             onChange={(value) => {
                                                 // Город мог быть выбран для
@@ -271,6 +272,7 @@ export const PanelPersonalForm = () => {
                                             placeholder="Город"
                                             size={"large"}
                                             optionFilterProp="children"
+                                            filterOption={false}
                                             onSearch={setCity}
                                             notFoundContent={
                                                 "Начните вводить название"
