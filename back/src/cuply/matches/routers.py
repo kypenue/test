@@ -5,7 +5,7 @@ from fastapi import Depends, APIRouter
 from fastapi.params import Query
 from fastapi_filter import FilterDepends
 
-from cuply.auth.base_config import current_user
+from cuply.auth.base_config import current_user, current_active_user_optional
 from cuply.auth.models import UserModel
 from cuply.dependencies import UOWDepAsync
 from cuply.matches.filters.complaints import MathComplaintModelFilter
@@ -44,7 +44,7 @@ async def get_matches(
     per_page: int = Query(100, ge=0),
     order_by: Optional[List[str]] = Query(None),
     search: str = Query(None),
-    user: UserModel = Depends(current_user),
+    user: UserModel | None = Depends(current_active_user_optional),
 ):
     async with uow:
         result = await match_service.get_matches(
@@ -69,7 +69,7 @@ async def get_match(
     series_id: UUID,
     match_id: UUID,
     uow: UOWDepAsync,
-    user: UserModel = Depends(current_user),
+    user: UserModel | None = Depends(current_active_user_optional),
 ):
     async with uow:
         result = await match_service.get_match(

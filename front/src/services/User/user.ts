@@ -13,6 +13,7 @@ import {
 } from "@/services/User/user.model";
 import { PaginatedResponse } from "@/shared/types/models/common";
 import { UserModel } from "@/shared/types/models/User";
+import { useToken } from "@/shared/hooks/useToken";
 
 export const addTagTypes = [
     "USER",
@@ -127,7 +128,7 @@ const userApi = api
 export { userApi };
 
 export const {
-    useGetCurrentUserQuery,
+    useGetCurrentUserQuery: useGetCurrentUserQueryRaw,
     useLazyGetCurrentUserQuery,
     useGetUserByIdQuery,
     useUpdateUserMutation,
@@ -137,3 +138,24 @@ export const {
     useDeletePhotoMutation,
     useGetAllUsersQuery,
 } = userApi;
+
+type CurrentUserQueryArgs = Parameters<typeof useGetCurrentUserQueryRaw>;
+
+/**
+ * /users/current имеет смысл запрашивать только при наличии токена.
+ *
+ * Анонимно бэкенд отвечает 401, а часть страниц (например, страница серии)
+ * теперь доступна без входа. Без этого хука каждый такой заход оставлял бы
+ * в консоли ошибку 401. Пропущенный запрос ведёт себя как «пользователя нет».
+ */
+export const useGetCurrentUserQuery = (
+    arg?: CurrentUserQueryArgs[0],
+    options?: CurrentUserQueryArgs[1],
+) => {
+    const { token } = useToken();
+
+    return useGetCurrentUserQueryRaw(arg, {
+        ...options,
+        skip: !token || Boolean(options?.skip),
+    });
+};

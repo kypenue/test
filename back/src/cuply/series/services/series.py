@@ -49,7 +49,7 @@ class SeriesService:
         per_page: int,
         order_by: list[str] | None,
         search: str,
-        user: UserModel,
+        user: UserModel | None,
     ) -> List[SeriesReadSchema]:
         query = uow.series.get_all_full_series_for_user_query(user_id, SeriesModel.tournament_id == tournament_id)
         paginator = AsyncPaginator(
@@ -144,7 +144,7 @@ class SeriesService:
         per_page: int,
         order_by: list[str] | None,
         search: str,
-        user: UserModel,
+        user: UserModel | None,
     ) -> List[SeriesReadSchema]:
         query = uow.series.get_all_full_series_for_user_query(user_id)
         paginator = AsyncPaginator(
@@ -168,7 +168,7 @@ class SeriesService:
         per_page: int,
         order_by: list[str] | None,
         search: str,
-        user: UserModel,
+        user: UserModel | None,
     ) -> List[SeriesReadSchema]:
         query = uow.series.get_all_full_series_for_users_query(
             user1_id, user2_id,
