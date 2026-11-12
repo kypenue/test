@@ -39,17 +39,28 @@
         }
 
         /*
-         * Затемнение фото при наведении: под иконками предпросмотра
-         * и удаления нужен фон, иначе они теряются на светлой фотографии.
-         * Затемняем саму картинку — так эффект не зависит от порядка
-         * отрисовки псевдоэлементов и работает во всех браузерах.
+         * Затемнение под иконками предпросмотра/удаления.
+         * У Ant Design hover-слой меньше фото: width/height calc(100% - 16px)
+         * и смещён. Перекрываем его на весь круг, иначе фон заметно меньше
+         * аватарки и сдвинут влево.
          */
-        .ant-upload-list-item-thumbnail img {
-            transition: filter 0.2s ease;
+        .ant-upload-list-item::before {
+            content: "" !important;
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            border-radius: 50% !important;
+            background: rgba(6, 12, 25, 0.5) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 0.2s ease !important;
+            z-index: 10 !important;
         }
 
-        .ant-upload-list-item:hover .ant-upload-list-item-thumbnail img {
-            filter: brightness(0.55);
+        .ant-upload-list-item:hover::before {
+            opacity: 1 !important;
         }
 
         .ant-upload-list-item-thumbnail {
