@@ -24,6 +24,7 @@ import { useSubscriptionLevel } from "@/shared/hooks/useSubscriptionLevel";
 import { useAvailableTournamentCreationOptions } from "@/shared/hooks/useAvailableTournamentCreationOptions";
 import { getDeclinations } from "@/shared/lib/getDiclinations";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { TournamentRolesSelect } from "@/components/TournamentRolesSelect";
 
 export const TournamentBaseSettings = () => {
@@ -31,9 +32,12 @@ export const TournamentBaseSettings = () => {
 
     const { currentData: user } = useGetCurrentUserQuery();
 
-    // Показываем все доступные пространства, а не только созданные текущим
-    // пользователем: создавать турниры могут и организаторы пространства.
-    const { currentData: communities } = useGetCommunitiesQuery({});
+    const { currentData: communities } = useGetCommunitiesQuery(
+        {
+            creator_id: user?.id,
+        },
+        { skip: !user?.id },
+    );
 
     const { data: platforms, isLoading: isLoadingPlatforms } =
         useGetPlatformsQuery();
@@ -69,7 +73,19 @@ export const TournamentBaseSettings = () => {
                 <List>
                     <List.Item>
                         <List.Item.Meta
-                            avatar={<Avatar>🤝</Avatar>}
+                            avatar={
+                                <Avatar
+                                    src={
+                                        option.avatar
+                                            ? getStaticImage(
+                                                  option.avatar.object_key,
+                                              )
+                                            : undefined
+                                    }
+                                >
+                                    {!option.avatar ? "🤝" : null}
+                                </Avatar>
+                            }
                             title={`${option.title}`}
                             description={"Пространство"}
                         />

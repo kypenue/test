@@ -68,15 +68,6 @@ const TournamentCreationPage = () => {
         control: control,
     });
 
-    const staffRoles = useWatch({
-        name: "staff_roles",
-        control: control,
-    }) as Array<{ role_type?: string | null }> | undefined;
-
-    const hasUnassignedStaffRole = (staffRoles ?? []).some(
-        (member) => !member?.role_type,
-    );
-
     const validation = async (fields: Array<keyof TournamentSchema>) => {
         return await trigger(fields);
     };
@@ -111,8 +102,13 @@ const TournamentCreationPage = () => {
                 (member) => !member?.role_type,
             );
             if (hasUnassignedRole) {
+                form.setError("staff_roles", {
+                    type: "custom",
+                    message: "Выберите роль",
+                });
                 return;
             }
+            form.clearErrors("staff_roles");
 
             const validationResult = await validation([
                 "name",
@@ -301,7 +297,6 @@ const TournamentCreationPage = () => {
                                         size={"large"}
                                         className={s.actionButton}
                                         onClick={isNextButtonActive}
-                                        disabled={hasUnassignedStaffRole}
                                     >
                                         Далее
                                     </Button>

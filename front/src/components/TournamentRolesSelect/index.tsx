@@ -13,6 +13,7 @@ import {
 } from "antd";
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useFormContext } from "react-hook-form";
 import { userMock } from "@/shared/constants/userMock";
 import { UserModel } from "@/shared/types/models/User";
 import { TOURNAMENT_ROLES } from "@/shared/types/models/Tournament";
@@ -56,6 +57,8 @@ export const TournamentRolesSelect = ({
     excludeUserIds = [],
 }: TournamentRolesSelectProps) => {
     const { message } = App.useApp();
+    const { formState, clearErrors } = useFormContext();
+    const showError = !!formState.errors.staff_roles;
     const [searchInput, setSearchInput] = useState("");
     const [debouncedSearch] = useDebounceValue(searchInput, 400);
     const [isOpen, setIsOpen] = useState(false);
@@ -123,18 +126,32 @@ export const TournamentRolesSelect = ({
         setIsOpen(false);
     };
 
+    const clearErrorIfRolesComplete = (
+        members: TournamentStaffMember[],
+    ) => {
+        if (members.every((member) => member.role_type)) {
+            clearErrors("staff_roles");
+        }
+    };
+
     const updateRole = (userId: number, roleType: TOURNAMENT_ROLES) => {
-        onChange?.(
-            value.map((member) =>
-                member.user_id === userId
-                    ? { ...member, role_type: roleType }
-                    : member,
-            ),
+        const nextValue = value.map((member) =>
+            member.user_id === userId
+                ? { ...member, role_type: roleType }
+                : member,
         );
+
+        onChange?.(nextValue);
+        clearErrorIfRolesComplete(nextValue);
     };
 
     const removeMember = (userId: number) => {
-        onChange?.(value.filter((member) => member.user_id !== userId));
+        const nextValue = value.filter(
+            (member) => member.user_id !== userId,
+        );
+
+        onChange?.(nextValue);
+        clearErrorIfRolesComplete(nextValue);
     };
 
     return (
@@ -208,7 +225,14 @@ export const TournamentRolesSelect = ({
             {value.length > 0 && (
                 <div className={s.members}>
                     {value.map((member) => (
-                        <div className={s.memberRow} key={member.user_id}>
+                        <div
+                            className={`${s.memberRow} ${
+                                showError && !member.role_type
+                                    ? s.memberRowError
+                                    : ""
+                            }`}
+                            key={member.user_id}
+                        >
                             <Avatar
                                 src={member.photo_url ?? userMock.avatar}
                             />
@@ -238,13 +262,17 @@ export const TournamentRolesSelect = ({
                             >
                                 <Button
                                     size={"small"}
-                                    className={s.roleButton}
+                                    className={`${s.roleButton} ${
+                                        showError && !member.role_type
+                                            ? s.roleButtonError
+                                            : ""
+                                    }`}
                                 >
                                     {member.role_type
                                         ? TOURNAMENT_ROLES_VALUE[
                                               member.role_type
                                           ]
-                                        : "Выберите роль..."}
+                                        : "Выберите роль"}
                                 </Button>
                             </Dropdown>
                             <Button
@@ -255,6 +283,12 @@ export const TournamentRolesSelect = ({
                             />
                         </div>
                     ))}
+                </div>
+            )}
+
+            {showError && (
+                <div className={s.roleError} role={"alert"}>
+                    Выберите роль
                 </div>
             )}
 

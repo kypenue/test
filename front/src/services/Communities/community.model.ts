@@ -45,7 +45,13 @@ export type GetCommunitiesResponse = PaginatedResponse<
     Array<
         Pick<
             Community,
-            "id" | "title" | "creator" | "games" | "description" | "slug"
+            | "id"
+            | "title"
+            | "creator"
+            | "games"
+            | "description"
+            | "slug"
+            | "avatar"
         >
     >
 >;

@@ -97,6 +97,21 @@
     background: rgba(255, 255, 255, 0.04) !important;
 }
 
+.memberRowError {
+    border-color: #ff4d4f !important;
+}
+
+.roleButtonError {
+    border-color: #ff4d4f !important;
+    color: #ff7875 !important;
+}
+
+.roleError {
+    margin-top: 8px;
+    color: #ff4d4f;
+    font-size: 12px;
+}
+
 .hint {
     margin-top: 8px;
     color: rgba(255, 255, 255, 0.55);
