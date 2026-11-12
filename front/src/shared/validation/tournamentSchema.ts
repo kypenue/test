@@ -80,6 +80,11 @@ export const tournamentSchema = yup
     .object({
         game_id: yup.string().trim().required("Выберите игру"),
         community_id: yup.string().trim(),
+        // Пользователи, которым после создания турнира выдаются роли.
+        // В тело запроса создания не попадают, назначаются отдельными
+        // запросами к /tournaments/{id}/roles.
+        organizer_ids: yup.array().of(yup.number()).default([]),
+        moderator_ids: yup.array().of(yup.number()).default([]),
         name: yup
             .string()
             .min(2, "Минимум 2 символа")

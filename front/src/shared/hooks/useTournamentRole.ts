@@ -14,7 +14,13 @@ export const useTournamentRole = (tournamentId?: string) => {
     const isSystemAdmin = currentData?.system_roles.includes(
         SYSTEM_ROLES_MAP.ADMIN,
     );
+    // Создатель турнира по полномочиям выше организатора. Роль ORGANIZER
+    // ему больше не выдаётся автоматически, но интерфейс должен давать
+    // ему те же возможности, что и организатору.
+    const isTournamentCreator =
+        !!currentData?.id && tournament?.creator?.id === currentData.id;
     const isTournamentOrganizer =
+        isTournamentCreator ||
         tournament?.tournament_roles.includes(TOURNAMENT_ROLES_MAP.ORGANIZER) ||
         isSystemAdmin;
     const isTournamentModerator = tournament?.tournament_roles.includes(

@@ -281,11 +281,8 @@ class TournamentService:
                 'platform_id': platform_id
             })
 
-        await uow.tournament_roles_repo.add_one({
-            'tournament_id': tournament_id,
-            'user_id': user.id,
-            'role_type': TournamentRoleTypes.ORGANIZER,
-        })
+        # Создатель турнира не дублируется в роли ORGANIZER: его полномочия
+        # выше, а доступ к управлению проверяется по creator_id.
 
         await uow.commit()
 

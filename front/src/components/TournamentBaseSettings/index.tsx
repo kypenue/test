@@ -9,7 +9,6 @@ import {
     Radio,
     Row,
     Select,
-    Spin,
     Switch,
 } from "antd";
 import { useGetPlatformsQuery } from "@/services/Games/games";
@@ -21,11 +20,11 @@ import { REGISTRATION_TYPES } from "@/shared/constants/tournament";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { useGetCommunitiesQuery } from "@/services/Communities/community";
 import { useEffect, useMemo } from "react";
-import { userMock } from "@/shared/constants/userMock";
 import { useSubscriptionLevel } from "@/shared/hooks/useSubscriptionLevel";
 import { useAvailableTournamentCreationOptions } from "@/shared/hooks/useAvailableTournamentCreationOptions";
 import { getDeclinations } from "@/shared/lib/getDiclinations";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
+import { TournamentStaffSelect } from "@/components/TournamentStaffSelect";
 
 export const TournamentBaseSettings = () => {
     const { control } = useFormContext<TournamentSchema>();
@@ -62,50 +61,27 @@ export const TournamentBaseSettings = () => {
         });
     }, [isUnlimitedParticipantsAvailable]);
 
-    useEffect(() => {
-        if (user && communities) {
-            form.setValue("community_id", "");
-        }
-    }, [user, communities]);
-
     const options = useMemo(() => {
-        if (user && communities) {
-            const userOption = [
-                {
-                    value: "",
-                    label: (
-                        <List>
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={<Avatar src={userMock.avatar} />}
-                                    title={user.username}
-                                    description={"Персональный аккаунт"}
-                                />
-                            </List.Item>
-                        </List>
-                    ),
-                },
-            ];
-            communities?.payload.forEach((option) => {
-                userOption.push({
-                    value: option.id,
-                    label: (
-                        <List>
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={<Avatar>🤝</Avatar>}
-                                    title={`${option.title}`}
-                                    description={"Пространство"}
-                                />
-                            </List.Item>
-                        </List>
-                    ),
-                });
-            });
-            return userOption;
-        }
-        return [];
-    }, [user, communities]);
+        return (communities?.payload ?? []).map((option) => ({
+            value: option.id,
+            label: (
+                <List>
+                    <List.Item>
+                        <List.Item.Meta
+                            avatar={<Avatar>🤝</Avatar>}
+                            title={`${option.title}`}
+                            description={"Пространство"}
+                        />
+                    </List.Item>
+                </List>
+            ),
+        }));
+    }, [communities]);
+
+    const currentUserIds = useMemo(
+        () => (user?.id ? [user.id] : []),
+        [user?.id],
+    );
 
     const textAlert = `На текущем уровне подписки максимальное количество участников турнира - ${availableAmountOfParticipants === Infinity ? "неограничено" : availableAmountOfParticipants}`;
 
@@ -262,19 +238,59 @@ export const TournamentBaseSettings = () => {
                         render={({ field }) => (
                             <Form.Item
                                 layout={"vertical"}
-                                label="Организатор турнира"
+                                label="Пространство турнира"
+                                extra="Если турнир личный, оставьте поле пустым. Создатель турнира уже имеет полный доступ."
                             >
-                                {options ? (
-                                    <Select
-                                        {...field}
-                                        style={{ height: "70px" }}
-                                        size={"large"}
-                                        options={options}
-                                        placeholder={"Выберите из списка"}
-                                    />
-                                ) : (
-                                    <Spin />
-                                )}
+                                <Select
+                                    {...field}
+                                    style={{ height: "70px" }}
+                                    size={"large"}
+                                    options={options}
+                                    placeholder={"Личный турнир (без пространства)"}
+                                    allowClear={true}
+                                />
+                            </Form.Item>
+                        )}
+                    />
+                </Col>
+                <Col xs={24}>
+                    <Controller
+                        control={control}
+                        name="organizer_ids"
+                        render={({ field }) => (
+                            <Form.Item
+                                layout={"vertical"}
+                                label="Организаторы"
+                                extra="Пользователи, которые смогут управлять турниром и назначать роли."
+                            >
+                                <TournamentStaffSelect
+                                    {...field}
+                                    excludeUserIds={currentUserIds}
+                                    placeholder={
+                                        "Начните вводить никнейм или email"
+                                    }
+                                />
+                            </Form.Item>
+                        )}
+                    />
+                </Col>
+                <Col xs={24}>
+                    <Controller
+                        control={control}
+                        name="moderator_ids"
+                        render={({ field }) => (
+                            <Form.Item
+                                layout={"vertical"}
+                                label="Модераторы"
+                                extra="Пользователи, которые смогут помогать с проведением турнира."
+                            >
+                                <TournamentStaffSelect
+                                    {...field}
+                                    excludeUserIds={currentUserIds}
+                                    placeholder={
+                                        "Начните вводить никнейм или email"
+                                    }
+                                />
                             </Form.Item>
                         )}
                     />

@@ -151,6 +151,21 @@ class TournamentPermissionService:
             )
         return False
 
+    async def _is_tournament_creator(
+        self,
+        uow: AsyncUnitOfWork,
+        user: UserModel,
+        *,
+        tournament: TournamentModel = None,
+        tournament_id: int = None,
+    ) -> bool:
+        """ Создатель турнира имеет полный доступ без роли ORGANIZER. """
+        if user is None:
+            return False
+        if tournament is None and tournament_id is not None:
+            tournament = await uow.tournament_repo.find_one(id=tournament_id)
+        return tournament is not None and tournament.creator_id == user.id
+
     async def check_can_manage_tournament(
         self,
         uow: AsyncUnitOfWork,
@@ -677,6 +692,13 @@ class TournamentPermissionService:
         community_id: uuid.UUID = None,
         raise_exc: bool = True,
     ):
+        if await self._is_tournament_creator(
+            uow, user,
+            tournament=tournament,
+            tournament_id=tournament_id,
+        ):
+            return True
+
         return await self.check_roles(
             uow, user,
             allowed_system_roles=[SystemRoleTypes.ADMIN],
@@ -700,6 +722,13 @@ class TournamentPermissionService:
         community_id: uuid.UUID = None,
         raise_exc: bool = True,
     ):
+        if await self._is_tournament_creator(
+            uow, user,
+            tournament=tournament,
+            tournament_id=tournament_id,
+        ):
+            return True
+
         return await self.check_roles(
             uow, user,
             allowed_system_roles=[SystemRoleTypes.ADMIN],

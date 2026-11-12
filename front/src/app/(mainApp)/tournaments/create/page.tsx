@@ -14,7 +14,11 @@ import { TournamentFormatSettings } from "@/components/TournamentFormatSettings"
 import { STAGE_DEFAULT_SCHEMA } from "@/shared/constants/bracketsTypes";
 import { TournamentDatesSettings } from "@/components/TournamentDatesSettings";
 import { useCreateTournamentMutation } from "@/services/Tournament/tournament";
-import { TournamentCreationModel } from "@/shared/types/models/Tournament";
+import {
+    TOURNAMENT_ROLES_MAP,
+    TournamentCreationModel,
+} from "@/shared/types/models/Tournament";
+import { useAssignTournamentRoleMutation } from "@/services/Roles/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useRouter } from "next/navigation";
 import { useAvailableTournamentCreationOptions } from "@/shared/hooks/useAvailableTournamentCreationOptions";
@@ -50,11 +54,14 @@ const TournamentCreationPage = () => {
         defaultValues: {
             stages: [STAGE_DEFAULT_SCHEMA],
             should_limit_participants: false,
+            organizer_ids: [],
+            moderator_ids: [],
         },
     });
     const { handleSubmit, control, trigger } = form;
 
     const [createTournament] = useCreateTournamentMutation();
+    const [assignTournamentRole] = useAssignTournamentRoleMutation();
 
     const { availableAmountOfParticipants } =
         useAvailableTournamentCreationOptions();
@@ -136,8 +143,14 @@ const TournamentCreationPage = () => {
             return;
         }
 
-        const { tournament_dates, registration_dates, community_id, ...body } =
-            data;
+        const {
+            tournament_dates,
+            registration_dates,
+            community_id,
+            organizer_ids,
+            moderator_ids,
+            ...body
+        } = data;
         let payload = {
             ...body,
             game_id: +data.game_id,
@@ -170,10 +183,41 @@ const TournamentCreationPage = () => {
             payload.registration_end = registration_dates[1].toISOString();
         }
 
-        createTournament(payload).then((res) => {
+        createTournament(payload).then(async (res) => {
             if ("data" in res && res.data) {
+                const tournamentId = String(res.data.id);
+                const roleRequests = [
+                    ...(organizer_ids ?? []).map((userId) =>
+                        assignTournamentRole({
+                            tournamentId,
+                            user_id: String(userId),
+                            role_type: TOURNAMENT_ROLES_MAP.ORGANIZER,
+                        }).unwrap(),
+                    ),
+                    ...(moderator_ids ?? []).map((userId) =>
+                        assignTournamentRole({
+                            tournamentId,
+                            user_id: String(userId),
+                            role_type: TOURNAMENT_ROLES_MAP.MODERATOR,
+                        }).unwrap(),
+                    ),
+                ];
+
+                if (roleRequests.length) {
+                    const results = await Promise.allSettled(roleRequests);
+                    const failed = results.filter(
+                        (result) => result.status === "rejected",
+                    ).length;
+
+                    if (failed) {
+                        message.warning(
+                            `Турнир создан, но не удалось назначить роли: ${failed}. Это можно сделать в настройках турнира.`,
+                        );
+                    }
+                }
+
                 message.success("Турнир создан");
-                router.push(`/tournaments/${res.data.id}/settings`);
+                router.push(`/tournaments/${tournamentId}/settings`);
             }
             if ("error" in res && res.error) {
                 getErrorMessage(res.error, message);
