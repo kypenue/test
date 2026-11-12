@@ -1,5 +1,5 @@
 "use client";
-import { App, Button, Col, Flex, Layout, Row, Steps } from "antd";
+import { App, Button, Col, Flex, Row, Steps } from "antd";
 import s from "./style.module.scss";
 import { useCallback, useState } from "react";
 import { GamesSearch } from "@/components/GamesSearch";
@@ -187,7 +187,7 @@ const TournamentCreationPage = () => {
     return (
         <FormProvider {...form}>
             <form onSubmit={handleSubmit(onSubmit, onErrorSubmit)}>
-                <Layout.Content className={s.body}>
+                <div className={s.body}>
                     <Flex gap={32} vertical={true} className={s.form}>
                         <div>
                             <Steps current={current} items={steps} />
@@ -241,7 +241,7 @@ const TournamentCreationPage = () => {
                             </Row>
                         </div>
                     </Flex>
-                </Layout.Content>
+                </div>
             </form>
         </FormProvider>
     );
