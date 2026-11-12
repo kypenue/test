@@ -6,9 +6,9 @@ import {
     App,
     Avatar,
     Button,
+    Dropdown,
     Empty,
     Input,
-    Segmented,
     Spin,
 } from "antd";
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
@@ -16,18 +16,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { userMock } from "@/shared/constants/userMock";
 import { UserModel } from "@/shared/types/models/User";
 import { TOURNAMENT_ROLES } from "@/shared/types/models/Tournament";
+import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
 import s from "./style.module.scss";
 
 const MAX_STAFF_MEMBERS = 15;
 
-const ROLE_OPTIONS = [
-    { label: "Организатор", value: "ORGANIZER" },
-    { label: "Модератор", value: "MODERATOR" },
+const ROLE_ITEMS = [
+    { key: "ORGANIZER", label: TOURNAMENT_ROLES_VALUE.ORGANIZER },
+    { key: "MODERATOR", label: TOURNAMENT_ROLES_VALUE.MODERATOR },
 ];
 
 export interface TournamentStaffMember {
     user_id: number;
-    role_type: TOURNAMENT_ROLES;
+    role_type?: TOURNAMENT_ROLES | null;
     username: string;
     name?: string | null;
     surname?: string | null;
@@ -41,8 +42,8 @@ interface TournamentRolesSelectProps {
     excludeUserIds?: number[];
 }
 
-const getUserTitle = (user: Pick<UserModel, "name" | "surname" | "username">) =>
-    [user.name, user.surname].filter(Boolean).join(" ") || user.username;
+const getUserName = (user: Pick<UserModel, "name" | "surname">) =>
+    [user.name, user.surname].filter(Boolean).join(" ");
 
 /**
  * Выбор ролей турнира: поиск пользователя и назначение ему роли
@@ -99,7 +100,7 @@ export const TournamentRolesSelect = ({
         return () => document.removeEventListener("mousedown", handleMouseDown);
     }, []);
 
-    const addMember = (user: UserModel, roleType: TOURNAMENT_ROLES) => {
+    const addMember = (user: UserModel) => {
         if (value.length >= MAX_STAFF_MEMBERS) {
             message.error(
                 `Можно добавить не более ${MAX_STAFF_MEMBERS} пользователей`,
@@ -111,7 +112,7 @@ export const TournamentRolesSelect = ({
             ...value,
             {
                 user_id: user.id,
-                role_type: roleType,
+                role_type: null,
                 username: user.username,
                 name: user.name ?? null,
                 surname: user.surname ?? null,
@@ -171,41 +172,32 @@ export const TournamentRolesSelect = ({
 
                         {!isFetching &&
                             foundUsers.map((user) => (
-                                <div className={s.resultRow} key={user.id}>
+                                <div
+                                    className={s.resultRow}
+                                    key={user.id}
+                                    role={"button"}
+                                    tabIndex={0}
+                                    onClick={() => addMember(user)}
+                                    onKeyDown={(event) => {
+                                        if (
+                                            event.key === "Enter" ||
+                                            event.key === " "
+                                        ) {
+                                            event.preventDefault();
+                                            addMember(user);
+                                        }
+                                    }}
+                                >
                                     <Avatar
                                         src={user.photo_url ?? userMock.avatar}
                                     />
                                     <div className={s.resultInfo}>
                                         <div className={s.resultName}>
-                                            {getUserTitle(user)}
+                                            {user.username}
                                         </div>
                                         <div className={s.resultUsername}>
-                                            @{user.username}
+                                            {getUserName(user)}
                                         </div>
-                                    </div>
-                                    <div className={s.resultActions}>
-                                        <Button
-                                            size={"small"}
-                                            onClick={() =>
-                                                addMember(
-                                                    user,
-                                                    "ORGANIZER",
-                                                )
-                                            }
-                                        >
-                                            Организатор
-                                        </Button>
-                                        <Button
-                                            size={"small"}
-                                            onClick={() =>
-                                                addMember(
-                                                    user,
-                                                    "MODERATOR",
-                                                )
-                                            }
-                                        >
-                                            Модератор
-                                        </Button>
                                     </div>
                                 </div>
                             ))}
@@ -222,25 +214,39 @@ export const TournamentRolesSelect = ({
                             />
                             <div className={s.memberInfo}>
                                 <div className={s.memberName}>
-                                    {[member.name, member.surname]
-                                        .filter(Boolean)
-                                        .join(" ") || member.username}
+                                    {member.username}
                                 </div>
                                 <div className={s.memberUsername}>
-                                    @{member.username}
+                                    {[member.name, member.surname]
+                                        .filter(Boolean)
+                                        .join(" ")}
                                 </div>
                             </div>
-                            <Segmented
-                                size={"small"}
-                                options={ROLE_OPTIONS}
-                                value={member.role_type}
-                                onChange={(role) =>
-                                    updateRole(
-                                        member.user_id,
-                                        role as TOURNAMENT_ROLES,
-                                    )
-                                }
-                            />
+                            <Dropdown
+                                trigger={["click"]}
+                                menu={{
+                                    items: ROLE_ITEMS,
+                                    selectedKeys: member.role_type
+                                        ? [member.role_type]
+                                        : [],
+                                    onClick: ({ key }) =>
+                                        updateRole(
+                                            member.user_id,
+                                            key as TOURNAMENT_ROLES,
+                                        ),
+                                }}
+                            >
+                                <Button
+                                    size={"small"}
+                                    className={s.roleButton}
+                                >
+                                    {member.role_type
+                                        ? TOURNAMENT_ROLES_VALUE[
+                                              member.role_type
+                                          ]
+                                        : "Выберите роль..."}
+                                </Button>
+                            </Dropdown>
                             <Button
                                 type={"text"}
                                 icon={<CloseOutlined />}

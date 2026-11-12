@@ -36,8 +36,11 @@
     gap: 12px;
     padding: 8px;
     border-radius: 6px;
+    cursor: pointer;
+    outline: none;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
         background: rgba(255, 255, 255, 0.06);
     }
 }
@@ -86,6 +89,12 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.03);
+}
+
+.roleButton {
+    min-width: 132px;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
 }
 
 .hint {

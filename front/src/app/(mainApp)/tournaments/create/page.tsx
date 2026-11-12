@@ -51,7 +51,7 @@ const TournamentCreationPage = () => {
         defaultValues: {
             stages: [STAGE_DEFAULT_SCHEMA],
             should_limit_participants: false,
-            is_personal_tournament: true,
+            is_personal_tournament: false,
             staff_roles: [],
         },
     });
@@ -68,6 +68,15 @@ const TournamentCreationPage = () => {
         control: control,
     });
 
+    const staffRoles = useWatch({
+        name: "staff_roles",
+        control: control,
+    }) as Array<{ role_type?: string | null }> | undefined;
+
+    const hasUnassignedStaffRole = (staffRoles ?? []).some(
+        (member) => !member?.role_type,
+    );
+
     const validation = async (fields: Array<keyof TournamentSchema>) => {
         return await trigger(fields);
     };
@@ -79,6 +88,32 @@ const TournamentCreationPage = () => {
             }
         }
         if (current === 1) {
+            const isPersonalTournament = form.getValues(
+                "is_personal_tournament",
+            );
+            const communityId = form.getValues("community_id");
+
+            // Пространство обязательно, если турнир не личный. Подсвечиваем
+            // поле красным, но без текста ошибки.
+            if (!isPersonalTournament && !communityId) {
+                form.setError("community_id", {
+                    type: "custom",
+                    message: "required",
+                });
+                return;
+            }
+            form.clearErrors("community_id");
+
+            const savedRoles = form.getValues("staff_roles") as
+                | Array<{ role_type?: string | null }>
+                | undefined;
+            const hasUnassignedRole = (savedRoles ?? []).some(
+                (member) => !member?.role_type,
+            );
+            if (hasUnassignedRole) {
+                return;
+            }
+
             const validationResult = await validation([
                 "name",
                 "participants_number",
@@ -183,13 +218,15 @@ const TournamentCreationPage = () => {
         createTournament(payload).then(async (res) => {
             if ("data" in res && res.data) {
                 const tournamentId = String(res.data.id);
-                const roleRequests = (staff_roles ?? []).map((member) =>
-                    assignTournamentRole({
-                        tournamentId,
-                        user_id: String(member.user_id),
-                        role_type: member.role_type,
-                    }).unwrap(),
-                );
+                const roleRequests = (staff_roles ?? [])
+                    .filter((member) => member.role_type)
+                    .map((member) =>
+                        assignTournamentRole({
+                            tournamentId,
+                            user_id: String(member.user_id),
+                            role_type: member.role_type!,
+                        }).unwrap(),
+                    );
 
                 if (roleRequests.length) {
                     const results = await Promise.allSettled(roleRequests);
@@ -252,7 +289,7 @@ const TournamentCreationPage = () => {
                                         type="primary"
                                         size={"large"}
                                         className={s.actionButton}
-                                            htmlType={"submit"}
+                                        htmlType={"submit"}
                                     >
                                         Создать турнир
                                     </Button>
@@ -263,8 +300,8 @@ const TournamentCreationPage = () => {
                                         type="primary"
                                         size={"large"}
                                         className={s.actionButton}
-                                            onClick={isNextButtonActive}
-                                        // disabled={!isNextButtonActive}
+                                        onClick={isNextButtonActive}
+                                        disabled={hasUnassignedStaffRole}
                                     >
                                         Далее
                                     </Button>

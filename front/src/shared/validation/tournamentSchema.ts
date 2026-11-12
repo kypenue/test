@@ -81,7 +81,7 @@ export const tournamentSchema = yup
         game_id: yup.string().trim().required("Выберите игру"),
         community_id: yup.string().trim(),
         // Личный турнир: пространство не выбрано, поле выбора отключено.
-        is_personal_tournament: yup.boolean().default(true),
+        is_personal_tournament: yup.boolean().default(false),
         // Пользователи и их роли. В тело запроса создания не попадают,
         // назначаются отдельными запросами к /tournaments/{id}/roles.
         staff_roles: yup
@@ -92,7 +92,8 @@ export const tournamentSchema = yup
                     role_type: yup
                         .mixed<"ORGANIZER" | "MODERATOR">()
                         .oneOf(["ORGANIZER", "MODERATOR"])
-                        .required(),
+                        .nullable()
+                        .default(null),
                     username: yup.string().required(),
                     name: yup.string().nullable(),
                     surname: yup.string().nullable(),

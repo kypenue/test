@@ -31,12 +31,9 @@ export const TournamentBaseSettings = () => {
 
     const { currentData: user } = useGetCurrentUserQuery();
 
-    const { currentData: communities } = useGetCommunitiesQuery(
-        {
-            creator_id: user?.id,
-        },
-        { skip: !user?.id },
-    );
+    // Показываем все доступные пространства, а не только созданные текущим
+    // пользователем: создавать турниры могут и организаторы пространства.
+    const { currentData: communities } = useGetCommunitiesQuery({});
 
     const { data: platforms, isLoading: isLoadingPlatforms } =
         useGetPlatformsQuery();
@@ -241,10 +238,13 @@ export const TournamentBaseSettings = () => {
                     <Controller
                         control={control}
                         name="community_id"
-                        render={({ field }) => (
+                        render={({ field, fieldState }) => (
                             <Form.Item
                                 layout={"vertical"}
                                 label="Пространство турнира"
+                                validateStatus={
+                                    fieldState.error ? "error" : ""
+                                }
                             >
                                 <Select
                                     {...field}
@@ -254,6 +254,10 @@ export const TournamentBaseSettings = () => {
                                     placeholder={"Выберите пространство"}
                                     allowClear={true}
                                     disabled={isPersonalTournament}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        form.clearErrors("community_id");
+                                    }}
                                 />
                                 <Controller
                                     control={control}
@@ -274,6 +278,9 @@ export const TournamentBaseSettings = () => {
                                                         form.setValue(
                                                             "community_id",
                                                             undefined,
+                                                        );
+                                                        form.clearErrors(
+                                                            "community_id",
                                                         );
                                                     }
                                                 }}

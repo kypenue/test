@@ -46,7 +46,10 @@ class UserReadSchema(UserPhotoSchema, schemas.BaseUser[int]):
 
     birth_date: dt.date
 
-    email: EmailStr
+    # На чтение не валидируем email строго: в старых данных встречаются
+    # адреса вроде test@test.test, из-за которых падал весь список
+    # пользователей. Валидация остаётся при регистрации и смене email.
+    email: str
     username: str
 
     country: Optional[str]
