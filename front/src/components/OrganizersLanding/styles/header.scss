@@ -21,6 +21,58 @@
   }
 }
 
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.tournaments-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.3s;
+
+  &:hover {
+    color: var(--accent);
+  }
+
+  .anticon {
+    font-size: 10px;
+  }
+}
+
+/* Выпадающее меню «Турниры» в стилистике лендинга организаторов. */
+.organizers-tournaments-dropdown {
+  .ant-dropdown-menu {
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: var(--card-bg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .ant-dropdown-menu-item {
+    padding: 8px 14px;
+    border-radius: 6px;
+    color: var(--text-primary) !important;
+    font-weight: 500;
+  }
+
+  .ant-dropdown-menu-item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #fff !important;
+  }
+}
+
 .desktop-nav {
   display: flex;
   align-items: center;

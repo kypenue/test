@@ -464,6 +464,7 @@ export interface GetUserSeriesArgs {
 export interface GetCurrentUserSeriesArgs {
     per_page?: number;
     page?: number;
+    order_by?: string;
 }
 
 export interface TournamentSetReglamentArgs {
