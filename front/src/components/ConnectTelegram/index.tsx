@@ -1,5 +1,5 @@
 import { Alert, Button, Col, Form, Input, QRCode, Row, Tooltip } from "antd";
-import { CheckCircleOutlined } from "@ant-design/icons";
+import { CheckCircleIcon } from "@/components/CheckCircleIcon";
 import { useEffect, useRef, useState } from "react";
 import {
     useGetCurrentUserQuery,
@@ -101,12 +101,7 @@ export const ConnectTelegram = () => {
                                             whiteSpace: "nowrap",
                                         }}
                                     >
-                                        <CheckCircleOutlined
-                                            style={{
-                                                color: "#52c41a",
-                                                fontSize: 18,
-                                            }}
-                                        />
+                                        <CheckCircleIcon />
                                         Верифицирован
                                     </span>
                                 ) : (

@@ -13,6 +13,7 @@ import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { API } from "@/shared/constants/api";
 import { useTournamentRole } from "@/shared/hooks/useTournamentRole";
 import Link from "next/link";
+import { CheckCircleIcon } from "@/components/CheckCircleIcon";
 
 require("dayjs/locale/ru");
 
@@ -130,7 +131,7 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                         {currentData.registration_status === 3 && (
                             <>
                                 <Typography.Text>
-                                    ✅ Вы участвуете в турнире!
+                                    <CheckCircleIcon /> Вы участвуете в турнире!
                                 </Typography.Text>
                                 <br />
                                 <br />

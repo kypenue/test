@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { CheckCircleIcon } from "@/components/CheckCircleIcon";
+
 export const STATUS_MAP: Record<number, string> = {
     1: "Ожидание результатов",
     2: " ",
@@ -11,15 +14,15 @@ export const STATUS_MAP: Record<number, string> = {
     10: "Преимущество ✨",
 } as const;
 
-export const STATUS_MAP_EMOJI: Record<number, string> = {
+export const STATUS_MAP_EMOJI: Record<number, ReactNode> = {
     1: "⏳",
     2: " ",
     3: "⏳",
     4: "⏳",
     5: "⚠️",
-    6: "✅",
+    6: <CheckCircleIcon />,
     7: "🚫",
-    8: "✅",
-    9: "✅",
+    8: <CheckCircleIcon />,
+    9: <CheckCircleIcon />,
     10: "✨",
 } as const;
