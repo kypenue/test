@@ -84,16 +84,27 @@ const TournamentCreationPage = () => {
             );
             const communityId = form.getValues("community_id");
 
-            // Пространство обязательно, если турнир не личный. Подсвечиваем
-            // поле красным, но без текста ошибки.
-            if (!isPersonalTournament && !communityId) {
+            // Сначала проверяем все обычные обязательные поля, чтобы ошибки
+            // появились одновременно. Условные поля (пространство и роли)
+            // проверяем после, в этом же клике.
+            const validationResult = await validation([
+                "name",
+                "participants_number",
+                "min_age",
+                "platforms",
+                "community_id",
+                "registration_type",
+            ]);
+
+            const communityMissing = !isPersonalTournament && !communityId;
+            if (communityMissing) {
                 form.setError("community_id", {
                     type: "custom",
                     message: "required",
                 });
-                return;
+            } else {
+                form.clearErrors("community_id");
             }
-            form.clearErrors("community_id");
 
             const savedRoles = form.getValues("staff_roles") as
                 | Array<{ role_type?: string | null }>
@@ -106,22 +117,16 @@ const TournamentCreationPage = () => {
                     type: "custom",
                     message: "Выберите роль",
                 });
-                return;
+            } else {
+                form.clearErrors("staff_roles");
             }
-            form.clearErrors("staff_roles");
 
-            const validationResult = await validation([
-                "name",
-                "participants_number",
-                "min_age",
-                "platforms",
-                "community_id",
-                "registration_type",
-            ]);
+            let participantsValid = true;
 
             if (availableAmountOfParticipants !== Infinity) {
                 if (!form.getValues("participants_number")) {
-                    return form.setError("participants_number", {
+                    participantsValid = false;
+                    form.setError("participants_number", {
                         type: "custom",
                         message: "Введите количество участников",
                     });
@@ -129,23 +134,29 @@ const TournamentCreationPage = () => {
                     Number(form.getValues("participants_number") ?? 0) >
                     availableAmountOfParticipants
                 ) {
-                    return form.setError("participants_number", {
+                    participantsValid = false;
+                    form.setError("participants_number", {
                         type: "custom",
                         message: `Максимальное количество участников - ${availableAmountOfParticipants}`,
                     });
                 }
-            } else {
-                if (
-                    !form.getValues("participants_number") &&
-                    form.getValues("should_limit_participants")
-                ) {
-                    return form.setError("participants_number", {
-                        type: "custom",
-                        message: "Введите количество участников",
-                    });
-                }
+            } else if (
+                !form.getValues("participants_number") &&
+                form.getValues("should_limit_participants")
+            ) {
+                participantsValid = false;
+                form.setError("participants_number", {
+                    type: "custom",
+                    message: "Введите количество участников",
+                });
             }
-            if (validationResult) {
+
+            if (
+                validationResult &&
+                !communityMissing &&
+                !hasUnassignedRole &&
+                participantsValid
+            ) {
                 next();
             }
         }
