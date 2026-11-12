@@ -1,7 +1,10 @@
-export const EMOJI_REG_STATUS = {
+import type { ReactNode } from "react";
+import { CheckCircleIcon } from "@/components/CheckCircleIcon";
+
+export const EMOJI_REG_STATUS: Record<number, ReactNode> = {
     1: "🕒",
     2: "⛔",
-    3: "✅",
+    3: <CheckCircleIcon />,
     4: "",
 };
 
