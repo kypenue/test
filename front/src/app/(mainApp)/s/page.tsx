@@ -1,33 +1,84 @@
 "use client";
 import s from "./style.module.scss";
-import { App, Button, Col, Layout, Row, Typography } from "antd";
-import { useGetCommunitiesQuery } from "@/services/Communities/community";
+import { App, Button, Col, Form, Input, Layout, Modal, Row, Select, Typography } from "antd";
+import { useGetCommunitiesQuery, useCreateCommunityMutation } from "@/services/Communities/community";
 import { SpaceCard } from "@/components/SpaceCard";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
+import { useGetCurrentUserQuery } from "@/services/User/user";
+import { useGetGamesQuery } from "@/services/Games/games";
+import { SYSTEM_ROLES_MAP } from "@/shared/types/models/User";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const SpacesPage = () => {
     const { currentData } = useGetCommunitiesQuery({});
-    const { modal } = App.useApp();
+    const { currentData: currentUser } = useGetCurrentUserQuery();
+    const { data: games } = useGetGamesQuery();
+    const { modal, message } = App.useApp();
+    const router = useRouter();
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const [form] = Form.useForm();
+    const [createCommunity, { isLoading: isCreating }] =
+        useCreateCommunityMutation();
+
+    // Создавать пространства могут две старшие роли сайта: администратор
+    // и создатель турниров.
+    const canCreateSpace =
+        currentUser?.system_roles?.includes(SYSTEM_ROLES_MAP.ADMIN) ||
+        currentUser?.system_roles?.includes(
+            SYSTEM_ROLES_MAP.TOURNAMENT_CREATOR,
+        ) ||
+        false;
 
     const handleCreateSpaceClick = () => {
-        modal.info({
-            title: "Уведомление",
-            content: (
-                <p>
-                    Пространства сейчас проходят стадию закрытого тестирования.
-                    Вы можете написать нам в{" "}
-                    <a
-                        style={{ color: "lightblue" }}
-                        href={`https://t.me/cuply_bot`}
-                        target={"_blank"}
-                    >
-                        Telegram
-                    </a>
-                    , если хотите присоединиться к тестированию раньше
-                </p>
-            ),
-        });
+        if (!canCreateSpace) {
+            modal.info({
+                title: "Уведомление",
+                content: (
+                    <p>
+                        Пространства сейчас проходят стадию закрытого
+                        тестирования. Вы можете написать нам в{" "}
+                        <a
+                            style={{ color: "lightblue" }}
+                            href={`https://t.me/cuply_bot`}
+                            target={"_blank"}
+                        >
+                            Telegram
+                        </a>
+                        , если хотите присоединиться к тестированию раньше
+                    </p>
+                ),
+            });
+            return;
+        }
+        setIsCreateOpen(true);
     };
+
+    const handleCreate = async () => {
+        const values = await form.validateFields();
+        const title = values.title?.trim();
+        if (!title) {
+            return;
+        }
+
+        const res = await createCommunity({
+            title,
+            description: values.description?.trim() || undefined,
+            game_ids: values.game_ids ?? [],
+        });
+
+        if ("data" in res && res.data) {
+            message.success("Пространство создано");
+            setIsCreateOpen(false);
+            form.resetFields();
+            router.push(`/s/${res.data.slug ?? res.data.id}`);
+        }
+        if ("error" in res && res.error) {
+            getErrorMessage(res.error, message);
+        }
+    };
+
     return (
         <Layout.Content className={s.body}>
             <Row
@@ -73,6 +124,53 @@ const SpacesPage = () => {
                     ))}
                 </Row>
             </Row>
+            <Modal
+                title="Создание пространства"
+                open={isCreateOpen}
+                onOk={handleCreate}
+                onCancel={() => setIsCreateOpen(false)}
+                okText="Создать"
+                cancelText="Отмена"
+                confirmLoading={isCreating}
+                destroyOnClose={true}
+            >
+                <Form form={form} layout="vertical" preserve={false}>
+                    <Form.Item
+                        name="title"
+                        label="Название"
+                        rules={[
+                            {
+                                required: true,
+                                message: "Введите название пространства",
+                            },
+                        ]}
+                    >
+                        <Input
+                            placeholder="Например, Cuply Community"
+                            maxLength={80}
+                        />
+                    </Form.Item>
+                    <Form.Item name="description" label="Описание">
+                        <Input.TextArea
+                            placeholder="Расскажите, о чём ваше пространство"
+                            autoSize={{ minRows: 3, maxRows: 6 }}
+                            maxLength={1000}
+                        />
+                    </Form.Item>
+                    <Form.Item name="game_ids" label="Игры">
+                        <Select
+                            mode="multiple"
+                            allowClear
+                            placeholder="Выберите игры"
+                            optionFilterProp="label"
+                            options={(games ?? []).map((game) => ({
+                                value: game.id,
+                                label: game.name,
+                            }))}
+                        />
+                    </Form.Item>
+                </Form>
+            </Modal>
         </Layout.Content>
     );
 };

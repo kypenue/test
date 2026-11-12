@@ -2,6 +2,7 @@ import { Api as api } from "../api";
 import {
     AssignCommunityRoleArgs,
     AssignCommunityRoleResponse,
+    Community,
     CreateCommunityArgs,
     DeleteCommunityArgs,
     GetCommunitiesArgs,
@@ -40,7 +41,7 @@ const baseApi = api
                 query: (params) => ({ url: `/communities`, params }),
                 providesTags: ["COMMUNITIES"],
             }),
-            createCommunity: build.mutation<void, CreateCommunityArgs>({
+            createCommunity: build.mutation<Community, CreateCommunityArgs>({
                 query: (body) => ({
                     url: `/communities/`,
                     method: "POST",
@@ -100,5 +101,6 @@ export const {
     useGetCommunitiesQuery,
     useGetCommunityByIdQuery,
 
+    useCreateCommunityMutation,
     useUpdateCommunityMutation,
 } = baseApi;

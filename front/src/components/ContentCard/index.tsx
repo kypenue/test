@@ -1,3 +1,5 @@
+"use client";
+
 import { Button, Flex, theme, Typography } from "antd";
 import { Content } from "antd/es/layout/layout";
 import { FC, ReactNode } from "react";

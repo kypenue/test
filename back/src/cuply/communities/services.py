@@ -27,8 +27,15 @@ from cuply.upload.service import UploadService
 class CommunityService:
     def __init__(self):
         self.upload_service = UploadService()
+        self.permission_service = TournamentPermissionService()
 
     async def create(self, uow: AsyncUnitOfWork, schema: CommunityCreateSchema, user: UserModel):
+        # Пространства пока в закрытом тестировании: создавать их могут
+        # только администраторы и создатели турниров (две старшие роли).
+        await self.permission_service.check_create_community(
+            uow, user, raise_exc=True,
+        )
+
         data = {
             "title": schema.title,
             "description": schema.description,
@@ -36,6 +43,7 @@ class CommunityService:
             "creator_id": user.id,
             "avatar_id": schema.avatar_id,
             "header_id": schema.header_id,
+            "slug": schema.slug,
         }
         community_id = await uow.community_repo.add_one(data)
         await uow.commit()

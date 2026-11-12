@@ -41,6 +41,7 @@ class TournamentAsyncRepo(BaseAsyncRepo):
                 joinedload(StageModel.league_stage),
                 joinedload(StageModel.wildcard_stage),
             ),
+            selectinload(TournamentModel.platforms),
             joinedload(TournamentModel.game).options(
                 joinedload(GameModel.image),
                 joinedload(GameModel.cover_image)
@@ -48,6 +49,17 @@ class TournamentAsyncRepo(BaseAsyncRepo):
             joinedload(TournamentModel.creator),
             joinedload(TournamentModel.cover_image),
             joinedload(TournamentModel.header_image),
+            joinedload(TournamentModel.community).options(
+                joinedload(CommunityModel.avatar),
+                joinedload(CommunityModel.header),
+                selectinload(CommunityModel.games).options(
+                    joinedload(GameModel.image),
+                    joinedload(GameModel.cover_image),
+                ),
+                selectinload(CommunityModel.roles),
+                joinedload(CommunityModel.creator),
+            ),
+            selectinload(TournamentModel.roles),
         )
 
     async def find_all(self, **filter_by):
@@ -106,6 +118,11 @@ class TournamentAsyncRepo(BaseAsyncRepo):
                 joinedload(TournamentModel.cover_image),
                 joinedload(TournamentModel.header_image),
                 joinedload(TournamentModel.community).options(
+                    # Карточка турнира отдаёт аватар пространства, поэтому
+                    # его тоже грузим заранее: иначе Pydantic обращается к
+                    # relationship вне async-сессии (MissingGreenlet → 500).
+                    joinedload(CommunityModel.avatar),
+                    joinedload(CommunityModel.header),
                     selectinload(CommunityModel.games).options(
                         joinedload(GameModel.image),
                         joinedload(GameModel.cover_image),

@@ -1,6 +1,7 @@
 from typing import Optional
 
 from fastapi import Depends, Request, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
 from fastapi_users import (
     BaseUserManager,
     IntegerIDMixin,
@@ -9,6 +10,7 @@ from fastapi_users import (
     models,
     schemas,
 )
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from starlette import status
 
@@ -114,6 +116,41 @@ class UserManager(IntegerIDMixin, BaseUserManager[UserModel, int]):
         await self.on_after_register(created_user, request)
 
         return created_user
+
+    async def authenticate(
+        self,
+        credentials: OAuth2PasswordRequestForm,
+    ) -> Optional[UserModel]:
+        """Вход по email или никнейму (поле формы исторически называется username)."""
+        user = await super().authenticate(credentials)
+        if user is not None:
+            return user
+
+        login = (credentials.username or "").strip()
+        if not login:
+            return None
+
+        result = await self.user_db.session.execute(
+            select(UserModel).where(
+                func.lower(UserModel.username) == login.lower(),
+            )
+        )
+        user = result.unique().scalar_one_or_none()
+        if user is None:
+            return None
+
+        verified, updated_password_hash = self.password_helper.verify_and_update(
+            credentials.password, user.hashed_password
+        )
+        if not verified:
+            return None
+
+        if updated_password_hash is not None:
+            await self.user_db.update(
+                user, {"hashed_password": updated_password_hash},
+            )
+
+        return user
 
     async def verify_password_custom(self, password: str, hashed_password: str):
         return self.password_helper.verify_and_update(plain_password=password, hashed_password=hashed_password)

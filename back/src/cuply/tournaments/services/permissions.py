@@ -197,6 +197,22 @@ class TournamentPermissionService:
             raise_exc=raise_exc,
         )
 
+    async def check_create_community(
+        self,
+        uow: AsyncUnitOfWork,
+        user: UserModel,
+        *,
+        raise_exc: bool = True,
+    ):
+        """Создавать пространства могут только две старшие роли сайта."""
+        return await self.check_roles(
+            uow, user,
+            allowed_system_roles=[SystemRoleTypes.ADMIN, SystemRoleTypes.TOURNAMENT_CREATOR],
+            allowed_tournament_roles=[],
+            allowed_community_roles=[],
+            raise_exc=raise_exc,
+        )
+
     async def check_create_community_tournament(
         self,
         uow: AsyncUnitOfWork,

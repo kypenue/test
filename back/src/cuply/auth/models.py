@@ -8,6 +8,7 @@ from sqlalchemy import (
     BigInteger,
     String,
     Text,
+    DateTime,
     Date, Integer,
     Index,
     ForeignKey,
@@ -35,6 +36,13 @@ class UserModel(SQLAlchemyBaseUserTable[int], BaseOrmModel):
     birth_date = Column(Date, nullable=False, doc="Birth Date")
 
     username = Column(Text, nullable=False, unique=True, doc="Username")
+    # Когда пользователь последний раз менял никнейм. Нужен, чтобы не давать
+    # менять его чаще одного раза в 15 минут. NULL — ещё ни разу не менял.
+    username_changed_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
+        doc="Last username change datetime",
+    )
     email = Column(Text, nullable=False, index=True, unique=True, doc="Email")
 
     country = Column(Text, nullable=True, doc="Country")

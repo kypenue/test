@@ -1,8 +1,11 @@
 """ Services to interact with users. """
+import datetime
+
 from fastapi import HTTPException
 from fastapi_users import InvalidPasswordException
 from fastapi_users.jwt import generate_jwt
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from starlette import status
 
 import constants
@@ -116,7 +119,32 @@ class UserService:
         user = await uow.user_repo.find_one(id=user_id)
         raise_not_found_if_none(user, user_id)
 
-        await uow.user_repo.edit_one(user_id, data)
+        new_username = data.get("username")
+        if new_username is not None and new_username != user.username:
+            changed_at = user.username_changed_at
+            if changed_at is not None:
+                if changed_at.tzinfo is None:
+                    changed_at = changed_at.replace(tzinfo=datetime.timezone.utc)
+                elapsed = datetime.datetime.now(datetime.timezone.utc) - changed_at
+                if elapsed < datetime.timedelta(minutes=15):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Никнейм можно менять раз в 15 минут",
+                    )
+            data["username_changed_at"] = datetime.datetime.now(datetime.timezone.utc)
+
+        if not data:
+            return UserReadSchema.model_validate(user)
+
+        try:
+            await uow.user_repo.edit_one(user_id, data)
+        except IntegrityError:
+            await uow.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Этот никнейм уже занят",
+            )
+
         user = await uow.user_repo.find_one(id=user_id)
 
         await uow.commit()

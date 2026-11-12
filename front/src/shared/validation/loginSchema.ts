@@ -3,7 +3,7 @@ import { InferType } from "yup";
 
 export const loginSchema = yup
     .object({
-        email: yup.string().required("Введите email"),
+        login: yup.string().trim().required("Введите никнейм или email"),
         password: yup.string().required("Введите пароль"),
     })
     .required();
