@@ -102,5 +102,6 @@ export const {
     useGetCommunityByIdQuery,
 
     useCreateCommunityMutation,
+    useDeleteCommunityMutation,
     useUpdateCommunityMutation,
 } = baseApi;
