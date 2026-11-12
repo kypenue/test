@@ -16,7 +16,7 @@ class MatchService:
         series_id: UUID,
         match_id: UUID,
         uow: AsyncUnitOfWork,
-        user: UserModel,
+        user: UserModel | None,
     ) -> SeriesMatchReadSchema:
         match: MatchModel = await uow.match_repo.get_full_match(MatchModel.id == match_id)
         raise_not_found_if_none(match, match_id)
@@ -62,7 +62,7 @@ class MatchService:
         per_page: int,
         order_by: list[str] | None,
         search: str,
-        user: UserModel,
+        user: UserModel | None,
     ) -> SeriesMatchReadSchema:
         tournament = await uow.tournament_repo.find_one(id=tournament_id)
         raise_not_found_if_none(tournament, tournament_id)

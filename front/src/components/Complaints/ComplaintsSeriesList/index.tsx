@@ -2,6 +2,7 @@
 import { Skeleton } from "antd";
 
 import { useGetComplaintsBySeriesQuery } from "@/services/Complaints/complaints";
+import { useToken } from "@/shared/hooks/useToken";
 import { ComplaintsList } from "../ComplaintsList";
 
 import s from "../style.module.scss";
@@ -15,8 +16,14 @@ const ComplaintsSeriesList = ({
     params,
     isAdmin,
 }: ComplaintsSeriesListProps) => {
+    const { token } = useToken();
+    // Жалобы видны только участникам серии и модераторам, поэтому
+    // анонимному гостю этот запрос не нужен (иначе лишний 401).
     const { currentData: complaints, isLoading } =
-        useGetComplaintsBySeriesQuery({ ...params });
+        useGetComplaintsBySeriesQuery(
+            { ...params },
+            { skip: !token },
+        );
 
     if (isLoading) {
         return <Skeleton active />;

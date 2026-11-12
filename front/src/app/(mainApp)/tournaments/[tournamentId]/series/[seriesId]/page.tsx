@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { SeriesList } from "@/components/SeriesList";
 import { TournamentPageHeader } from "@/components/TournamentPageHeader";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
+import { useGetMatchesByIdQuery } from "@/services/Series/series";
 import { ComplaintsSeriesList } from "@/components/Complaints/ComplaintsSeriesList";
 import { useRoleInMatch } from "@/shared/hooks/useRoleInSeries";
 import { ParticipantsCard } from "@/components/ParticipantsCard";
@@ -20,7 +21,28 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
         id: params?.tournamentId,
     });
 
-    const { isAdmin } = useRoleInMatch({});
+    const { currentData: matches } = useGetMatchesByIdQuery({
+        tournamentId: params?.tournamentId,
+        seriesId: params?.seriesId,
+    });
+
+    const {
+        isAdmin,
+        isHomePlayer,
+        isGuestPlayer,
+        isTournamentManagementAvailable,
+    } = useRoleInMatch({
+        homePlayerId: matches?.[0]?.home_player_account?.user?.id,
+        guestPlayerId: matches?.[0]?.guest_player_account?.user?.id,
+    });
+
+    // Жалобы доступны только участникам серии и тем, кто управляет
+    // турниром. Остальным запрос не отправляем: бэкенд ответил бы 403.
+    const canSeeComplaints =
+        isAdmin ||
+        isTournamentManagementAvailable ||
+        isHomePlayer ||
+        isGuestPlayer;
 
     const handleBack = () => {
         router.back();
@@ -46,12 +68,14 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
                             <Col span={24}>
                                 <PreviousOpponentMatches params={params} />
                             </Col>
-                            <Col span={24}>
-                                <ComplaintsSeriesList
-                                    params={params}
-                                    isAdmin={isAdmin}
-                                />
-                            </Col>
+                            {canSeeComplaints && (
+                                <Col span={24}>
+                                    <ComplaintsSeriesList
+                                        params={params}
+                                        isAdmin={isAdmin}
+                                    />
+                                </Col>
+                            )}
                         </Row>
                     </Col>
                 </Row>

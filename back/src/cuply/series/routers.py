@@ -182,7 +182,7 @@ async def get_user_series_in_tournament(
     per_page: int = Query(100, ge=0),
     order_by: Optional[List[str]] = Query(None),
     search: str = Query(None),
-    user: UserModel = Depends(current_active_user),
+    user: UserModel | None = Depends(current_active_user_optional),
 ):
     """ Get series of current user. """
     async with uow:
@@ -207,7 +207,7 @@ async def get_all_user_series(
     per_page: int = Query(100, ge=0),
     order_by: Optional[List[str]] = Query(None),
     search: str = Query(None),
-    user: UserModel = Depends(current_active_user),
+    user: UserModel | None = Depends(current_active_user_optional),
 ):
     """ Get series of current user. """
     async with uow:
@@ -269,7 +269,7 @@ async def get_all_series_by_two_users(
     per_page: int = Query(100, ge=0),
     order_by: Optional[List[str]] = Query(None),
     search: str = Query(None),
-    user: UserModel = Depends(current_active_user),
+    user: UserModel | None = Depends(current_active_user_optional),
 ):
     """ Get series of current user. """
     async with uow:
