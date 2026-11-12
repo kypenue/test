@@ -1,7 +1,7 @@
 .section {
     width: 100%;
     background: var(--cuply-main-bg);
-    padding: 36px var(--cuply-layout-pad-inline) 40px;
+    padding: 32px var(--cuply-layout-pad-inline) 36px;
 
     @media (min-width: 768px) {
         padding: 44px var(--cuply-layout-pad-inline) 48px;
@@ -19,12 +19,24 @@
 }
 
 .heading {
-    margin: 0 0 36px;
+    margin: 0 0 24px;
     font-weight: 500;
-    font-size: 48px;
-    line-height: 1.05;
+    font-size: 32px;
+    line-height: 1.08;
     letter-spacing: -0.02em;
     color: #fff;
+    overflow-wrap: break-word;
+
+    @media (min-width: 768px) {
+        margin-bottom: 32px;
+        font-size: 40px;
+    }
+
+    @media (min-width: 992px) {
+        margin-bottom: 36px;
+        font-size: 48px;
+        line-height: 1.05;
+    }
 }
 
 .grid {

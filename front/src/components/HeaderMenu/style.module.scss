@@ -16,7 +16,9 @@
     left: 0;
     width: 100%;
     z-index: 99;
-    padding: 0;
+    /* antd задаёт Header padding 0 50px через CSS-in-JS, поэтому
+       перебиваем его: контент шапки выравниваем своей сеткой. */
+    padding: 0 !important;
     line-height: 1.2;
     height: 64px;
     background: var(--cuply-header-bg) !important;
@@ -25,12 +27,17 @@
 }
 
 .inner {
-    max-width: var(--cuply-header-footer-inner-max);
+    /* Те же поля, что у секций страницы: контент шапки и контент
+       секций начинаются на одной вертикали на всех брейкпоинтах. */
+    max-width: calc(
+        var(--cuply-header-footer-inner-max) +
+            var(--cuply-layout-pad-inline) * 2
+    );
     margin: 0 auto;
     width: 100%;
     height: 100%;
-    padding-left: 0;
-    padding-right: 0;
+    padding-left: var(--cuply-layout-pad-inline);
+    padding-right: var(--cuply-layout-pad-inline);
     align-items: center;
 }
 
@@ -48,8 +55,10 @@
 
 .innerMobile {
     display: grid;
-    grid-template-columns: 44px 1fr auto;
-    gap: var(--cuply-layout-gutter);
+    /* minmax(0, 1fr) не даёт центральной колонке раздуться и вытолкнуть
+       кнопку «Войти» за край на узких экранах (320–360px). */
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 8px;
     align-items: center;
 }
 
