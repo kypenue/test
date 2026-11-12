@@ -32,7 +32,7 @@ class CommunityService:
     async def create(self, uow: AsyncUnitOfWork, schema: CommunityCreateSchema, user: UserModel):
         # Пространства пока в закрытом тестировании: создавать их могут
         # только администраторы и создатели турниров (две старшие роли).
-        await self.permission_service.check_create_community(
+        await self.permission_service.check_create_space(
             uow, user, raise_exc=True,
         )
 

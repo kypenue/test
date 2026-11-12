@@ -197,7 +197,7 @@ class TournamentPermissionService:
             raise_exc=raise_exc,
         )
 
-    async def check_create_community(
+    async def check_create_space(
         self,
         uow: AsyncUnitOfWork,
         user: UserModel,
