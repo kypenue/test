@@ -48,6 +48,9 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
         normalizedDescription !== creatorUsername.trim().toLowerCase() &&
         normalizedDescription !== (space.title ?? "").trim().toLowerCase();
 
+    const href = `/s/${space.slug ?? space.id}`;
+    const cardLabel = space.title || creatorUsername || "Пространство";
+
     return (
         <div className={s.slideWrapper} key={space.id}>
             <NewCard
@@ -80,17 +83,23 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
                     </div>
                 }
             >
-                <Link href={`/s/${space.slug ?? space.id}`}>
-                    <h3 className={s.nickname} title={creatorUsername}>
-                        {creatorUsername}
-                    </h3>
-                    <p className={s.role}>Стример</p>
-                    {showDescription && (
-                        <p className={s.desc} title={space.description}>
-                            {space.description}
-                        </p>
-                    )}
-                </Link>
+                {/* Ссылка-оверлей: кликабельна вся площадь карточки,
+                    включая обложку и аватар. */}
+                <Link
+                    href={href}
+                    className={s.cardLink}
+                    aria-label={cardLabel}
+                />
+
+                <h3 className={s.nickname} title={creatorUsername}>
+                    {creatorUsername}
+                </h3>
+                <p className={s.role}>Стример</p>
+                {showDescription && (
+                    <p className={s.desc} title={space.description}>
+                        {space.description}
+                    </p>
+                )}
             </NewCard>
         </div>
     );

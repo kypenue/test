@@ -2,6 +2,24 @@
     padding: 0 !important;
 }
 
+/* Обёртка карточки: точка отсчёта для ссылки-оверлея */
+.slideWrapper :global(.ant-card) {
+    position: relative;
+}
+
+/* Ссылка на весь размер карточки — кликабельна вся ячейка */
+.cardLink {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 12px;
+}
+
+.cardLink:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
 .cover {
     position: relative;
     height: 150px;
