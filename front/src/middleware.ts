@@ -10,6 +10,9 @@ import { AUTH_COOKIE_NAME } from "@/shared/constants/auth";
  * Поэтому запрос без cookie уводим на короткую проверку: она либо перенесёт
  * токен в cookie и вернёт пользователя на ту же страницу (релиз незаметен
  * для активных сессий), либо отправит на настоящий 404.
+ *
+ * Создание турнира проверяется на клиенте (см. tournaments/create/layout):
+ * так выход прямо на этой странице показывает предложение войти, а не 404.
  */
 export const config = {
     matcher: ["/tournaments/:tournamentId/settings/:path*"],

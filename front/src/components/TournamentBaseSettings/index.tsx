@@ -9,7 +9,6 @@ import {
     Radio,
     Row,
     Select,
-    Spin,
     Switch,
 } from "antd";
 import { useGetPlatformsQuery } from "@/services/Games/games";
@@ -21,11 +20,12 @@ import { REGISTRATION_TYPES } from "@/shared/constants/tournament";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { useGetCommunitiesQuery } from "@/services/Communities/community";
 import { useEffect, useMemo } from "react";
-import { userMock } from "@/shared/constants/userMock";
 import { useSubscriptionLevel } from "@/shared/hooks/useSubscriptionLevel";
 import { useAvailableTournamentCreationOptions } from "@/shared/hooks/useAvailableTournamentCreationOptions";
 import { getDeclinations } from "@/shared/lib/getDiclinations";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
+import { TournamentRolesSelect } from "@/components/TournamentRolesSelect";
 
 export const TournamentBaseSettings = () => {
     const { control } = useFormContext<TournamentSchema>();
@@ -51,6 +51,10 @@ export const TournamentBaseSettings = () => {
         name: "should_limit_participants",
     });
 
+    const isPersonalTournament = useWatch({
+        name: "is_personal_tournament",
+    });
+
     const form = useFormContext();
 
     useEffect(() => {
@@ -62,56 +66,47 @@ export const TournamentBaseSettings = () => {
         });
     }, [isUnlimitedParticipantsAvailable]);
 
-    useEffect(() => {
-        if (user && communities) {
-            form.setValue("community_id", "");
-        }
-    }, [user, communities]);
-
     const options = useMemo(() => {
-        if (user && communities) {
-            const userOption = [
-                {
-                    value: "",
-                    label: (
-                        <List>
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={<Avatar src={userMock.avatar} />}
-                                    title={user.username}
-                                    description={"Персональный аккаунт"}
-                                />
-                            </List.Item>
-                        </List>
-                    ),
-                },
-            ];
-            communities?.payload.forEach((option) => {
-                userOption.push({
-                    value: option.id,
-                    label: (
-                        <List>
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={<Avatar>🤝</Avatar>}
-                                    title={`${option.title}`}
-                                    description={"Пространство"}
-                                />
-                            </List.Item>
-                        </List>
-                    ),
-                });
-            });
-            return userOption;
-        }
-        return [];
-    }, [user, communities]);
+        return (communities?.payload ?? []).map((option) => ({
+            value: option.id,
+            label: (
+                <List>
+                    <List.Item>
+                        <List.Item.Meta
+                            avatar={
+                                <Avatar
+                                    src={
+                                        option.avatar
+                                            ? getStaticImage(
+                                                  option.avatar.object_key,
+                                              )
+                                            : undefined
+                                    }
+                                >
+                                    {!option.avatar ? "🤝" : null}
+                                </Avatar>
+                            }
+                            title={`${option.title}`}
+                            description={"Пространство"}
+                        />
+                    </List.Item>
+                </List>
+            ),
+        }));
+    }, [communities]);
+
+    const currentUserIds = useMemo(
+        () => (user?.id ? [user.id] : []),
+        [user?.id],
+    );
 
     const textAlert = `На текущем уровне подписки максимальное количество участников турнира - ${availableAmountOfParticipants === Infinity ? "неограничено" : availableAmountOfParticipants}`;
 
     return (
         <div>
-            <Row gutter={[16, 16]}>
+            {/* Один столбец: вертикальные отступы задают только Form.Item,
+                поэтому они одинаковые у всех полей. */}
+            <Row>
                 <Col xs={24}>
                     <Controller
                         control={control}
@@ -259,22 +254,57 @@ export const TournamentBaseSettings = () => {
                     <Controller
                         control={control}
                         name="community_id"
-                        render={({ field }) => (
+                        render={({ field, fieldState }) => (
                             <Form.Item
                                 layout={"vertical"}
-                                label="Организатор турнира"
+                                label="Пространство турнира"
+                                validateStatus={
+                                    fieldState.error ? "error" : ""
+                                }
                             >
-                                {options ? (
-                                    <Select
-                                        {...field}
-                                        style={{ height: "70px" }}
-                                        size={"large"}
-                                        options={options}
-                                        placeholder={"Выберите из списка"}
-                                    />
-                                ) : (
-                                    <Spin />
-                                )}
+                                <Select
+                                    {...field}
+                                    style={{ width: "100%" }}
+                                    size={"large"}
+                                    options={options}
+                                    placeholder={"Выберите пространство"}
+                                    allowClear={true}
+                                    disabled={isPersonalTournament}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        form.clearErrors("community_id");
+                                    }}
+                                />
+                                <Controller
+                                    control={control}
+                                    name="is_personal_tournament"
+                                    render={({ field: personalField }) => (
+                                        <Flex
+                                            align={"center"}
+                                            gap={8}
+                                            style={{ marginTop: 8 }}
+                                        >
+                                            <Switch
+                                                checked={!!personalField.value}
+                                                onChange={(checked) => {
+                                                    personalField.onChange(
+                                                        checked,
+                                                    );
+                                                    if (checked) {
+                                                        form.setValue(
+                                                            "community_id",
+                                                            undefined,
+                                                        );
+                                                        form.clearErrors(
+                                                            "community_id",
+                                                        );
+                                                    }
+                                                }}
+                                            />
+                                            <span>Личный турнир</span>
+                                        </Flex>
+                                    )}
+                                />
                             </Form.Item>
                         )}
                     />
@@ -342,6 +372,20 @@ export const TournamentBaseSettings = () => {
                             >
                                 <Switch {...field} checked={field.value} />{" "}
                                 Добавить закрепление команд за участниками
+                            </Form.Item>
+                        )}
+                    />
+                </Col>
+                <Col xs={24}>
+                    <Controller
+                        control={control}
+                        name="staff_roles"
+                        render={({ field }) => (
+                            <Form.Item layout={"vertical"} label="Роли">
+                                <TournamentRolesSelect
+                                    {...field}
+                                    excludeUserIds={currentUserIds}
+                                />
                             </Form.Item>
                         )}
                     />

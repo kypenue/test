@@ -12,7 +12,11 @@ import { GamerStatus } from "@/components/SwissRating/GamerStatus";
 import { GamerAccount } from "@/components/SwissRating/GamerAccount";
 import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { clsx } from "clsx";
-import { formatPercentage } from "@/shared/lib/formatPercentage";
+import {
+    formatOgda,
+    formatOwa,
+    formatPercentage,
+} from "@/shared/lib/formatPercentage";
 
 interface SwissRatingProps {
     tournamentId: string;
@@ -69,7 +73,7 @@ const getColumns: (
         dataIndex: "opponent_win_average",
         key: "opponent_win_average",
         render: (item: SwissRatingModel["opponent_win_average"]) =>
-            (item * 100).toFixed(3),
+            formatOwa(item),
     },
     {
         title: (
@@ -81,7 +85,7 @@ const getColumns: (
         dataIndex: "opponent_goals_difference_average",
         key: "opponent_goals_difference_average",
         render: (item: SwissRatingModel["opponent_goals_difference_average"]) =>
-            item?.toFixed(3),
+            formatOgda(item),
     },
     {
         title: "Последние игры",
@@ -147,8 +151,8 @@ const smallColumns: (
                             </p>
                             <p className={clsx(s.status, s.right)}>
                                 OGDA:{" "}
-                                {record?.opponent_goals_difference_average?.toFixed(
-                                    3,
+                                {formatOgda(
+                                    record?.opponent_goals_difference_average,
                                 )}
                             </p>
                         </Flex>

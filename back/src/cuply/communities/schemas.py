@@ -80,6 +80,7 @@ class CommunityShortReadSchema(BaseModel):
     title: str
     description: Optional[str] = None
     slug: Optional[str] = None
+    avatar: Optional[UploadRead] = None
     games: List[GameShortReadSchema]
     creator: UserShortReadSchema
 

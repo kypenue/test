@@ -6,6 +6,7 @@
 
         /* Круглая кнопка загрузки: сплошная обводка на 1px толще. */
         .ant-upload-select {
+            position: relative;
             border: 2px solid #6122e0 !important;
             border-radius: 50%;
             overflow: hidden;
@@ -16,6 +17,21 @@
 
         .ant-upload-select:hover {
             border-color: #7b3cf0 !important;
+        }
+
+        /*
+         * Кнопка внутри круга: убираем отступы и центрируем «+» по обеим
+         * осям. overflow: hidden не даёт анимации выйти за пределы круга.
+         */
+        .ant-upload-btn {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            overflow: hidden !important;
         }
 
         /*
@@ -111,24 +127,29 @@
 }
 
 .uploadPlus {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
     color: rgba(185, 190, 236, 0.85);
-    font-size: 38px;
-    font-weight: 300;
+    font-size: 32px;
     line-height: 1;
     user-select: none;
+    pointer-events: none;
+}
+
+/* Анимируем только сам глиф внутри круга, а не всю область кнопки. */
+.uploadPlusIcon {
+    display: block;
     transition:
         transform 0.2s ease,
         color 0.2s ease;
 }
 
-.upload:hover :global(.ant-upload-select) .uploadPlus {
+.upload:hover :global(.ant-upload-select) .uploadPlusIcon {
     color: #fff;
-    transform: scale(1.12);
+    transform: scale(1.08);
 }
 
 .cropArea {

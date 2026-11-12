@@ -1,3 +1,5 @@
+"use client";
+
 import { Button, Flex, theme, Typography } from "antd";
 import { Content } from "antd/es/layout/layout";
 import { FC, ReactNode } from "react";
@@ -11,6 +13,8 @@ interface ContentCardProps {
     backHref?: string;
     isBackButtonEnabled?: boolean;
     style?: React.CSSProperties;
+    /** Размер заголовка в px. По умолчанию 19 — общий стиль страниц. */
+    titleFontSize?: number;
 }
 
 export const ContentCard: FC<ContentCardProps> = ({
@@ -20,6 +24,7 @@ export const ContentCard: FC<ContentCardProps> = ({
     backHref,
     isBackButtonEnabled,
     style,
+    titleFontSize = 19,
 }) => {
     const router = useRouter();
 
@@ -58,7 +63,7 @@ export const ContentCard: FC<ContentCardProps> = ({
                         <div style={{ width: 76 }}>&nbsp;</div>
                     )}
                     <Typography.Title
-                        style={{ fontSize: 19, textAlign: "center" }}
+                        style={{ fontSize: titleFontSize, textAlign: "center" }}
                     >
                         {title}
                     </Typography.Title>

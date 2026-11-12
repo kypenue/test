@@ -1,19 +1,44 @@
 .body {
     margin: 24px auto;
-    min-height: 280px;
+    /*
+     * Контент держим ближе к центру экрана: под заголовком карточки
+     * остаётся свободное место, и форма не «прилипает» к верху.
+     */
+    min-height: calc(100vh - var(--cuply-header-height) - 130px);
     max-width: 1440px;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 
     @media (max-width: 768px) {
         margin: 24px 0;
+        min-height: 0;
     }
 }
 
 .form {
-    /* Форму держим по центру страницы, а не растягиваем на всю ширину. */
+    /* Форму держим по центру страницы и заполняем выделенную область. */
     width: 100%;
-    max-width: 960px;
+    max-width: 1100px;
     margin: 0 auto;
+}
+
+/* Первый шаг (выбор игры) поднимаем на 100px. */
+.formLifted {
+    @media (min-width: 769px) {
+        transform: translateY(-100px);
+    }
+}
+
+/* Кнопки навигации: на 50px короче прежних 250px. */
+.actionButton {
+    display: block !important;
+    flex: 0 1 200px;
+    width: 200px !important;
+    max-width: 100% !important;
+    margin: 0;
 }
 
 .backButton {

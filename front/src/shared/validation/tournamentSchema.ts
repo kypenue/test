@@ -80,6 +80,27 @@ export const tournamentSchema = yup
     .object({
         game_id: yup.string().trim().required("Выберите игру"),
         community_id: yup.string().trim(),
+        // Личный турнир: пространство не выбрано, поле выбора отключено.
+        is_personal_tournament: yup.boolean().default(false),
+        // Пользователи и их роли. В тело запроса создания не попадают,
+        // назначаются отдельными запросами к /tournaments/{id}/roles.
+        staff_roles: yup
+            .array()
+            .of(
+                yup.object({
+                    user_id: yup.number().required(),
+                    role_type: yup
+                        .mixed<"ORGANIZER" | "MODERATOR">()
+                        .oneOf(["ORGANIZER", "MODERATOR"])
+                        .nullable()
+                        .default(null),
+                    username: yup.string().required(),
+                    name: yup.string().nullable(),
+                    surname: yup.string().nullable(),
+                    photo_url: yup.string().nullable(),
+                }),
+            )
+            .default([]),
         name: yup
             .string()
             .min(2, "Минимум 2 символа")

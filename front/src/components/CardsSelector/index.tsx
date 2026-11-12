@@ -43,7 +43,9 @@ export const CardSelector = React.forwardRef(
                         })}
                         onClick={() => onChange(option.id)}
                         style={{
-                            background: `url("${getStaticImage(
+                            // Только картинка: размером и позицией управляет CSS,
+                            // чтобы обложка не обрезалась и не выходила за плашку.
+                            backgroundImage: `url("${getStaticImage(
                                 option?.image?.object_key,
                             )}")`,
                         }}

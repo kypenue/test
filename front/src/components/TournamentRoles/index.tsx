@@ -8,6 +8,7 @@ import { useTournamentRole } from "@/shared/hooks/useTournamentRole";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useGetCurrentUserQuery } from "@/services/User/user";
+import Link from "next/link";
 
 interface TournamentRolesProps {
     tournamentId: string;
@@ -67,8 +68,16 @@ export const TournamentRoles = ({
                     }
                 >
                     <List.Item.Meta
-                        avatar={<Avatar src={userMock.avatar} />}
-                        title={role.user.username}
+                        avatar={
+                            <Link href={`/account/${role.user.id}`}>
+                                <Avatar src={userMock.avatar} />
+                            </Link>
+                        }
+                        title={
+                            <Link href={`/account/${role.user.id}`}>
+                                {role.user.username}
+                            </Link>
+                        }
                         description={TOURNAMENT_ROLES_VALUE[role.role_type]}
                     />
                 </List.Item>

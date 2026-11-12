@@ -2,6 +2,11 @@
     display: flex;
     gap: 12px;
     align-items: center;
+    color: inherit;
+}
+
+.creatorRow:hover .creatorName {
+    text-decoration: underline;
 }
 
 .creatorText {

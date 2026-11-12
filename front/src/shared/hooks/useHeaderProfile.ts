@@ -73,6 +73,9 @@ export const useHeaderProfile = () => {
         // Cookie убираем до обновления страницы, иначе сервер ещё будет
         // считать пользователя авторизованным.
         await clearAuthCookie();
+        // Страницы с обязательным входом (например, создание турнира)
+        // слушают это событие и показывают предложение войти вместо 404.
+        window.dispatchEvent(new Event("cuply-auth-changed"));
         dispatch(Api.util.resetApiState());
         if (isProtectedPath(window.location.pathname)) {
             router.replace("/");

@@ -1,5 +1,5 @@
 "use client";
-import { App, Button, Col, Flex, Layout, Row, Steps } from "antd";
+import { App, Button, Flex, Steps } from "antd";
 import s from "./style.module.scss";
 import { useCallback, useState } from "react";
 import { GamesSearch } from "@/components/GamesSearch";
@@ -15,6 +15,7 @@ import { STAGE_DEFAULT_SCHEMA } from "@/shared/constants/bracketsTypes";
 import { TournamentDatesSettings } from "@/components/TournamentDatesSettings";
 import { useCreateTournamentMutation } from "@/services/Tournament/tournament";
 import { TournamentCreationModel } from "@/shared/types/models/Tournament";
+import { useAssignTournamentRoleMutation } from "@/services/Roles/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useRouter } from "next/navigation";
 import { useAvailableTournamentCreationOptions } from "@/shared/hooks/useAvailableTournamentCreationOptions";
@@ -50,11 +51,14 @@ const TournamentCreationPage = () => {
         defaultValues: {
             stages: [STAGE_DEFAULT_SCHEMA],
             should_limit_participants: false,
+            is_personal_tournament: false,
+            staff_roles: [],
         },
     });
     const { handleSubmit, control, trigger } = form;
 
     const [createTournament] = useCreateTournamentMutation();
+    const [assignTournamentRole] = useAssignTournamentRoleMutation();
 
     const { availableAmountOfParticipants } =
         useAvailableTournamentCreationOptions();
@@ -75,6 +79,14 @@ const TournamentCreationPage = () => {
             }
         }
         if (current === 1) {
+            const isPersonalTournament = form.getValues(
+                "is_personal_tournament",
+            );
+            const communityId = form.getValues("community_id");
+
+            // Сначала проверяем все обычные обязательные поля, чтобы ошибки
+            // появились одновременно. Условные поля (пространство и роли)
+            // проверяем после, в этом же клике.
             const validationResult = await validation([
                 "name",
                 "participants_number",
@@ -84,9 +96,37 @@ const TournamentCreationPage = () => {
                 "registration_type",
             ]);
 
+            const communityMissing = !isPersonalTournament && !communityId;
+            if (communityMissing) {
+                form.setError("community_id", {
+                    type: "custom",
+                    message: "required",
+                });
+            } else {
+                form.clearErrors("community_id");
+            }
+
+            const savedRoles = form.getValues("staff_roles") as
+                | Array<{ role_type?: string | null }>
+                | undefined;
+            const hasUnassignedRole = (savedRoles ?? []).some(
+                (member) => !member?.role_type,
+            );
+            if (hasUnassignedRole) {
+                form.setError("staff_roles", {
+                    type: "custom",
+                    message: "Выберите роль",
+                });
+            } else {
+                form.clearErrors("staff_roles");
+            }
+
+            let participantsValid = true;
+
             if (availableAmountOfParticipants !== Infinity) {
                 if (!form.getValues("participants_number")) {
-                    return form.setError("participants_number", {
+                    participantsValid = false;
+                    form.setError("participants_number", {
                         type: "custom",
                         message: "Введите количество участников",
                     });
@@ -94,23 +134,29 @@ const TournamentCreationPage = () => {
                     Number(form.getValues("participants_number") ?? 0) >
                     availableAmountOfParticipants
                 ) {
-                    return form.setError("participants_number", {
+                    participantsValid = false;
+                    form.setError("participants_number", {
                         type: "custom",
                         message: `Максимальное количество участников - ${availableAmountOfParticipants}`,
                     });
                 }
-            } else {
-                if (
-                    !form.getValues("participants_number") &&
-                    form.getValues("should_limit_participants")
-                ) {
-                    return form.setError("participants_number", {
-                        type: "custom",
-                        message: "Введите количество участников",
-                    });
-                }
+            } else if (
+                !form.getValues("participants_number") &&
+                form.getValues("should_limit_participants")
+            ) {
+                participantsValid = false;
+                form.setError("participants_number", {
+                    type: "custom",
+                    message: "Введите количество участников",
+                });
             }
-            if (validationResult) {
+
+            if (
+                validationResult &&
+                !communityMissing &&
+                !hasUnassignedRole &&
+                participantsValid
+            ) {
                 next();
             }
         }
@@ -136,8 +182,14 @@ const TournamentCreationPage = () => {
             return;
         }
 
-        const { tournament_dates, registration_dates, community_id, ...body } =
-            data;
+        const {
+            tournament_dates,
+            registration_dates,
+            community_id,
+            is_personal_tournament,
+            staff_roles,
+            ...body
+        } = data;
         let payload = {
             ...body,
             game_id: +data.game_id,
@@ -170,10 +222,34 @@ const TournamentCreationPage = () => {
             payload.registration_end = registration_dates[1].toISOString();
         }
 
-        createTournament(payload).then((res) => {
+        createTournament(payload).then(async (res) => {
             if ("data" in res && res.data) {
+                const tournamentId = String(res.data.id);
+                const roleRequests = (staff_roles ?? [])
+                    .filter((member) => member.role_type)
+                    .map((member) =>
+                        assignTournamentRole({
+                            tournamentId,
+                            user_id: String(member.user_id),
+                            role_type: member.role_type!,
+                        }).unwrap(),
+                    );
+
+                if (roleRequests.length) {
+                    const results = await Promise.allSettled(roleRequests);
+                    const failed = results.filter(
+                        (result) => result.status === "rejected",
+                    ).length;
+
+                    if (failed) {
+                        message.warning(
+                            `Турнир создан, но не удалось назначить роли: ${failed}. Это можно сделать в настройках турнира.`,
+                        );
+                    }
+                }
+
                 message.success("Турнир создан");
-                router.push(`/tournaments/${res.data.id}/settings`);
+                router.push(`/tournaments/${tournamentId}/settings`);
             }
             if ("error" in res && res.error) {
                 getErrorMessage(res.error, message);
@@ -187,8 +263,16 @@ const TournamentCreationPage = () => {
     return (
         <FormProvider {...form}>
             <form onSubmit={handleSubmit(onSubmit, onErrorSubmit)}>
-                <Layout.Content className={s.body}>
-                    <Flex gap={32} vertical={true} className={s.form}>
+                <div className={s.body}>
+                    <Flex
+                        gap={32}
+                        vertical={true}
+                        className={
+                            current === 0
+                                ? `${s.form} ${s.formLifted}`
+                                : s.form
+                        }
+                    >
                         <div>
                             <Steps current={current} items={steps} />
                         </div>
@@ -196,50 +280,42 @@ const TournamentCreationPage = () => {
                             <div>{steps[current].content}</div>
                         </div>
                         <div>
-                            <Row justify={"center"} gutter={[16, 16]}>
-                                <Col xs={12} sm={6}>
-                                    <Button
-                                        size={"large"}
-                                        onClick={prev}
-                                        type={"dashed"}
-                                        className={s.backButton}
-                                        block={true}
-                                        disabled={current === 0}
-                                    >
-                                        Назад
-                                    </Button>
-                                </Col>
+                            <Flex justify={"center"} gap={16}>
+                                <Button
+                                    size={"large"}
+                                    onClick={prev}
+                                    type={"dashed"}
+                                    className={`${s.backButton} ${s.actionButton}`}
+                                    disabled={current === 0}
+                                >
+                                    Назад
+                                </Button>
 
                                 {current === steps.length - 1 && (
-                                    <Col xs={12} sm={6}>
-                                        <Button
-                                            type="primary"
-                                            size={"large"}
-                                            block={true}
-                                            htmlType={"submit"}
-                                        >
-                                            Создать турнир
-                                        </Button>{" "}
-                                    </Col>
+                                    <Button
+                                        type="primary"
+                                        size={"large"}
+                                        className={s.actionButton}
+                                        htmlType={"submit"}
+                                    >
+                                        Создать турнир
+                                    </Button>
                                 )}
 
                                 {current < steps.length - 1 && (
-                                    <Col xs={12} sm={6}>
-                                        <Button
-                                            type="primary"
-                                            size={"large"}
-                                            block={true}
-                                            onClick={isNextButtonActive}
-                                            // disabled={!isNextButtonActive}
-                                        >
-                                            Далее
-                                        </Button>
-                                    </Col>
+                                    <Button
+                                        type="primary"
+                                        size={"large"}
+                                        className={s.actionButton}
+                                        onClick={isNextButtonActive}
+                                    >
+                                        Далее
+                                    </Button>
                                 )}
-                            </Row>
+                            </Flex>
                         </div>
                     </Flex>
-                </Layout.Content>
+                </div>
             </form>
         </FormProvider>
     );

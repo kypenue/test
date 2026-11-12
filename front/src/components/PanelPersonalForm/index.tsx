@@ -19,11 +19,12 @@ import dayjs from "dayjs";
 import { FormInput } from "@/components/PanelPersonalForm/FormInput";
 import { ConnectTelegram } from "@/components/ConnectTelegram";
 import { normalizeCountryName } from "@/shared/constants/countries";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 
 const { Option } = Select;
 
 export const PanelPersonalForm = () => {
-    const { notification } = App.useApp();
+    const { notification, message } = App.useApp();
 
     const [debouncedCity, setCity] = useDebounceValue("", 500);
     const [debouncedCountry, setCountry] = useDebounceValue("", 500);
@@ -96,6 +97,11 @@ export const PanelPersonalForm = () => {
                 notification.success({
                     message: "Данные успешно обновлены",
                 });
+            }
+            // Ограничение на смену никнейма (раз в 15 минут) и занятый
+            // никнейм приходят текстом ошибки с бэкенда.
+            if ("error" in res && res.error) {
+                getErrorMessage(res.error, message);
             }
         });
     };

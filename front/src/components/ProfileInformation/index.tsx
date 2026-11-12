@@ -27,6 +27,7 @@ import { SeriesCard } from "@/components/SeriesCard";
 import { EmptyList } from "@/components/TournamentsList/EmptyList";
 import { calculateAge } from "@/shared/lib/calculateAge";
 import { normalizeCountryName } from "@/shared/constants/countries";
+import { CountryFlag } from "@/components/CountryFlag";
 
 export const ProfileInformation = () => {
     const { userId } = useParams<{ userId: string }>();
@@ -143,10 +144,19 @@ export const ProfileInformation = () => {
                                         className={s.description}
                                         label="Местоположение"
                                     >
-                                        {normalizeCountryName(
-                                            currentData.country,
-                                        )}
-                                        , {currentData.city}
+                                        <Flex gap={8} align={"center"}>
+                                            <CountryFlag
+                                                country={currentData.country}
+                                                width={20}
+                                                height={20}
+                                            />
+                                            <span>
+                                                {normalizeCountryName(
+                                                    currentData.country,
+                                                )}
+                                                , {currentData.city}
+                                            </span>
+                                        </Flex>
                                     </Descriptions.Item>
                                 )}
                             </Descriptions>

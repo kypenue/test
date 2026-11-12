@@ -1,6 +1,6 @@
 import { App, Button, Form, Input } from "antd";
 import { Controller, useForm } from "react-hook-form";
-import { LockOutlined, MailOutlined } from "@ant-design/icons";
+import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { LoginSchema, loginSchema } from "@/shared/validation/loginSchema";
 import { useAuthUserMutation } from "@/services/Auth/user";
@@ -24,7 +24,8 @@ const LoginForm = () => {
 
     const [authUser, { isLoading }] = useAuthUserMutation();
     const onSubmit = (data: LoginSchema) => {
-        const body = { username: data.email, password: data.password };
+        // Бэкенд принимает в поле username и email, и никнейм.
+        const body = { username: data.login, password: data.password };
         const loginData = new URLSearchParams(body).toString();
         authUser(loginData).then(async (res) => {
             if ("data" in res && res.data) {
@@ -45,20 +46,20 @@ const LoginForm = () => {
             <form onSubmit={handleSubmit(onSubmit, console.log)}>
                 <Controller
                     control={control}
-                    name={"email"}
+                    name={"login"}
                     render={({ field, fieldState }) => (
                         <Form.Item
                             layout="vertical"
-                            label={"Ваш Email"}
+                            label={"Никнейм или email"}
                             {...field}
                             rules={[{ message: fieldState.error?.message }]}
                         >
                             <Input
-                                prefix={<MailOutlined />}
-                                placeholder="Email"
+                                prefix={<UserOutlined />}
+                                placeholder="Никнейм или email"
                                 {...field}
-                                autoComplete={"email"}
-                                type={"email"}
+                                autoComplete={"username"}
+                                type={"text"}
                             />
                         </Form.Item>
                     )}

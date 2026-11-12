@@ -3,6 +3,7 @@
 import "react-easy-crop/react-easy-crop.css";
 
 import { App, Button, Modal, Slider, Upload, UploadFile, UploadProps } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
 import Cropper from "react-easy-crop";
 import type { Area, Point } from "react-easy-crop";
@@ -91,7 +92,7 @@ const getErrorText = (error: unknown, fallback: string) => {
 export const Avatar = ({
     uploadText = (
         <span className={s.uploadPlus} aria-hidden>
-            +
+            <PlusOutlined className={s.uploadPlusIcon} />
         </span>
     ),
     url,

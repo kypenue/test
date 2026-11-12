@@ -281,11 +281,8 @@ class TournamentService:
                 'platform_id': platform_id
             })
 
-        await uow.tournament_roles_repo.add_one({
-            'tournament_id': tournament_id,
-            'user_id': user.id,
-            'role_type': TournamentRoleTypes.ORGANIZER,
-        })
+        # Создатель турнира не дублируется в роли ORGANIZER: его полномочия
+        # выше, а доступ к управлению проверяется по creator_id.
 
         await uow.commit()
 
@@ -554,20 +551,19 @@ class TournamentService:
         self,
         uow: AsyncUnitOfWork,
         tournament_id: int,
-        user: UserModel,
+        user: Optional[UserModel],
     ):
         tournament = await uow.tournament_repo.get_full_tournament(TournamentModel.id == tournament_id)
         raise_not_found_if_none(tournament, tournament_id)
 
-        registration = await uow.registration_repo.get_full_user_tournament_participant(
-            tournament_id=tournament_id, user_id=user.id,
-        )
-        if not registration:
-            raise HTTPException(
-                status_code=404,
-                detail="Tournament registration not found.",
+        registration = None
+        if user is not None:
+            registration = await uow.registration_repo.get_full_user_tournament_participant(
+                tournament_id=tournament_id, user_id=user.id,
             )
 
+        # Пользователь может быть не авторизован или ещё не зарегистрирован
+        # в турнире — это не ошибка: отдаём пустую персональную информацию.
         return TournamentPersonalReadSchema.model_validate(
             tournament,
             context={"participant": registration},

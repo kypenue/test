@@ -33,6 +33,7 @@ import {
     TOURNAMENT_ROLES_MAP,
 } from "@/shared/types/models/Tournament";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
+import Link from "next/link";
 import s from "./style.module.scss";
 
 interface ModeratorsPageProps {
@@ -197,17 +198,32 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                     <Typography.Title level={5}>
                         Создатель турнира
                     </Typography.Title>
-                    <div className={s.creatorRow}>
-                        <Avatar size={40} src={userMock.avatar} />
-                        <div className={s.creatorText}>
-                            <span className={s.creatorName}>
-                                {tournament?.creator?.username ?? "—"}
-                            </span>
-                            <span className={s.creatorMeta}>
-                                Текущий создатель
-                            </span>
+                    {tournament?.creator?.id ? (
+                        <Link
+                            href={`/account/${tournament.creator.id}`}
+                            className={s.creatorRow}
+                        >
+                            <Avatar size={40} src={userMock.avatar} />
+                            <div className={s.creatorText}>
+                                <span className={s.creatorName}>
+                                    {tournament.creator.username ?? "—"}
+                                </span>
+                                <span className={s.creatorMeta}>
+                                    Текущий создатель
+                                </span>
+                            </div>
+                        </Link>
+                    ) : (
+                        <div className={s.creatorRow}>
+                            <Avatar size={40} src={userMock.avatar} />
+                            <div className={s.creatorText}>
+                                <span className={s.creatorName}>—</span>
+                                <span className={s.creatorMeta}>
+                                    Текущий создатель
+                                </span>
+                            </div>
                         </div>
-                    </div>
+                    )}
                     <Select
                         value={null}
                         onChange={handleCreatorChange}

@@ -16,11 +16,12 @@ export interface GetCommunityByIdArgs {
 
 export interface CreateCommunityArgs {
     title: string;
-    description: string;
-    social_links: string[];
-    game_ids: number[];
-    avatar_id: number;
-    header_id: number;
+    description?: string;
+    social_links?: string[];
+    game_ids?: number[];
+    avatar_id?: number | null;
+    header_id?: number | null;
+    slug?: string | null;
 }
 
 export interface Community {
@@ -45,7 +46,13 @@ export type GetCommunitiesResponse = PaginatedResponse<
     Array<
         Pick<
             Community,
-            "id" | "title" | "creator" | "games" | "description" | "slug"
+            | "id"
+            | "title"
+            | "creator"
+            | "games"
+            | "description"
+            | "slug"
+            | "avatar"
         >
     >
 >;

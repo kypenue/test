@@ -237,7 +237,7 @@ async def set_tournament_creator(
 async def get_tournament_personal(
     tournament_id: int,
     uow: UOWDepAsync,
-    user: UserModel = Depends(current_active_user),
+    user: Optional[UserModel] = Depends(current_active_user_optional),
 ) -> TournamentPersonalReadSchema:
     """ Get tournament personal details. """
     async with uow:
