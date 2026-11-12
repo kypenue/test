@@ -25,12 +25,20 @@
     margin: 0 auto;
 }
 
+/* Первый шаг (выбор игры) поднимаем на 100px. */
+.formLifted {
+    @media (min-width: 769px) {
+        transform: translateY(-100px);
+    }
+}
+
 /* Кнопки навигации: на 50px короче прежних 250px. */
 .actionButton {
     display: block !important;
-    width: 100%;
-    max-width: 200px;
-    margin: 0 auto;
+    flex: 0 1 200px;
+    width: 200px !important;
+    max-width: 100% !important;
+    margin: 0;
 }
 
 .backButton {

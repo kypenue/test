@@ -1,5 +1,5 @@
 "use client";
-import { App, Button, Col, Flex, Row, Steps } from "antd";
+import { App, Button, Flex, Steps } from "antd";
 import s from "./style.module.scss";
 import { useCallback, useState } from "react";
 import { GamesSearch } from "@/components/GamesSearch";
@@ -14,10 +14,7 @@ import { TournamentFormatSettings } from "@/components/TournamentFormatSettings"
 import { STAGE_DEFAULT_SCHEMA } from "@/shared/constants/bracketsTypes";
 import { TournamentDatesSettings } from "@/components/TournamentDatesSettings";
 import { useCreateTournamentMutation } from "@/services/Tournament/tournament";
-import {
-    TOURNAMENT_ROLES_MAP,
-    TournamentCreationModel,
-} from "@/shared/types/models/Tournament";
+import { TournamentCreationModel } from "@/shared/types/models/Tournament";
 import { useAssignTournamentRoleMutation } from "@/services/Roles/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useRouter } from "next/navigation";
@@ -54,8 +51,8 @@ const TournamentCreationPage = () => {
         defaultValues: {
             stages: [STAGE_DEFAULT_SCHEMA],
             should_limit_participants: false,
-            organizer_ids: [],
-            moderator_ids: [],
+            is_personal_tournament: true,
+            staff_roles: [],
         },
     });
     const { handleSubmit, control, trigger } = form;
@@ -147,8 +144,8 @@ const TournamentCreationPage = () => {
             tournament_dates,
             registration_dates,
             community_id,
-            organizer_ids,
-            moderator_ids,
+            is_personal_tournament,
+            staff_roles,
             ...body
         } = data;
         let payload = {
@@ -186,22 +183,13 @@ const TournamentCreationPage = () => {
         createTournament(payload).then(async (res) => {
             if ("data" in res && res.data) {
                 const tournamentId = String(res.data.id);
-                const roleRequests = [
-                    ...(organizer_ids ?? []).map((userId) =>
-                        assignTournamentRole({
-                            tournamentId,
-                            user_id: String(userId),
-                            role_type: TOURNAMENT_ROLES_MAP.ORGANIZER,
-                        }).unwrap(),
-                    ),
-                    ...(moderator_ids ?? []).map((userId) =>
-                        assignTournamentRole({
-                            tournamentId,
-                            user_id: String(userId),
-                            role_type: TOURNAMENT_ROLES_MAP.MODERATOR,
-                        }).unwrap(),
-                    ),
-                ];
+                const roleRequests = (staff_roles ?? []).map((member) =>
+                    assignTournamentRole({
+                        tournamentId,
+                        user_id: String(member.user_id),
+                        role_type: member.role_type,
+                    }).unwrap(),
+                );
 
                 if (roleRequests.length) {
                     const results = await Promise.allSettled(roleRequests);
@@ -232,7 +220,15 @@ const TournamentCreationPage = () => {
         <FormProvider {...form}>
             <form onSubmit={handleSubmit(onSubmit, onErrorSubmit)}>
                 <div className={s.body}>
-                    <Flex gap={32} vertical={true} className={s.form}>
+                    <Flex
+                        gap={32}
+                        vertical={true}
+                        className={
+                            current === 0
+                                ? `${s.form} ${s.formLifted}`
+                                : s.form
+                        }
+                    >
                         <div>
                             <Steps current={current} items={steps} />
                         </div>
@@ -240,49 +236,40 @@ const TournamentCreationPage = () => {
                             <div>{steps[current].content}</div>
                         </div>
                         <div>
-                            <Row justify={"center"} gutter={[16, 16]}>
-                                <Col xs={12} sm={6}>
-                                    <Button
-                                        size={"large"}
-                                        onClick={prev}
-                                        type={"dashed"}
-                                        className={`${s.backButton} ${s.actionButton}`}
-                                        block={true}
-                                        disabled={current === 0}
-                                    >
-                                        Назад
-                                    </Button>
-                                </Col>
+                            <Flex justify={"center"} gap={16}>
+                                <Button
+                                    size={"large"}
+                                    onClick={prev}
+                                    type={"dashed"}
+                                    className={`${s.backButton} ${s.actionButton}`}
+                                    disabled={current === 0}
+                                >
+                                    Назад
+                                </Button>
 
                                 {current === steps.length - 1 && (
-                                    <Col xs={12} sm={6}>
-                                        <Button
-                                            type="primary"
-                                            size={"large"}
-                                            className={s.actionButton}
-                                            block={true}
+                                    <Button
+                                        type="primary"
+                                        size={"large"}
+                                        className={s.actionButton}
                                             htmlType={"submit"}
-                                        >
-                                            Создать турнир
-                                        </Button>{" "}
-                                    </Col>
+                                    >
+                                        Создать турнир
+                                    </Button>
                                 )}
 
                                 {current < steps.length - 1 && (
-                                    <Col xs={12} sm={6}>
-                                        <Button
-                                            type="primary"
-                                            size={"large"}
-                                            className={s.actionButton}
-                                            block={true}
+                                    <Button
+                                        type="primary"
+                                        size={"large"}
+                                        className={s.actionButton}
                                             onClick={isNextButtonActive}
-                                            // disabled={!isNextButtonActive}
-                                        >
-                                            Далее
-                                        </Button>
-                                    </Col>
+                                        // disabled={!isNextButtonActive}
+                                    >
+                                        Далее
+                                    </Button>
                                 )}
-                            </Row>
+                            </Flex>
                         </div>
                     </Flex>
                 </div>

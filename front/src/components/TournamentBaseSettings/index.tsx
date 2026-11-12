@@ -24,7 +24,7 @@ import { useSubscriptionLevel } from "@/shared/hooks/useSubscriptionLevel";
 import { useAvailableTournamentCreationOptions } from "@/shared/hooks/useAvailableTournamentCreationOptions";
 import { getDeclinations } from "@/shared/lib/getDiclinations";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
-import { TournamentStaffSelect } from "@/components/TournamentStaffSelect";
+import { TournamentRolesSelect } from "@/components/TournamentRolesSelect";
 
 export const TournamentBaseSettings = () => {
     const { control } = useFormContext<TournamentSchema>();
@@ -48,6 +48,10 @@ export const TournamentBaseSettings = () => {
 
     const isUnlimitedAmountOfParticipants = !useWatch({
         name: "should_limit_participants",
+    });
+
+    const isPersonalTournament = useWatch({
+        name: "is_personal_tournament",
     });
 
     const form = useFormContext();
@@ -87,7 +91,9 @@ export const TournamentBaseSettings = () => {
 
     return (
         <div>
-            <Row gutter={[16, 16]}>
+            {/* Один столбец: вертикальные отступы задают только Form.Item,
+                поэтому они одинаковые у всех полей. */}
+            <Row>
                 <Col xs={24}>
                     <Controller
                         control={control}
@@ -239,57 +245,42 @@ export const TournamentBaseSettings = () => {
                             <Form.Item
                                 layout={"vertical"}
                                 label="Пространство турнира"
-                                extra="Если турнир личный, оставьте поле пустым. Создатель турнира уже имеет полный доступ."
                             >
                                 <Select
                                     {...field}
-                                    style={{ height: "70px" }}
+                                    style={{ width: "100%" }}
                                     size={"large"}
                                     options={options}
-                                    placeholder={"Личный турнир (без пространства)"}
+                                    placeholder={"Выберите пространство"}
                                     allowClear={true}
+                                    disabled={isPersonalTournament}
                                 />
-                            </Form.Item>
-                        )}
-                    />
-                </Col>
-                <Col xs={24}>
-                    <Controller
-                        control={control}
-                        name="organizer_ids"
-                        render={({ field }) => (
-                            <Form.Item
-                                layout={"vertical"}
-                                label="Организаторы"
-                                extra="Пользователи, которые смогут управлять турниром и назначать роли."
-                            >
-                                <TournamentStaffSelect
-                                    {...field}
-                                    excludeUserIds={currentUserIds}
-                                    placeholder={
-                                        "Начните вводить никнейм или email"
-                                    }
-                                />
-                            </Form.Item>
-                        )}
-                    />
-                </Col>
-                <Col xs={24}>
-                    <Controller
-                        control={control}
-                        name="moderator_ids"
-                        render={({ field }) => (
-                            <Form.Item
-                                layout={"vertical"}
-                                label="Модераторы"
-                                extra="Пользователи, которые смогут помогать с проведением турнира."
-                            >
-                                <TournamentStaffSelect
-                                    {...field}
-                                    excludeUserIds={currentUserIds}
-                                    placeholder={
-                                        "Начните вводить никнейм или email"
-                                    }
+                                <Controller
+                                    control={control}
+                                    name="is_personal_tournament"
+                                    render={({ field: personalField }) => (
+                                        <Flex
+                                            align={"center"}
+                                            gap={8}
+                                            style={{ marginTop: 8 }}
+                                        >
+                                            <Switch
+                                                checked={!!personalField.value}
+                                                onChange={(checked) => {
+                                                    personalField.onChange(
+                                                        checked,
+                                                    );
+                                                    if (checked) {
+                                                        form.setValue(
+                                                            "community_id",
+                                                            undefined,
+                                                        );
+                                                    }
+                                                }}
+                                            />
+                                            <span>Личный турнир</span>
+                                        </Flex>
+                                    )}
                                 />
                             </Form.Item>
                         )}
@@ -358,6 +349,20 @@ export const TournamentBaseSettings = () => {
                             >
                                 <Switch {...field} checked={field.value} />{" "}
                                 Добавить закрепление команд за участниками
+                            </Form.Item>
+                        )}
+                    />
+                </Col>
+                <Col xs={24}>
+                    <Controller
+                        control={control}
+                        name="staff_roles"
+                        render={({ field }) => (
+                            <Form.Item layout={"vertical"} label="Роли">
+                                <TournamentRolesSelect
+                                    {...field}
+                                    excludeUserIds={currentUserIds}
+                                />
                             </Form.Item>
                         )}
                     />
