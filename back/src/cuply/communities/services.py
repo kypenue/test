@@ -131,6 +131,18 @@ class CommunityService:
         community = await uow.community_repo.find_one(id=community_id)
         raise_not_found_if_none(community, community_id)
 
+        # Турниры пространства не удаляем: только отвязываем их, чтобы они
+        # продолжили жить как обычные турниры без пространства.
+        await uow.tournament_repo.detach_from_community(community_id)
+
+        # Сначала снимаем роли и игры: на них ссылается FK, без этого
+        # удаление самого пространства падает с IntegrityError.
+        community_roles = await uow.community_roles_repo.find_all(
+            community_id=community_id,
+        )
+        for role in community_roles:
+            await uow.community_roles_repo.delete_one(role.id)
+
         community_games_links = await uow.community_game_repo.find_all(community_id=community_id)
         for link in community_games_links:
             await uow.community_game_repo.delete_one(link.id)

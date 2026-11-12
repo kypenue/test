@@ -148,6 +148,14 @@ class TournamentAsyncRepo(BaseAsyncRepo):
         result = await self.session.execute(self.get_full_tournament_query(*filters))
         return result.scalars().all()
 
+    async def detach_from_community(self, community_id) -> None:
+        """Отвязать турниры от пространства, не удаляя сами турниры."""
+        await self.session.execute(
+            sqlalchemy.update(TournamentModel)
+            .where(TournamentModel.community_id == community_id)
+            .values(community_id=None, is_primary=False)
+        )
+
     def get_my_tournaments_query(self, *filters, user: Optional[UserModel]):
         if not user:
             return self.get_full_tournament_query(*filters).filter(sqlalchemy.false())
