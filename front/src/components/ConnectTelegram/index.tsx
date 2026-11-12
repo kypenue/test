@@ -1,4 +1,5 @@
 import { Alert, Button, Col, Form, Input, QRCode, Row, Tooltip } from "antd";
+import { CheckCircleOutlined } from "@ant-design/icons";
 import { useEffect, useRef, useState } from "react";
 import {
     useGetCurrentUserQuery,
@@ -56,11 +57,12 @@ export const ConnectTelegram = () => {
     return (
         <Form form={form} component={false}>
             <Row>
-                <Col>
+                <Col span={24}>
                     <Form.Item
                         validateTrigger="onBlur"
                         rules={[{ validator: checkNickname }]}
                         layout={"vertical"}
+                        style={{ width: "100%" }}
                         label={"Telegram"}
                         name="nickname"
                     >
@@ -76,6 +78,7 @@ export const ConnectTelegram = () => {
                                     placement="topLeft"
                                 >
                                     <Input
+                                        size={"large"}
                                         style={{ width: "100%" }}
                                         placeholder={
                                             currentData?.tg_login
@@ -90,7 +93,22 @@ export const ConnectTelegram = () => {
                             </Col>
                             <Col flex={"none"}>
                                 {currentData?.tg_login ? (
-                                    "✅ Верифицирован"
+                                    <span
+                                        style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            gap: 6,
+                                            whiteSpace: "nowrap",
+                                        }}
+                                    >
+                                        <CheckCircleOutlined
+                                            style={{
+                                                color: "#52c41a",
+                                                fontSize: 18,
+                                            }}
+                                        />
+                                        Верифицирован
+                                    </span>
                                 ) : (
                                     <Button
                                         loading={isLoading}
