@@ -1,18 +1,35 @@
 .body {
     margin: 24px auto;
-    min-height: 280px;
+    /*
+     * Контент держим ближе к центру экрана: под заголовком карточки
+     * остаётся свободное место, и форма не «прилипает» к верху.
+     */
+    min-height: calc(100vh - var(--cuply-header-height) - 130px);
     max-width: 1440px;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 
     @media (max-width: 768px) {
         margin: 24px 0;
+        min-height: 0;
     }
 }
 
 .form {
     /* Форму держим по центру страницы, а не растягиваем на всю ширину. */
     width: 100%;
-    max-width: 960px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Кнопки навигации: на 50px короче прежних 250px. */
+.actionButton {
+    display: block !important;
+    width: 100%;
+    max-width: 200px;
     margin: 0 auto;
 }
 

@@ -2,6 +2,8 @@
     display: flex !important;
     gap: 16px !important;
     flex-wrap: wrap;
+    /* Карточки центрируем в форме даже при неполном ряду. */
+    justify-content: center;
 }
 
 .card {
@@ -12,7 +14,8 @@
     transition: outline 0.2s, background 0.2s !important;
     display: flex;
     flex-direction: column;
-    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.03);
 
     &:hover {
         transition: 0.2s !important;
@@ -27,6 +30,14 @@
 
 
 .titlePill {
+    /*
+     * Обложка игры (300x70) должна быть видна целиком и не вылезать
+     * за скруглённые границы плашки.
+     */
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+
     :global(.ant-card-meta-title) {
         /* Фон только под текстом названия игры, чтобы он читался
            поверх яркого логотипа-обложки. */

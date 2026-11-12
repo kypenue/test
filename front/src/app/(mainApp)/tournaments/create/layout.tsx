@@ -12,6 +12,7 @@ const TournamentCreationLayout = ({
         <Layout>
             <ContentCard
                 title={"Создание турнира"}
+                titleFontSize={21}
                 // Страница создания занимает весь экран, поэтому футер
                 // остаётся ниже области просмотра.
                 style={{

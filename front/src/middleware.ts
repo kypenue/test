@@ -10,15 +10,24 @@ import { AUTH_COOKIE_NAME } from "@/shared/constants/auth";
  * Поэтому запрос без cookie уводим на короткую проверку: она либо перенесёт
  * токен в cookie и вернёт пользователя на ту же страницу (релиз незаметен
  * для активных сессий), либо отправит на настоящий 404.
+ *
+ * Создание турнира доступно только авторизованным. Для него проверка та же,
+ * но при отсутствии сессии пользователь попадает на форму входа с возвратом
+ * на /tournaments/create после авторизации.
  */
 export const config = {
-    matcher: ["/tournaments/:tournamentId/settings/:path*"],
+    matcher: [
+        "/tournaments/create",
+        "/tournaments/:tournamentId/settings/:path*",
+    ],
 };
 
 export const middleware = (request: NextRequest) => {
     if (request.cookies.has(AUTH_COOKIE_NAME)) {
         return NextResponse.next();
     }
+
+    const isCreationPage = request.nextUrl.pathname === "/tournaments/create";
 
     const url = request.nextUrl.clone();
     url.pathname = "/session-check";
@@ -27,6 +36,9 @@ export const middleware = (request: NextRequest) => {
         "next",
         `${request.nextUrl.pathname}${request.nextUrl.search}`,
     );
+    if (isCreationPage) {
+        url.searchParams.set("unauth", "auth");
+    }
 
     return NextResponse.redirect(url);
 };

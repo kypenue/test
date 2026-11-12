@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HourglassOutlined } from "@ant-design/icons";
 import { CheckCircleIcon } from "@/components/CheckCircleIcon";
 
 export const STATUS_MAP: Record<number, string> = {
@@ -14,11 +15,16 @@ export const STATUS_MAP: Record<number, string> = {
     10: "Преимущество ✨",
 } as const;
 
+/** Ожидание результата — контурные песочные часы в стиле статусных иконок сайта. */
+const HourglassIcon = () => (
+    <HourglassOutlined style={{ color: "#faad14", fontSize: 18 }} />
+);
+
 export const STATUS_MAP_EMOJI: Record<number, ReactNode> = {
-    1: "⏳",
+    1: <HourglassIcon />,
     2: " ",
-    3: "⏳",
-    4: "⏳",
+    3: <HourglassIcon />,
+    4: <HourglassIcon />,
     5: "⚠️",
     6: <CheckCircleIcon />,
     7: "🚫",

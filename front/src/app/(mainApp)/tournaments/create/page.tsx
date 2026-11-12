@@ -202,7 +202,7 @@ const TournamentCreationPage = () => {
                                         size={"large"}
                                         onClick={prev}
                                         type={"dashed"}
-                                        className={s.backButton}
+                                        className={`${s.backButton} ${s.actionButton}`}
                                         block={true}
                                         disabled={current === 0}
                                     >
@@ -215,6 +215,7 @@ const TournamentCreationPage = () => {
                                         <Button
                                             type="primary"
                                             size={"large"}
+                                            className={s.actionButton}
                                             block={true}
                                             htmlType={"submit"}
                                         >
@@ -228,6 +229,7 @@ const TournamentCreationPage = () => {
                                         <Button
                                             type="primary"
                                             size={"large"}
+                                            className={s.actionButton}
                                             block={true}
                                             onClick={isNextButtonActive}
                                             // disabled={!isNextButtonActive}

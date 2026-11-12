@@ -190,7 +190,11 @@ const tournamentApi = api
                 invalidatesTags: ["TOURNAMENT"],
             }),
             getTeams: build.query<Array<TeamModel>, TournamentRequestArgs>({
-                query: ({ id }) => ({ url: `/tournaments/${id}/teams` }),
+                // Команды турнира живут в отдельном роутере /teams,
+                // а не внутри /tournaments (там такого маршрута нет).
+                query: ({ id }) => ({
+                    url: `/teams/tournaments/${id}/teams`,
+                }),
                 transformResponse: (data: TeamsResponse) => {
                     return data.payload;
                 },
