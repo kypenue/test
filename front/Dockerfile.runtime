@@ -1,0 +1,29 @@
+# Runtime-образ из уже собранного Next.js standalone.
+#
+# Тяжёлая сборка (npm ci + next build) выполняется на ПК разработчика,
+# сюда приезжают только готовые артефакты:
+#   standalone/  — .next/standalone (server.js, node_modules, серверные чанки)
+#   static/      — .next/static
+#   public/      — public
+#
+# Поэтому этот Dockerfile только копирует файлы: на сервере нет ни webpack,
+# ни компиляции, ни расхода памяти под сборку.
+FROM node:20.15-alpine3.20
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app
+
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+COPY --chown=nextjs:nodejs standalone/ ./
+COPY --chown=nextjs:nodejs static/ ./.next/static
+COPY --chown=nextjs:nodejs public/ ./public
+
+USER nextjs
+EXPOSE 3000
+ENV PORT=3000
+
+CMD ["node", "server.js"]
