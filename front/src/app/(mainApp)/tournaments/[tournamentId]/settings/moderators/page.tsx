@@ -8,15 +8,18 @@ import { useDebounceValue } from "usehooks-ts";
 import {
     App,
     Avatar,
+    Button,
     Divider,
+    Dropdown,
+    Empty,
+    Input,
     List,
-    Segmented,
     Select,
-    Space,
     Spin,
     Typography,
 } from "antd";
-import { useCallback, useMemo, useState } from "react";
+import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { userMock } from "@/shared/constants/userMock";
 import { TournamentRoles } from "@/components/TournamentRoles";
 import {
@@ -33,6 +36,7 @@ import {
     TOURNAMENT_ROLES_MAP,
 } from "@/shared/types/models/Tournament";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
+import { UserModel } from "@/shared/types/models/User";
 import Link from "next/link";
 import s from "./style.module.scss";
 
@@ -40,11 +44,31 @@ interface ModeratorsPageProps {
     params: { tournamentId: string };
 }
 
+const ROLE_ITEMS = [
+    {
+        key: TOURNAMENT_ROLES_MAP.ORGANIZER,
+        label: TOURNAMENT_ROLES_VALUE.ORGANIZER,
+    },
+    {
+        key: TOURNAMENT_ROLES_MAP.MODERATOR,
+        label: TOURNAMENT_ROLES_VALUE.MODERATOR,
+    },
+];
+
+const getUserFullName = (user: Pick<UserModel, "name" | "surname">) =>
+    [user.name, user.surname].filter(Boolean).join(" ");
+
 const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
-    const [debouncedUserSearch, setUserSearch] = useDebounceValue("", 500);
-    const [roleType, setRoleType] =
-        useState<TOURNAMENT_ROLES>(TOURNAMENT_ROLES_MAP.MODERATOR);
     const { modal, message } = App.useApp();
+
+    const [searchInput, setSearchInput] = useState("");
+    const [debouncedSearch] = useDebounceValue(searchInput, 400);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [pendingUsers, setPendingUsers] = useState<UserModel[]>([]);
+    const [assigningUserId, setAssigningUserId] = useState<number | null>(null);
+    const searchRootRef = useRef<HTMLDivElement>(null);
+
+    const [creatorSearch, setCreatorSearch] = useDebounceValue("", 500);
 
     const { currentData: currentUser } = useGetCurrentUserQuery();
     const { currentData: tournament } = useGetTournamentByIdQuery({
@@ -56,64 +80,76 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     const { isSystemAdmin, isTournamentOrganizer } =
         useTournamentRole(tournamentId);
 
-    const { currentData, isFetching } = useGetAllUsersQuery(
-        { search: debouncedUserSearch || "" },
-        {
-            skip: !debouncedUserSearch || debouncedUserSearch?.length < 1,
-            refetchOnMountOrArgChange: true,
-        },
-    );
-    const handleUserSearch = useCallback((value: string) => {
-        setUserSearch(value);
-    }, []);
+    // Поиск пользователя для назначения роли.
+    const { currentData: usersData, isFetching: isUsersFetching } =
+        useGetAllUsersQuery(
+            { search: debouncedSearch.trim(), per_page: 20 },
+            {
+                skip: debouncedSearch.trim().length < 2,
+                refetchOnMountOrArgChange: true,
+            },
+        );
+    // Отдельный поиск для смены создателя турнира.
+    const { currentData: creatorUsersData, isFetching: isCreatorUsersFetching } =
+        useGetAllUsersQuery(
+            { search: creatorSearch },
+            {
+                skip: !creatorSearch || creatorSearch.length < 1,
+                refetchOnMountOrArgChange: true,
+            },
+        );
+
     const [assignRole] = useAssignTournamentRoleMutation();
     const [setCreator] = useSetTournamentCreatorMutation();
 
-    // Себе роль назначить нельзя (в том числе «понизить» себя с организатора
-    // до модератора), а тем, у кого эта роль уже есть, — тем более.
-    const usersWithCurrentRole = useMemo(() => {
-        return new Set(
-            (tournamentRoles?.payload ?? [])
-                .filter((role) => role.role_type === roleType)
-                .map((role) => role.user.id),
-        );
-    }, [tournamentRoles?.payload, roleType]);
+    // Закрываем выпадающий список поиска по клику вне компонента.
+    useEffect(() => {
+        const handleMouseDown = (event: MouseEvent) => {
+            if (!searchRootRef.current?.contains(event.target as Node)) {
+                setIsSearchOpen(false);
+            }
+        };
 
-    const excludedRoleUserIds = useMemo(() => {
-        const excluded = new Set(usersWithCurrentRole);
+        document.addEventListener("mousedown", handleMouseDown);
+        return () =>
+            document.removeEventListener("mousedown", handleMouseDown);
+    }, []);
+
+    const excludedUserIds = useMemo(() => {
+        const excluded = new Set<number>();
+
+        (tournamentRoles?.payload ?? []).forEach((role) => {
+            excluded.add(role.user.id);
+        });
+        pendingUsers.forEach((user) => {
+            excluded.add(user.id);
+        });
         if (currentUser?.id) {
             excluded.add(currentUser.id);
         }
         if (tournament?.creator?.id) {
             excluded.add(tournament.creator.id);
         }
-        return excluded;
-    }, [usersWithCurrentRole, currentUser?.id, tournament?.creator?.id]);
 
-    const roleOptions = useMemo(
+        return excluded;
+    }, [
+        tournamentRoles?.payload,
+        pendingUsers,
+        currentUser?.id,
+        tournament?.creator?.id,
+    ]);
+
+    const foundUsers = useMemo(
         () =>
-            (currentData?.payload ?? [])
-                .filter((option) => !excludedRoleUserIds.has(option.id))
-                .map((option) => ({
-                    value: option.id,
-                    label: (
-                        <List>
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={<Avatar src={userMock.avatar} />}
-                                    title={option.username}
-                                    description={option.email}
-                                />
-                            </List.Item>
-                        </List>
-                    ),
-                })),
-        [currentData?.payload, excludedRoleUserIds],
+            (usersData?.payload ?? []).filter(
+                (user) => !excludedUserIds.has(user.id),
+            ),
+        [usersData?.payload, excludedUserIds],
     );
 
     const creatorOptions = useMemo(
         () =>
-            (currentData?.payload ?? [])
+            (creatorUsersData?.payload ?? [])
                 .filter((option) => option.id !== tournament?.creator?.id)
                 .map((option) => ({
                     value: option.id,
@@ -129,47 +165,58 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                         </List>
                     ),
                 })),
-        [currentData?.payload, tournament?.creator?.id],
+        [creatorUsersData?.payload, tournament?.creator?.id],
     );
 
     const canTransferCreator =
         isSystemAdmin || tournament?.creator?.id === currentUser?.id;
 
-    const handleModeratorClick = (value: string) => {
-        setUserSearch("");
-        const roleLabel = TOURNAMENT_ROLES_VALUE[roleType].toLowerCase();
-        modal.confirm({
-            title: "Подтверждение",
-            content: `Вы точно хотите назначить пользователя ${roleLabel}?`,
-            onOk: () => handleRoleAssign(value, roleType),
-            cancelText: "Отмена",
-            closable: true,
-        });
+    const handleCreatorSearch = useCallback(
+        (value: string) => setCreatorSearch(value),
+        [],
+    );
+
+    const addPendingUser = (user: UserModel) => {
+        setPendingUsers((members) => [...members, user]);
+        setSearchInput("");
+        setIsSearchOpen(false);
     };
 
-    const handleRoleAssign = (userId: string, role: TOURNAMENT_ROLES) => {
-        return assignRole({
+    const removePendingUser = (userId: number) => {
+        setPendingUsers((members) =>
+            members.filter((member) => member.id !== userId),
+        );
+    };
+
+    const handleRoleAssign = (user: UserModel, role: TOURNAMENT_ROLES) => {
+        setAssigningUserId(user.id);
+        assignRole({
             tournamentId,
-            user_id: userId,
+            user_id: String(user.id),
             role_type: role,
-        }).then((res) => {
-            if ("data" in res) {
-                message.success(
-                    `Пользователю выданы полномочия: ${TOURNAMENT_ROLES_VALUE[role].toLowerCase()}`,
-                );
-            }
-            if ("error" in res && res.error) {
-                getErrorMessage(res.error, message);
-            }
-        });
+        })
+            .then((res) => {
+                if ("data" in res) {
+                    message.success(
+                        `Пользователю выданы полномочия: ${TOURNAMENT_ROLES_VALUE[
+                            role
+                        ].toLowerCase()}`,
+                    );
+                    removePendingUser(user.id);
+                }
+                if ("error" in res && res.error) {
+                    getErrorMessage(res.error, message);
+                }
+            })
+            .finally(() => setAssigningUserId(null));
     };
 
     const handleCreatorChange = (value: number) => {
         if (!value || value === tournament?.creator?.id) {
             return;
         }
-        setUserSearch("");
-        const selected = currentData?.payload.find(
+        setCreatorSearch("");
+        const selected = creatorUsersData?.payload.find(
             (user) => user.id === value,
         );
         modal.confirm({
@@ -228,13 +275,15 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                         value={null}
                         onChange={handleCreatorChange}
                         placeholder="Сменить создателя"
-                        onSearch={handleUserSearch}
+                        onSearch={handleCreatorSearch}
                         showSearch={true}
                         style={{ width: "100%", marginTop: 12 }}
                         options={creatorOptions}
                         filterOption={() => true}
                         notFoundContent={
-                            isFetching ? <Spin size="small" /> : null
+                            isCreatorUsersFetching ? (
+                                <Spin size="small" />
+                            ) : null
                         }
                     />
                     <Divider />
@@ -242,38 +291,127 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
             )}
 
             <Typography.Title level={5}>Назначить роль</Typography.Title>
-            <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-                <Segmented
-                    block={true}
-                    value={roleType}
-                    onChange={(value) =>
-                        setRoleType(value as TOURNAMENT_ROLES)
-                    }
-                    options={[
-                        {
-                            label: TOURNAMENT_ROLES_VALUE.MODERATOR,
-                            value: TOURNAMENT_ROLES_MAP.MODERATOR,
-                        },
-                        {
-                            label: TOURNAMENT_ROLES_VALUE.ORGANIZER,
-                            value: TOURNAMENT_ROLES_MAP.ORGANIZER,
-                        },
-                    ]}
+            <div className={s.searchRoot} ref={searchRootRef}>
+                <Input
+                    prefix={<SearchOutlined />}
+                    size={"large"}
+                    placeholder={"Начните вводить никнейм"}
+                    value={searchInput}
+                    onChange={(event) => {
+                        setSearchInput(event.target.value);
+                        setIsSearchOpen(true);
+                    }}
+                    onFocus={() => setIsSearchOpen(true)}
+                    allowClear
                 />
-                <Select
-                    value={null}
-                    onChange={handleModeratorClick}
-                    placeholder="Найти пользователя"
-                    onSearch={handleUserSearch}
-                    showSearch={true}
-                    style={{ width: "100%" }}
-                    options={roleOptions}
-                    filterOption={() => true}
-                    notFoundContent={
-                        isFetching ? <Spin size="small" /> : null
-                    }
-                />
-            </Space>
+
+                {isSearchOpen && searchInput.trim().length >= 2 && (
+                    <div className={s.searchDropdown}>
+                        {isUsersFetching && (
+                            <div className={s.searchState}>
+                                <Spin size={"small"} />
+                            </div>
+                        )}
+
+                        {!isUsersFetching && foundUsers.length === 0 && (
+                            <div className={s.searchState}>
+                                <Empty
+                                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                    description={"Пользователи не найдены"}
+                                />
+                            </div>
+                        )}
+
+                        {!isUsersFetching &&
+                            foundUsers.map((user) => (
+                                <div
+                                    className={s.resultRow}
+                                    key={user.id}
+                                    role={"button"}
+                                    tabIndex={0}
+                                    onClick={() => addPendingUser(user)}
+                                    onKeyDown={(event) => {
+                                        if (
+                                            event.key === "Enter" ||
+                                            event.key === " "
+                                        ) {
+                                            event.preventDefault();
+                                            addPendingUser(user);
+                                        }
+                                    }}
+                                >
+                                    <Avatar
+                                        src={user.photo_url ?? userMock.avatar}
+                                    />
+                                    <div className={s.resultInfo}>
+                                        <div className={s.resultName}>
+                                            {user.username}
+                                        </div>
+                                        <div className={s.resultUsername}>
+                                            {getUserFullName(user)}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                    </div>
+                )}
+            </div>
+
+            {pendingUsers.length > 0 && (
+                <div className={s.pendingList}>
+                    {pendingUsers.map((user) => (
+                        <div className={s.pendingRow} key={user.id}>
+                            <Avatar src={user.photo_url ?? userMock.avatar} />
+                            <div className={s.pendingInfo}>
+                                <div className={s.pendingName}>
+                                    {user.username}
+                                </div>
+                                <div className={s.pendingUsername}>
+                                    {getUserFullName(user)}
+                                </div>
+                            </div>
+                            <Dropdown
+                                trigger={["click"]}
+                                disabled={assigningUserId === user.id}
+                                menu={{
+                                    items: ROLE_ITEMS,
+                                    onClick: ({ key }) =>
+                                        handleRoleAssign(
+                                            user,
+                                            key as TOURNAMENT_ROLES,
+                                        ),
+                                }}
+                            >
+                                <Button
+                                    size={"small"}
+                                    className={s.roleButton}
+                                    loading={assigningUserId === user.id}
+                                >
+                                    Выберите роль
+                                </Button>
+                            </Dropdown>
+                            <Button
+                                type={"text"}
+                                icon={<CloseOutlined />}
+                                aria-label={"Удалить пользователя"}
+                                onClick={() => removePendingUser(user.id)}
+                            />
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            <div className={s.hint}>
+                <div>
+                    Организаторы — пользователи, которые смогут управлять
+                    турниром и назначать роли.
+                </div>
+                <div>
+                    Модераторы — пользователи, которые смогут помогать с
+                    проведением турнира.
+                </div>
+            </div>
+
             <Divider />
             <Typography.Title level={5}>Роли турнира</Typography.Title>
             <TournamentRoles
