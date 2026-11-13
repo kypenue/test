@@ -21,6 +21,28 @@
     border-radius: 8px;
     background: #14082e;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    /* Скролбар в стиле сайта, как у выпадающих списков выбора
+       пространства и на странице модераторов. */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
 }
 
 .dropdownState {

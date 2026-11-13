@@ -6,6 +6,7 @@ import Sider from "antd/es/layout/Sider";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useGetCurrentUserQuery } from "@/services/User/user";
+import { useToken } from "@/shared/hooks/useToken";
 import { menuItems } from "@/app/(mainApp)/tournaments/[tournamentId]/settings/menuItems";
 import { useSelectedMenu } from "@/shared/hooks/useSelectedMenu";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,6 +25,11 @@ const TournamentSettingsShell = ({
     const router = useRouter();
     const pathname = usePathname();
     const [collapsed, setCollapsed] = useState(false);
+    // Токен читается из localStorage только после монтирования. Пока это
+    // не произошло, useGetCurrentUserQuery пропускает запрос, и без проверки
+    // isInitialized оболочка на один кадр решала, что пользователя нет, и
+    // показывала 404 поверх уже прошедшей серверную проверку страницы.
+    const { isInitialized } = useToken();
     const { currentData: user, isLoading: isUserLoading } =
         useGetCurrentUserQuery();
     const { currentData: tournament, isLoading: isTournamentLoading } =
@@ -60,7 +66,7 @@ const TournamentSettingsShell = ({
         setSelectedMenu(key);
     };
 
-    if (isUserLoading || isTournamentLoading) {
+    if (!isInitialized || isUserLoading || isTournamentLoading) {
         return (
             <Layout style={{ padding: 24 }}>
                 <Spin />

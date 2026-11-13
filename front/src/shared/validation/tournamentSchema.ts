@@ -146,7 +146,29 @@ export const tournamentSchema = yup
                     .required("Укажите дату"),
             )
             .length(2)
-            .required("Укажите даты"),
+            .required("Укажите даты")
+            .test(
+                "registration-not-in-past",
+                "Дата начала регистрации не может быть раньше текущего времени",
+                (value) => {
+                    const start = value?.[0];
+                    if (!start) {
+                        return true;
+                    }
+                    return !start.isBefore(dayjs().startOf("minute"));
+                },
+            )
+            .test(
+                "registration-dates-order",
+                "Дата окончания регистрации должна быть позже даты начала",
+                (value) => {
+                    const [start, end] = value ?? [];
+                    if (!start || !end) {
+                        return true;
+                    }
+                    return !end.isBefore(start);
+                },
+            ),
         tournament_dates: yup
             .array()
             .of(
@@ -165,7 +187,31 @@ export const tournamentSchema = yup
                     .required("Укажите дату"),
             )
             .length(2)
-            .required("Укажите даты"),
+            .required("Укажите даты")
+            .test(
+                "tournament-after-registration",
+                "Дата начала турнира не может быть раньше окончания регистрации",
+                function validate(value) {
+                    const start = value?.[0];
+                    // this.parent — объект формы целиком.
+                    const registrationEnd = this.parent.registration_dates?.[1];
+                    if (!start || !registrationEnd) {
+                        return true;
+                    }
+                    return !start.isBefore(registrationEnd);
+                },
+            )
+            .test(
+                "tournament-dates-order",
+                "Дата окончания турнира должна быть позже даты начала",
+                (value) => {
+                    const [start, end] = value ?? [];
+                    if (!start || !end) {
+                        return true;
+                    }
+                    return !end.isBefore(start);
+                },
+            ),
     })
     .required();
 

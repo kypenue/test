@@ -135,7 +135,7 @@ export const ActiveItem = ({
 
     const breakpoints = useBreakpoint();
 
-    const currentDates = `${dayjs(tournament_start).format("D.MM.YY")} - ${dayjs(tournament_end).format("D.MM.YY")}`;
+    const currentDates = `${dayjs(tournament_start).format("DD.MM.YYYY")} - ${dayjs(tournament_end).format("DD.MM.YYYY")}`;
 
     const [setStatus, { isLoading: isLoadingStatus }] =
         useSetTournamentStatusMutation();

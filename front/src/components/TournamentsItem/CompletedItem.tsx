@@ -14,7 +14,7 @@ interface CompletedItemProps {
 export const CompletedItem = ({ tournament }: CompletedItemProps) => {
     const { tournament_start, tournament_end, lifecycle_status } = tournament;
 
-    const currentDates = `${dayjs(tournament_start).format("DD.MM.YY")} - ${dayjs(tournament_end).format("DD.MM.YY")}`;
+    const currentDates = `${dayjs(tournament_start).format("DD.MM.YYYY")} - ${dayjs(tournament_end).format("DD.MM.YYYY")}`;
 
     return (
         <div className={s.completedTournament}>

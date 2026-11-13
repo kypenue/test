@@ -11,6 +11,10 @@ import TournamentSettingsShell from "./SettingsShell";
  * (страница «не существует»), а не 200 с клиентским экраном. Проверка стоит
  * здесь, поэтому покрывает все вложенные страницы: управление, описание,
  * жалобы, модераторов, участников, команды, этапы и swiss-calculator.
+ *
+ * Если cookie ещё нет, middleware успевает увести запрос на /session-check
+ * (см. src/middleware.ts): активная сессия из localStorage переносится в
+ * cookie и возвращается сюда же, так что релиз остаётся незаметным.
  */
 const TournamentSettingsLayout = async ({
     children,

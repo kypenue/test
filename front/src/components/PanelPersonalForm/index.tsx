@@ -20,8 +20,19 @@ import { FormInput } from "@/components/PanelPersonalForm/FormInput";
 import { ConnectTelegram } from "@/components/ConnectTelegram";
 import { normalizeCountryName } from "@/shared/constants/countries";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { UserModel } from "@/shared/types/models/User";
 
 const { Option } = Select;
+
+/**
+ * Приводит ответ API к значениям формы: null с бэкенда заменяем на
+ * undefined, иначе yup.string() не пропускает необязательные поля.
+ */
+const toFormValues = (data: UserModel) => ({
+    ...data,
+    country: normalizeCountryName(data.country) ?? undefined,
+    city: data.city ?? undefined,
+});
 
 export const PanelPersonalForm = () => {
     const { notification, message } = App.useApp();
@@ -39,14 +50,7 @@ export const PanelPersonalForm = () => {
         mode: "onBlur",
         defaultValues: async () => {
             const user = await getCurrentUser();
-            return {
-                ...user.data!,
-                // null с бэкенда приводим к undefined: yup.string()
-                // не пропускает null в необязательное поле.
-                country:
-                    normalizeCountryName(user.data?.country) ?? undefined,
-                city: user.data?.city ?? undefined,
-            };
+            return toFormValues(user.data!);
         },
     });
 
@@ -92,11 +96,20 @@ export const PanelPersonalForm = () => {
             _data[key] = data[key as keyof PanelProfileSchema];
         });
 
-        updateUser({ ..._data, id: user.data.id }).then((res) => {
+        updateUser({ ..._data, id: user.data.id }).then(async (res) => {
             if ("data" in res && res.data) {
                 notification.success({
                     message: "Данные успешно обновлены",
                 });
+
+                // После сохранения точкой отсчёта формы становятся свежие
+                // данные с сервера. Иначе «Отменить изменения» вернула бы
+                // значения, которые были при открытии страницы, и откатила
+                // только что сохранённое.
+                const freshUser = await getCurrentUser();
+                if (freshUser.data) {
+                    reset(toFormValues(freshUser.data));
+                }
             }
             // Ограничение на смену никнейма (раз в 15 минут) и занятый
             // никнейм приходят текстом ошибки с бэкенда.
