@@ -4,6 +4,7 @@ import {
     useGetCommunityByIdQuery,
     useUpdateCommunityMutation,
 } from "@/services/Communities/community";
+import { useUploadTournamentFileMutation } from "@/services/Files/files";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useIsSpaceOwner } from "@/shared/hooks/useIsSpaceOwner";
@@ -20,16 +21,39 @@ export const CommunityHeader = ({
     const { slug } = useParams<{ slug: string }>();
     const { currentData } = useGetCommunityByIdQuery({ communityId: slug });
     const [updateCommunity] = useUpdateCommunityMutation();
+    const [upload] = useUploadTournamentFileMutation();
 
     const { isOwner } = useIsSpaceOwner(slug);
     const canDeleteAvatar = isOwner && hasAvatar;
+
+    const uploadPhoto = async (formData: FormData) => {
+        const uploadResult = await upload(formData);
+        if ("error" in uploadResult) {
+            return uploadResult;
+        }
+
+        const fileId = uploadResult.data?.id;
+        if (!fileId) {
+            return {
+                error: {
+                    data: { detail: "Не удалось загрузить фото" },
+                },
+            };
+        }
+
+        return updateCommunity({
+            communityId: currentData?.id || slug,
+            avatar_id: fileId,
+        });
+    };
 
     return (
         <div>
             <Flex align={"center"} gap={16}>
                 <Avatar
-                    url={avatar}
-                    disabled={!canDeleteAvatar}
+                    url={isOwner && !hasAvatar ? "" : avatar}
+                    uploadPhoto={isOwner ? uploadPhoto : undefined}
+                    disabled={!isOwner}
                     deletePhoto={
                         canDeleteAvatar
                             ? () =>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
 export const useToken = () => {
@@ -9,11 +10,19 @@ export const useToken = () => {
         initializeWithValue: false,
     });
 
+    // До монтирования токен ещё не прочитан из localStorage. Компонентам,
+    // которые по отсутствию токена принимают решение (например, редиректят
+    // из настроек), нужно дождаться этого момента, иначе они увидят
+    // «токена нет» и сработают раньше времени.
+    const [isInitialized, setIsInitialized] = useState(false);
+    useEffect(() => setIsInitialized(true), []);
+
     const isTokenAvailable = Boolean(token);
     return {
         token,
         setToken,
         removeToken,
         isTokenAvailable,
+        isInitialized,
     };
 };
