@@ -2,16 +2,18 @@ import { withSentryConfig } from "@sentry/nextjs";
 
 /** @type {import('next').NextConfig} */
 // Тестовый контур собирается с NEXT_PUBLIC_APP_URL=http://localhost:18000.
-// Оптимизатор next/image ходит за картинкой с сервера Next, то есть изнутри
-// контейнера, где localhost:18000 — не API (ECONNREFUSED, 500). Поэтому для
-// localhost оптимизацию отключаем: браузер грузит картинку напрямую с API.
+// Этот адрес нужен браузеру для API. Оптимизацию next/image управляем
+// отдельным флагом: в тесте и проде sharp установлен в runtime-образе,
+// поэтому флаг выключен. Для локальной разработки без sharp можно выставить
+// NEXT_IMAGE_UNOPTIMIZED=true.
 const isLocalApi = /^https?:\/\/localhost(:\d+)?/.test(
     process.env.NEXT_PUBLIC_APP_URL ?? "",
 );
+const imagesUnoptimized = process.env.NEXT_IMAGE_UNOPTIMIZED === "true";
 
 const nextConfig = {
     images: {
-        unoptimized: isLocalApi,
+        unoptimized: imagesUnoptimized,
         remotePatterns: [
             {
                 protocol: "https",

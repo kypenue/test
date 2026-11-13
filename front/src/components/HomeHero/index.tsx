@@ -79,6 +79,11 @@ export const HomeHero = () => {
                                                     width={64}
                                                     height={64}
                                                     className={s.gameImg}
+                                                    // Иконки игр приходят из
+                                                    // API/S3: отдаём напрямую,
+                                                    // как в карточках пространств
+                                                    // и турниров.
+                                                    unoptimized
                                                 />
                                             ) : (
                                                 <span className={s.gameInitials}>
