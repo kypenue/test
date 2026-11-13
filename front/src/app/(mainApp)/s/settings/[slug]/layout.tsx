@@ -1,11 +1,18 @@
 "use client";
-import { Layout, Menu, type MenuProps, Spin, Typography } from "antd";
+
+import { Layout, Menu, type MenuProps, Spin, theme } from "antd";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { useSelectedMenu } from "@/shared/hooks/useSelectedMenu";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import {
+    MenuFoldOutlined,
+    MenuUnfoldOutlined,
+    ToolOutlined,
+} from "@ant-design/icons";
 import { useIsSpaceOwner } from "@/shared/hooks/useIsSpaceOwner";
-import { useGetCommunityByIdQuery } from "@/services/Communities/community";
-import { FormatPainterOutlined } from "@ant-design/icons";
+import s from "./style.module.scss";
+
+const COLLAPSE_KEY = "__collapse";
+const MANAGEMENT_KEY = "description";
 
 const SpaceSettingsLayout = ({
     children,
@@ -17,70 +24,83 @@ const SpaceSettingsLayout = ({
     };
 }>) => {
     const router = useRouter();
-    const { isOwner, isLoading: isLoadingSpaceOwner } = useIsSpaceOwner(slug);
-    const { currentData: community, isLoading: isCommunityLoading } =
-        useGetCommunityByIdQuery({
-            communityId: slug,
-        });
-    const isLoading = isCommunityLoading || isLoadingSpaceOwner;
+    const [collapsed, setCollapsed] = useState(false);
+    const { isOwner, isLoading } = useIsSpaceOwner(slug);
+    const {
+        token: { colorBgContainer },
+    } = theme.useToken();
+
     const menuItems = useMemo(
         () => [
             {
-                key: "description",
-                icon: <FormatPainterOutlined />,
-                label: "Описание",
+                key: MANAGEMENT_KEY,
+                icon: <ToolOutlined />,
+                label: "Управление",
+            },
+            {
+                key: COLLAPSE_KEY,
+                icon: collapsed ? (
+                    <MenuUnfoldOutlined />
+                ) : (
+                    <MenuFoldOutlined />
+                ),
+                label: "Свернуть",
             },
         ],
-        [],
+        [collapsed],
     );
 
-    const defaultSelectedMenu = useSelectedMenu(menuItems);
-    const [selectedMenu, setSelectedMenu] =
-        useState<string>(defaultSelectedMenu);
-
     const handleMenuSelect: MenuProps["onClick"] = ({ key }) => {
+        if (key === COLLAPSE_KEY) {
+            setCollapsed((value) => !value);
+            return;
+        }
         router.push(`/s/settings/${slug}/${key}`);
-        setSelectedMenu(key);
     };
 
     useEffect(() => {
-        if (!isLoadingSpaceOwner && !isOwner) {
+        if (!isLoading && !isOwner) {
             router.replace("/s");
         }
-    }, [isOwner, isLoadingSpaceOwner]);
+    }, [isLoading, isOwner, router]);
+
+    if (isLoading) {
+        return (
+            <Layout style={{ padding: 24 }}>
+                <Spin />
+            </Layout>
+        );
+    }
+
+    if (!isOwner) {
+        return null;
+    }
 
     return (
-        <Layout
-            style={{
-                overflowY: "hidden",
-            }}
-        >
-            <Layout.Sider collapsible={true} width={200}>
-                <Typography.Title
-                    style={{
-                        textAlign: "center",
-                        padding: "24px 0 12px",
-                    }}
-                    level={4}
-                >
-                    {isLoading ? <Spin /> : community?.title}
-                </Typography.Title>
-                <Menu
-                    mode="inline"
-                    defaultSelectedKeys={[selectedMenu]}
-                    selectedKeys={[selectedMenu]}
-                    style={{ height: "100%", borderRight: 0 }}
-                    items={menuItems}
-                    onClick={handleMenuSelect}
-                />
-            </Layout.Sider>
-            <Layout
-                style={{
-                    margin: 24,
-                }}
+        <Layout className={`${s.settingsLayout} ${s.fill}`}>
+            <Layout.Sider
+                collapsible={true}
+                collapsed={collapsed}
+                onCollapse={setCollapsed}
+                trigger={null}
+                width={200}
+                collapsedWidth={64}
+                className={s.sider}
+                style={{ background: colorBgContainer }}
             >
-                {isLoading ? <Spin /> : children}
-            </Layout>
+                <div className={s.siderInner}>
+                    <Menu
+                        mode="inline"
+                        defaultSelectedKeys={[MANAGEMENT_KEY]}
+                        selectedKeys={[MANAGEMENT_KEY]}
+                        className={s.menu}
+                        style={{ borderRight: 0 }}
+                        items={menuItems}
+                        onClick={handleMenuSelect}
+                    />
+                </div>
+            </Layout.Sider>
+            <Layout className={s.content}>{children}</Layout>
         </Layout>
     );
 };
