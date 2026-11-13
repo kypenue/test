@@ -22,6 +22,17 @@ COPY --chown=nextjs:nodejs standalone/ ./
 COPY --chown=nextjs:nodejs static/ ./.next/static
 COPY --chown=nextjs:nodejs public/ ./public
 
+# sharp для next/image. Ставим Linux/musl-версию прямо на сервере:
+# локальная сборка идёт на Windows, и её win32-бинарник здесь не подошёл бы.
+# npm-кэш монтируется, чтобы повторные сборки образа не ходили в registry.
+RUN --mount=type=cache,id=cuply-npm-sharp,target=/root/.npm,sharing=locked \
+    mkdir -p /tmp/sharp \
+    && cd /tmp/sharp \
+    && npm init -y >/dev/null \
+    && npm install --omit=dev --no-save --no-audit --no-fund sharp@0.33.5 \
+    && cp -r /tmp/sharp/node_modules/. /app/node_modules/ \
+    && rm -rf /tmp/sharp
+
 USER nextjs
 EXPOSE 3000
 ENV PORT=3000
