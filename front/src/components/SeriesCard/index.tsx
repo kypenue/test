@@ -165,7 +165,11 @@ export const SeriesCard = ({
                     </Row>
                 </Col>
             </Row>
-            <Row gutter={[16, 16]} justify={"space-between"}>
+            <Row
+                gutter={[16, 16]}
+                justify={"space-between"}
+                align={"middle"}
+            >
                 <Col xs={{ order: 1 }} md={{ span: 8 }}>
                     {homePlayerAccount && (
                         <SeriesCardTeamLeft

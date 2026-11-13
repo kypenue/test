@@ -4,12 +4,16 @@
 
 .settingsLayout {
     align-items: stretch;
+    /*
+     * Меню настроек пространства — такая же скруглённая карточка с
+     * отступами со всех сторон, как в настройках турнира и в меню профиля.
+     */
+    height: calc(100vh - var(--cuply-header-height));
+    padding: 24px;
+    gap: 24px;
+    overflow: hidden;
 }
 
-/*
- * Настройки пространства, как и настройки турнира, занимают ровно высоту
- * окна: футер уезжает за нижний край, прокручивается только контент.
- */
 .fill {
     height: calc(100vh - var(--cuply-header-height));
     overflow: hidden;
@@ -21,6 +25,9 @@
 
 .sider {
     position: relative;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 .sider :global(.ant-layout-sider-children) {
@@ -49,11 +56,14 @@
 
 .content {
     min-width: 0;
-    margin: 24px;
+    margin: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 @media (max-width: 991px) {
-    .content {
-        margin: 16px;
+    .settingsLayout {
+        padding: 16px;
+        gap: 16px;
     }
 }

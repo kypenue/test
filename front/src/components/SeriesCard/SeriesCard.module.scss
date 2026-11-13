@@ -153,14 +153,88 @@ a:has(.small.disabled) {
 
 
 .userCard {
-    display: grid !important;
-    grid-template-areas:
-        "logo"
-        "name";
-    grid-template-rows: 60px 1fr;
-    justify-items: center;
-    row-gap: 8px;
-    max-width: calc(33cqw - 16px);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* На узких экранах логотип команды встаёт над ником. */
+.userCard.column {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.teamLogo {
+    flex: 0 0 auto;
+}
+
+.playerInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* Верхняя строка — ник на сайте. */
+.siteNick {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: #fff;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.siteNick:hover {
+    text-decoration: underline;
+}
+
+/* Средняя строка — аккаунт, под которым сыгран матч. */
+.gameAccount {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.gameLogin {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Нижняя строка — имя и фамилия. */
+.realName {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    overflow: hidden;
+    color: rgba(185, 190, 236, 0.72);
+    font-size: 12px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tgLink {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: rgba(185, 190, 236, 0.72);
+    font-size: 12px;
+}
+
+.videoButton {
+    margin-top: 6px;
 }
 
 .userLink {

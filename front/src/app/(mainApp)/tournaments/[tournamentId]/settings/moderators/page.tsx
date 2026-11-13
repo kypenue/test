@@ -31,6 +31,7 @@ import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { ContentCard } from "@/components/ContentCard";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useTournamentRole } from "@/shared/hooks/useTournamentRole";
+import { useCloseOnScroll } from "@/shared/hooks/useCloseOnScroll";
 import {
     TOURNAMENT_ROLES,
     TOURNAMENT_ROLES_MAP,
@@ -66,7 +67,18 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [pendingUsers, setPendingUsers] = useState<UserModel[]>([]);
     const [assigningUserId, setAssigningUserId] = useState<number | null>(null);
+    // Popup роли закрываем при прокрутке: иначе он остаётся у края экрана
+    // и наезжает на фиксированную шапку сайта.
+    const [roleMenuUserId, setRoleMenuUserId] = useState<number | null>(null);
+    const [isCreatorSelectOpen, setIsCreatorSelectOpen] = useState(false);
     const searchRootRef = useRef<HTMLDivElement>(null);
+
+    useCloseOnScroll(roleMenuUserId !== null, () =>
+        setRoleMenuUserId(null),
+    );
+    useCloseOnScroll(isCreatorSelectOpen, () =>
+        setIsCreatorSelectOpen(false),
+    );
 
     const [creatorSearch, setCreatorSearch] = useDebounceValue("", 500);
 
@@ -273,6 +285,8 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                     )}
                     <Select
                         value={null}
+                        open={isCreatorSelectOpen}
+                        onDropdownVisibleChange={setIsCreatorSelectOpen}
                         onChange={handleCreatorChange}
                         placeholder="Сменить создателя"
                         onSearch={handleCreatorSearch}
@@ -372,14 +386,20 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                             </div>
                             <Dropdown
                                 trigger={["click"]}
+                                open={roleMenuUserId === user.id}
+                                onOpenChange={(open) =>
+                                    setRoleMenuUserId(open ? user.id : null)
+                                }
                                 disabled={assigningUserId === user.id}
                                 menu={{
                                     items: ROLE_ITEMS,
-                                    onClick: ({ key }) =>
+                                    onClick: ({ key }) => {
+                                        setRoleMenuUserId(null);
                                         handleRoleAssign(
                                             user,
                                             key as TOURNAMENT_ROLES,
-                                        ),
+                                        );
+                                    },
                                 }}
                             >
                                 <Button

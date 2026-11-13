@@ -1,22 +1,25 @@
 "use client";
 import { Layout } from "antd";
 import React from "react";
-import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 const { Content } = Layout;
+
+/**
+ * Общая оболочка страниц серии и матча. Отступы и вертикальное
+ * центрирование задаёт сама страница (см. style.module.scss), поэтому
+ * здесь не дублируем margin/padding.
+ */
 const SeriesLayout = ({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) => {
-    const breakpoints = useBreakpoint();
     return (
-        <Layout style={{ alignItems: "center" }}>
+        <Layout>
             <Content
                 style={{
-                    margin: breakpoints.xs ? "8px 8px" : "24px 16px",
-                    padding: breakpoints.xs ? 8 : 24,
-                    minHeight: 280,
+                    width: "100%",
                     maxWidth: 1440,
+                    margin: "0 auto",
                 }}
             >
                 {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Layout, Menu, type MenuProps, Spin, theme } from "antd";
+import { Layout, Menu, type MenuProps, Spin } from "antd";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -26,9 +26,6 @@ const SpaceSettingsLayout = ({
     const router = useRouter();
     const [collapsed, setCollapsed] = useState(false);
     const { isOwner, isLoading } = useIsSpaceOwner(slug);
-    const {
-        token: { colorBgContainer },
-    } = theme.useToken();
 
     const menuItems = useMemo(
         () => [
@@ -86,7 +83,6 @@ const SpaceSettingsLayout = ({
                 width={200}
                 collapsedWidth={64}
                 className={s.sider}
-                style={{ background: colorBgContainer }}
             >
                 <div className={s.siderInner}>
                     <Menu

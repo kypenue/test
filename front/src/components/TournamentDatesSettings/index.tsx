@@ -2,7 +2,7 @@ import { Col, DatePicker, Form, Row } from "antd";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { TournamentSchema } from "@/shared/validation/tournamentSchema";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 
 type PickerSide = "start" | "end";
@@ -101,236 +101,208 @@ const isDateDisabled = (current: Dayjs | null, min: Dayjs, max?: Dayjs) => {
     return false;
 };
 
+interface DateRangeFieldProps {
+    name: "registration_dates" | "tournament_dates";
+    label: string;
+    /** Минимально допустимая дата, если пользователь выбирает начало. */
+    baseMin: Dayjs;
+}
+
+/**
+ * Одно поле диапазона дат с временем.
+ *
+ * Ant Design в режиме showTime + needConfirm={false} не переключает ввод на
+ * «конец» после выбора начала: повторный клик по календарю снова меняет
+ * начало. Поэтому диапазон завершается вручную по onCalendarChange, когда
+ * активна сторона «конец». Так конец нельзя выбрать раньше начала, а начало
+ * не «съедает» уже выбранный конец.
+ */
+const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
+    const { control, formState, setValue } = useFormContext<TournamentSchema>();
+    const value = useWatch({ control, name }) as Dayjs[] | undefined;
+
+    const [pick, setPick] = useState<RangeValue>(null);
+    const pickRef = useRef<RangeValue>(null);
+    const [side, setSide] = useState<PickerSide>("start");
+    const sideRef = useRef<PickerSide>("start");
+    // После ручного завершения диапазона RangePicker может прислать свой
+    // onChange с «новым началом» — его нужно проигнорировать.
+    const suppressNextChangeRef = useRef(false);
+
+    const changeSide = (nextSide: PickerSide) => {
+        sideRef.current = nextSide;
+        setSide(nextSide);
+    };
+
+    const start =
+        pick?.[0] ?? ((value?.[0] as Dayjs | undefined) || undefined);
+    const end = pick?.[1] ?? ((value?.[1] as Dayjs | undefined) || undefined);
+
+    // Пока пользователь выбирает конец, минимальная дата — начало диапазона.
+    const min =
+        side === "end" && start && start.isAfter(baseMin) ? start : baseMin;
+    // Пока выбирается начало, нельзя уйти дальше уже выбранного конца.
+    const max = side === "start" ? end : undefined;
+
+    const resetPick = () => {
+        pickRef.current = null;
+        setPick(null);
+        changeSide("start");
+    };
+
+    const handleCalendarChange = (
+        dates: (Dayjs | null)[] | null,
+        _dateStrings: unknown,
+        info: { range?: PickerSide },
+    ) => {
+        suppressNextChangeRef.current = false;
+        const [first, second] = dates ?? [];
+        const pendingStart = pickRef.current?.[0] ?? undefined;
+
+        if (!first) {
+            resetPick();
+            return;
+        }
+
+        // Полный диапазон: форму обновит сам RangePicker.
+        if (second) {
+            resetPick();
+            return;
+        }
+
+        // Клик по концу диапазона. Из-за особенности RangePicker с временем
+        // он может прийти как «новое начало», поэтому завершаем диапазон сами.
+        if ((info.range === "end" || sideRef.current === "end") && pendingStart) {
+            const nextEnd = first.isBefore(pendingStart) ? pendingStart : first;
+            suppressNextChangeRef.current = true;
+            setValue(name, [pendingStart, nextEnd] as never, {
+                shouldDirty: true,
+                shouldValidate: true,
+            });
+            resetPick();
+            return;
+        }
+
+        // Выбираем начало: запоминаем его до выбора конца.
+        const nextPick: RangeValue = [first, null];
+        pickRef.current = nextPick;
+        setPick(nextPick);
+        changeSide("end");
+    };
+
+    // Ошибку показываем только после попытки отправить форму: клик по полю
+    // или по времени не должен сразу рисовать красную обводку.
+    const error =
+        formState.submitCount > 0
+            ? (formState.errors[name]?.message as string | undefined)
+            : undefined;
+
+    return (
+        <Col xs={24}>
+            <Controller
+                control={control}
+                name={name}
+                render={({ field }) => (
+                    <Form.Item
+                        label={label}
+                        layout={"vertical"}
+                        validateStatus={getFormStatus(error)}
+                        help={error}
+                    >
+                        <div
+                            onClickCapture={(event) => {
+                                // Клики по календарю (портал) тоже всплывают
+                                // сюда, но сторону меняет только само поле.
+                                // Фокус не слушаем: RangePicker после выбора
+                                // даты сам возвращает его в первое поле.
+                                if (
+                                    (event.target as HTMLElement)?.closest?.(
+                                        ".ant-picker-input",
+                                    )
+                                ) {
+                                    changeSide(getPickerSide(event.target));
+                                }
+                            }}
+                        >
+                            <DatePicker.RangePicker
+                                showTime
+                                needConfirm={false}
+                                size={"large"}
+                                style={{ width: "100%" }}
+                                {...field}
+                                value={
+                                    field.value
+                                        ? [field.value[0], field.value[1]]
+                                        : null
+                                }
+                                format={"D MMMM YYYY HH:mm:ss"}
+                                onChange={(dates) => {
+                                    if (suppressNextChangeRef.current) {
+                                        suppressNextChangeRef.current = false;
+                                        return;
+                                    }
+                                    field.onChange(dates);
+                                }}
+                                onCalendarChange={handleCalendarChange}
+                                onOpenChange={(open) => {
+                                    if (!open) {
+                                        resetPick();
+                                    }
+                                }}
+                                disabledDate={(current) =>
+                                    isDateDisabled(current, min, max)
+                                }
+                                disabledTime={(current) =>
+                                    getDisabledTimeBetween(current, min, max)
+                                }
+                            />
+                        </div>
+                    </Form.Item>
+                )}
+            />
+        </Col>
+    );
+};
+
 export const TournamentDatesSettings = () => {
-    const { control, trigger } = useFormContext<TournamentSchema>();
+    const { control } = useFormContext<TournamentSchema>();
     const registrationDates = useWatch({
         control,
         name: "registration_dates",
     }) as Dayjs[] | undefined;
-    const tournamentDates = useWatch({
-        control,
-        name: "tournament_dates",
-    }) as Dayjs[] | undefined;
 
-    // Частичный выбор (только начало) не попадает в форму, поэтому
-    // запоминаем его отдельно, чтобы ограничить вторую половину диапазона.
-    const [registrationPick, setRegistrationPick] = useState<RangeValue>(null);
-    const [registrationSide, setRegistrationSide] =
-        useState<PickerSide | null>(null);
-    const [tournamentPick, setTournamentPick] = useState<RangeValue>(null);
-    const [tournamentSide, setTournamentSide] =
-        useState<PickerSide | null>(null);
-
-    // Регистрация не может начаться в прошлом, а турнир — раньше, чем
-    // закончится регистрация. Ограничения продублированы в yup-схеме,
-    // чтобы ошибку нельзя было обойти вводом с клавиатуры.
     const now = dayjs();
-    const registrationStart = registrationDates?.[0] as Dayjs | undefined;
     const registrationEnd = registrationDates?.[1] as Dayjs | undefined;
-    const tournamentMinDate = registrationEnd ?? now;
-
-    const registrationRange =
-        registrationPick ??
-        ([registrationStart ?? null, registrationEnd ?? null] as RangeValue);
-    const effectiveRegistrationStart = registrationRange?.[0] ?? undefined;
-    const effectiveRegistrationEnd = registrationRange?.[1] ?? undefined;
-
-    const tournamentRange =
-        tournamentPick ??
-        ([
-            (tournamentDates?.[0] as Dayjs | undefined) ?? null,
-            (tournamentDates?.[1] as Dayjs | undefined) ?? null,
-        ] as RangeValue);
-    const effectiveTournamentStart = tournamentRange?.[0] ?? undefined;
-    const effectiveTournamentEnd = tournamentRange?.[1] ?? undefined;
-
-    const registrationMin =
-        registrationSide === "end" &&
-        effectiveRegistrationStart &&
-        effectiveRegistrationStart.isAfter(now)
-            ? effectiveRegistrationStart
+    // Турнир не может начаться раньше, чем закончится регистрация.
+    const tournamentBaseMin =
+        registrationEnd && registrationEnd.isAfter(now)
+            ? registrationEnd
             : now;
-    const registrationMax =
-        registrationSide === "start" ? effectiveRegistrationEnd : undefined;
-
-    const tournamentMin =
-        tournamentSide === "end" &&
-        effectiveTournamentStart &&
-        effectiveTournamentStart.isAfter(tournamentMinDate)
-            ? effectiveTournamentStart
-            : tournamentMinDate;
-    const tournamentMax =
-        tournamentSide === "start" ? effectiveTournamentEnd : undefined;
-
-    useEffect(() => {
-        if (registrationDates) {
-            trigger("registration_dates");
-            // Турнир не может начаться раньше нового окончания регистрации.
-            if (tournamentDates) {
-                trigger("tournament_dates");
-            }
-        }
-    }, [registrationDates]);
-
-    useEffect(() => {
-        if (tournamentDates) {
-            trigger("tournament_dates");
-        }
-    }, [tournamentDates]);
 
     return (
-        <Row gutter={[16, 16]}>
+        <Row gutter={[16, 16]} justify={"center"}>
             <Col xs={24}>
-                <Controller
-                    control={control}
-                    name={"registration_dates"}
-                    render={({ field, fieldState }) => (
-                        <Form.Item
+                {/* Поля дат держим компактными и по центру, как в макете. */}
+                <div
+                    style={{
+                        width: "100%",
+                        maxWidth: 480,
+                        margin: "0 auto",
+                    }}
+                >
+                    <Row gutter={[16, 16]}>
+                        <DateRangeField
+                            name={"registration_dates"}
                             label={"Даты регистрации"}
-                            layout={"vertical"}
-                            validateStatus={getFormStatus(
-                                fieldState?.error?.message,
-                            )}
-                            help={fieldState?.error?.message}
-                        >
-                            <div
-                                onFocusCapture={(event) =>
-                                    setRegistrationSide(
-                                        getPickerSide(event.target),
-                                    )
-                                }
-                                onClickCapture={(event) =>
-                                    setRegistrationSide(
-                                        getPickerSide(event.target),
-                                    )
-                                }
-                            >
-                                <DatePicker.RangePicker
-                                    showTime
-                                    needConfirm={false}
-                                    size={"large"}
-                                    style={{ width: "100%" }}
-                                    {...field}
-                                    value={
-                                        field.value
-                                            ? [field.value[0], field.value[1]]
-                                            : null
-                                    }
-                                    format={"D MMMM YYYY HH:mm:ss"}
-                                    onCalendarChange={(
-                                        dates,
-                                        _dateStrings,
-                                        info,
-                                    ) => {
-                                        setRegistrationPick(
-                                            dates as RangeValue,
-                                        );
-                                        setRegistrationSide(
-                                            info.range === "start"
-                                                ? "end"
-                                                : null,
-                                        );
-                                    }}
-                                    onOpenChange={(open) => {
-                                        if (!open) {
-                                            setRegistrationPick(null);
-                                            setRegistrationSide(null);
-                                        }
-                                    }}
-                                    disabledDate={(current) =>
-                                        isDateDisabled(
-                                            current,
-                                            registrationMin,
-                                            registrationMax,
-                                        )
-                                    }
-                                    disabledTime={(current) =>
-                                        getDisabledTimeBetween(
-                                            current,
-                                            registrationMin,
-                                            registrationMax,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </Form.Item>
-                    )}
-                />
-            </Col>
-            <Col xs={24}>
-                <Controller
-                    control={control}
-                    name={"tournament_dates"}
-                    render={({ field, fieldState }) => (
-                        <Form.Item
+                            baseMin={now}
+                        />
+                        <DateRangeField
+                            name={"tournament_dates"}
                             label={"Даты проведения турнира"}
-                            layout={"vertical"}
-                            validateStatus={getFormStatus(
-                                fieldState?.error?.message,
-                            )}
-                            help={fieldState?.error?.message}
-                        >
-                            <div
-                                onFocusCapture={(event) =>
-                                    setTournamentSide(
-                                        getPickerSide(event.target),
-                                    )
-                                }
-                                onClickCapture={(event) =>
-                                    setTournamentSide(
-                                        getPickerSide(event.target),
-                                    )
-                                }
-                            >
-                                <DatePicker.RangePicker
-                                    showTime
-                                    size={"large"}
-                                    needConfirm={false}
-                                    style={{ width: "100%" }}
-                                    {...field}
-                                    value={
-                                        field.value
-                                            ? [field.value[0], field.value[1]]
-                                            : null
-                                    }
-                                    format={"D MMMM YYYY HH:mm:ss"}
-                                    onCalendarChange={(
-                                        dates,
-                                        _dateStrings,
-                                        info,
-                                    ) => {
-                                        setTournamentPick(dates as RangeValue);
-                                        setTournamentSide(
-                                            info.range === "start"
-                                                ? "end"
-                                                : null,
-                                        );
-                                    }}
-                                    onOpenChange={(open) => {
-                                        if (!open) {
-                                            setTournamentPick(null);
-                                            setTournamentSide(null);
-                                        }
-                                    }}
-                                    disabledDate={(current) =>
-                                        isDateDisabled(
-                                            current,
-                                            tournamentMin,
-                                            tournamentMax,
-                                        )
-                                    }
-                                    disabledTime={(current) =>
-                                        getDisabledTimeBetween(
-                                            current,
-                                            tournamentMin,
-                                            tournamentMax,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </Form.Item>
-                    )}
-                />
+                            baseMin={tournamentBaseMin}
+                        />
+                    </Row>
+                </div>
             </Col>
         </Row>
     );

@@ -19,6 +19,7 @@ import dayjs from "dayjs";
 import { YandexMetricaProvider } from "next-yandex-metrica";
 import locale from "antd/locale/ru_RU";
 import { CookiesProvider, useCookies } from "react-cookie";
+import { usePathname } from "next/navigation";
 import { Notification } from "@/components/CookiesNotification";
 import Favicon from "@/components/Favicon";
 import { AuthCookieSync } from "@/components/AuthCookieSync";
@@ -33,6 +34,11 @@ export default function RootLayout({
 }>) {
     const [api, contextHolder] = notification.useNotification();
     const [cookies, setCookie] = useCookies(["cuply_policy"]);
+    const pathname = usePathname();
+
+    // Настройки турнира — служебный раздел на всю высоту окна без футера.
+    const isTournamentSettings =
+        /^\/tournaments\/[^/]+\/settings(\/|$)/.test(pathname ?? "");
 
     const isDev = process.env.NEXT_PUBLIC_APP_URL === "https://stage.cuply.pro";
 
@@ -116,7 +122,9 @@ export default function RootLayout({
                                                 >
                                                     {children}
                                                 </div>
-                                                <SiteFooter />
+                                                {!isTournamentSettings && (
+                                                    <SiteFooter />
+                                                )}
                                             </Layout>
                                         </Layout>
                                     </App>

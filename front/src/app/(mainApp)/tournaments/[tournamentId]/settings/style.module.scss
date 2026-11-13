@@ -1,23 +1,27 @@
 .settingsLayout {
     align-items: stretch;
+    /*
+     * Как меню профиля: карточка с отступами со всех четырёх сторон,
+     * скруглённая, на всю высоту окна под шапкой. Футер на служебных
+     * страницах не показываем (см. layout.tsx), прокручивается только
+     * содержимое справа.
+     */
+    height: calc(100vh - var(--cuply-header-height));
+    padding: 24px;
+    gap: 24px;
+    overflow: hidden;
 }
 
-/*
- * Настройки занимают ровно высоту окна: футер уезжает за нижний край,
- * а прокручивается только контент. Для «Описания» (редактор) оставляем
- * обычный поток — там футер должен быть виден.
- */
 .fill {
     height: calc(100vh - var(--cuply-header-height));
     overflow: hidden;
 }
 
-.fill .content {
-    overflow-y: auto;
-}
-
 .sider {
     position: relative;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 .sider :global(.ant-layout-sider-children) {
@@ -48,11 +52,18 @@
 
 .content {
     min-width: 0;
-    margin: 24px;
+    margin: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.fill .content {
+    overflow-y: auto;
 }
 
 @media (max-width: 991px) {
-    .content {
-        margin: 16px;
+    .settingsLayout {
+        padding: 16px;
+        gap: 16px;
     }
 }

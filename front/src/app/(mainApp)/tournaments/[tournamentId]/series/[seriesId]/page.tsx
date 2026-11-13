@@ -9,6 +9,7 @@ import { ComplaintsSeriesList } from "@/components/Complaints/ComplaintsSeriesLi
 import { useRoleInMatch } from "@/shared/hooks/useRoleInSeries";
 import { ParticipantsCard } from "@/components/ParticipantsCard";
 import { PreviousOpponentMatches } from "@/components/PreviousOpponentMatches";
+import s from "./style.module.scss";
 
 export interface SeriesPageProps {
     params: { tournamentId: string; seriesId: string };
@@ -48,42 +49,48 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
         router.back();
     };
     return (
-        <Row gutter={[16, 16]}>
-            <Col span={24}>
-                <TournamentPageHeader
-                    title={currentData?.name}
-                    onBack={handleBack}
-                />
-            </Col>
-            <Col span={24}>
+        <div className={s.page}>
+            <div className={s.pageContent}>
                 <Row gutter={[16, 16]}>
-                    <Col xs={24} md={16}>
-                        <SeriesList />
+                    <Col span={24}>
+                        <TournamentPageHeader
+                            title={currentData?.name}
+                            onBack={handleBack}
+                        />
                     </Col>
-                    <Col xs={24} md={8}>
+                    <Col span={24}>
                         <Row gutter={[16, 16]}>
-                            <Col span={24}>
-                                <ParticipantsCard params={params} />
+                            <Col xs={24} md={16}>
+                                <SeriesList />
                             </Col>
-                            <Col span={24}>
-                                <PreviousOpponentMatches params={params} />
+                            <Col xs={24} md={8}>
+                                <Row gutter={[16, 16]}>
+                                    <Col span={24}>
+                                        <ParticipantsCard params={params} />
+                                    </Col>
+                                    <Col span={24}>
+                                        <PreviousOpponentMatches
+                                            params={params}
+                                        />
+                                    </Col>
+                                    {canSeeComplaints && (
+                                        <Col span={24}>
+                                            <ComplaintsSeriesList
+                                                params={params}
+                                                isAdmin={isAdmin}
+                                            />
+                                        </Col>
+                                    )}
+                                </Row>
                             </Col>
-                            {canSeeComplaints && (
-                                <Col span={24}>
-                                    <ComplaintsSeriesList
-                                        params={params}
-                                        isAdmin={isAdmin}
-                                    />
-                                </Col>
-                            )}
                         </Row>
                     </Col>
+                    {/* <ContentCard title={"Оцените соперника"}>
+                        <RateCompetitor />
+                    </ContentCard> */}
                 </Row>
-            </Col>
-            {/* <ContentCard title={"Оцените соперника"}>
-                <RateCompetitor />
-            </ContentCard> */}
-        </Row>
+            </div>
+        </div>
     );
 };
 export default SeriesPage;

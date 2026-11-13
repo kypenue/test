@@ -9,6 +9,7 @@ import { ParticipantsModel } from "@/shared/types/models/Tournament";
 import { BiPencil } from "react-icons/bi";
 import { useDebounceValue } from "usehooks-ts";
 import { CloseOutlined } from "@ant-design/icons";
+import { useCloseOnScroll } from "@/shared/hooks/useCloseOnScroll";
 
 interface ParticipantTeamAssignmentProps {
     participant: ParticipantsModel;
@@ -25,8 +26,12 @@ export const ParticipantTeamAssignment = ({
 }: ParticipantTeamAssignmentProps) => {
     const params = useParams<{ tournamentId: string }>();
     const [isEditing, setIsEditing] = useState(false);
+    // Закрываем список команд при прокрутке, чтобы popup не наезжал на шапку.
+    const [isTeamSelectOpen, setIsTeamSelectOpen] = useState(false);
     const [search, setSearch] = useState("");
     const [debouncedSearch] = useDebounceValue(search, 400);
+
+    useCloseOnScroll(isTeamSelectOpen, () => setIsTeamSelectOpen(false));
 
     const { data: teams, isFetching } = useGetTournamentTeamsQuery({
         tournament_id: Number(params.tournamentId),
@@ -62,6 +67,8 @@ export const ParticipantTeamAssignment = ({
             >
                 <Select
                     showSearch
+                    open={isTeamSelectOpen}
+                    onDropdownVisibleChange={setIsTeamSelectOpen}
                     placeholder="Выберите команду"
                     style={{ maxWidth: 300, width: "50%" }}
                     onSearch={setSearch}
