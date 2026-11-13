@@ -1,5 +1,6 @@
 "use client";
-import { Layout } from "antd";
+import { Button, Layout } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import React from "react";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import {
@@ -28,6 +29,14 @@ const CommunityLayout = ({
 
     return (
         <Layout className={s.coverPage}>
+            <Button
+                href="/s"
+                icon={<ArrowLeftOutlined />}
+                size="large"
+                className={s.backButton}
+            >
+                Назад
+            </Button>
             {currentData && (
                 <>
                     <div

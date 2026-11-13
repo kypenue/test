@@ -1,6 +1,5 @@
 import { Avatar } from "@/components/Avatar";
-import { Button, Flex, Typography } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { Flex, Typography } from "antd";
 import {
     useGetCommunityByIdQuery,
     useUpdateCommunityMutation,
@@ -72,20 +71,11 @@ export const CommunityHeader = ({
                     >
                         {currentData?.title}
                     </Typography.Title>
-                    <Flex gap={12} wrap>
-                        <Button
-                            href="/s"
-                            icon={<ArrowLeftOutlined />}
-                            size="large"
-                        >
-                            Назад
-                        </Button>
-                        {isOwner && (
-                            <SettingsButton
-                                href={`/s/settings/${slug}/description`}
-                            />
-                        )}
-                    </Flex>
+                    {isOwner && (
+                        <SettingsButton
+                            href={`/s/settings/${slug}/description`}
+                        />
+                    )}
                 </div>
             </Flex>
         </div>

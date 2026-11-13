@@ -19,6 +19,23 @@
     }
 }
 
+.backButton {
+    /* !important — Ant Design задаёт .ant-btn { position: relative }. */
+    position: absolute !important;
+    top: 24px;
+    left: 24px;
+    z-index: 10;
+    width: auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .backButton {
+        top: 16px;
+        left: 16px;
+    }
+}
+
 .wrapper {
     padding-top: 25vh;
     margin: 24px auto;
