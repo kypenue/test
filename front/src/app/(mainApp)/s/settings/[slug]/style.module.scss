@@ -1,3 +1,59 @@
 .tag {
     white-space: break-spaces !important;
 }
+
+.settingsLayout {
+    align-items: stretch;
+}
+
+/*
+ * Настройки пространства, как и настройки турнира, занимают ровно высоту
+ * окна: футер уезжает за нижний край, прокручивается только контент.
+ */
+.fill {
+    height: calc(100vh - var(--cuply-header-height));
+    overflow: hidden;
+}
+
+.fill .content {
+    overflow-y: auto;
+}
+
+.sider {
+    position: relative;
+}
+
+.sider :global(.ant-layout-sider-children) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.siderInner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.menu {
+    flex: 1;
+    padding-top: 8px;
+    border-right: 0;
+    background: transparent;
+}
+
+.menu :global(.ant-menu-item .anticon) {
+    font-size: 14px;
+}
+
+.content {
+    min-width: 0;
+    margin: 24px;
+}
+
+@media (max-width: 991px) {
+    .content {
+        margin: 16px;
+    }
+}

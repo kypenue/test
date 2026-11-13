@@ -12,8 +12,8 @@ import s from "./style.module.scss";
 import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { API } from "@/shared/constants/api";
 import { useTournamentRole } from "@/shared/hooks/useTournamentRole";
-import Link from "next/link";
 import { CheckCircleIcon } from "@/components/CheckCircleIcon";
+import { SettingsButton } from "@/components/SettingsButton";
 
 require("dayjs/locale/ru");
 
@@ -174,19 +174,9 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                         >
                             {(isTournamentModerator ||
                                 isTournamentOrganizer) && (
-                                <Link
+                                <SettingsButton
                                     href={`/tournaments/${tournamentId}/settings`}
-                                    passHref
-                                    legacyBehavior
-                                >
-                                    <Button
-                                        type="text"
-                                        icon={"⚙️"}
-                                        size="large"
-                                    >
-                                        Настройки
-                                    </Button>
-                                </Link>
+                                />
                             )}
                             {/*{[1, 2, 3, 7].includes(currentData.lifecycle_status) && currentData.teams_used && (currentData.registration_status === 3 || isTournamentModerator || isTournamentOrganizer) && (*/}
                             {/*    <Link href={`/tournaments/${tournamentId}/auction`} passHref legacyBehavior>*/}

@@ -1,6 +1,11 @@
 .coverPage {
     position: relative;
-
+    /*
+     * Пространство занимает высоту окна под шапкой. Футер остаётся внизу
+     * документа, поэтому до него нужно докрутить страницу.
+     * !important нужен из-за .ant-layout { min-height: 0 } у Ant Design.
+     */
+    min-height: calc(100vh - var(--cuply-header-height)) !important;
 
     .cover {
         position: absolute;
