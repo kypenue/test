@@ -16,8 +16,31 @@
     margin-block: auto;
 }
 
+/* Левая подложка (шапка, счёт, видео) — на 10% уже. */
+.leftColumn {
+    width: 90%;
+    margin: 0 auto;
+}
+
+/* Правая подложка (участники и история) — на 5% уже. */
+.rightColumn {
+    width: 95%;
+    margin: 0 auto;
+}
+
+.leftInner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
 @media (max-width: 768px) {
     .page {
         padding: 16px 16px 180px;
+    }
+
+    .leftColumn,
+    .rightColumn {
+        width: 100%;
     }
 }

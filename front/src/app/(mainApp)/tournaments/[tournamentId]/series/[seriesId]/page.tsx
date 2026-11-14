@@ -53,44 +53,45 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
         <div className={s.page}>
             <div className={s.pageContent}>
                 <Row gutter={[16, 16]}>
-                    <Col span={24}>
-                        <TournamentPageHeader
-                            title={currentData?.name}
-                            onBack={handleBack}
-                        />
-                    </Col>
-                    <Col span={24}>
-                        {/* Единая подложка для всего контента страницы —
-                            такая же, как у блока счёта на странице матча. */}
-                        <ContentCard>
-                            <Row gutter={[16, 16]}>
-                                <Col xs={24} md={16}>
+                    <Col xs={24} md={16}>
+                        <div className={s.leftColumn}>
+                            {/* Первая подложка: название турнира, «Назад»,
+                                счёт и кнопка «Видео». */}
+                            <ContentCard>
+                                <div className={s.leftInner}>
+                                    <TournamentPageHeader
+                                        title={currentData?.name}
+                                        onBack={handleBack}
+                                    />
                                     <SeriesList />
-                                </Col>
-                                <Col xs={24} md={8}>
-                                    <Row gutter={[16, 16]}>
+                                </div>
+                            </ContentCard>
+                        </div>
+                    </Col>
+                    <Col xs={24} md={8}>
+                        <div className={s.rightColumn}>
+                            {/* Вторая подложка: участники и история. */}
+                            <ContentCard>
+                                <Row gutter={[16, 16]}>
+                                    <Col span={24}>
+                                        <ParticipantsCard params={params} />
+                                    </Col>
+                                    <Col span={24}>
+                                        <PreviousOpponentMatches
+                                            params={params}
+                                        />
+                                    </Col>
+                                    {canSeeComplaints && (
                                         <Col span={24}>
-                                            <ParticipantsCard
+                                            <ComplaintsSeriesList
                                                 params={params}
+                                                isAdmin={isAdmin}
                                             />
                                         </Col>
-                                        <Col span={24}>
-                                            <PreviousOpponentMatches
-                                                params={params}
-                                            />
-                                        </Col>
-                                        {canSeeComplaints && (
-                                            <Col span={24}>
-                                                <ComplaintsSeriesList
-                                                    params={params}
-                                                    isAdmin={isAdmin}
-                                                />
-                                            </Col>
-                                        )}
-                                    </Row>
-                                </Col>
-                            </Row>
-                        </ContentCard>
+                                    )}
+                                </Row>
+                            </ContentCard>
+                        </div>
                     </Col>
                     {/* <ContentCard title={"Оцените соперника"}>
                         <RateCompetitor />
