@@ -1,3 +1,5 @@
+"use client";
+
 import { Col, Row, Typography } from "antd";
 
 import s from "./style.module.scss";
