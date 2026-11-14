@@ -327,7 +327,10 @@ const Pricing = () => {
                     <h3 className="mb-3 heading-small">
                         Нужны особые условия?
                     </h3>
-                    <p className="text-secondary mb-3">
+                    <p
+                        className="text-secondary mb-3"
+                        style={{ fontSize: "1.125rem" }}
+                    >
                         Если у вас особые требования или большой турнир,
                         свяжитесь с нами для обсуждения индивидуальных условий
                     </p>
