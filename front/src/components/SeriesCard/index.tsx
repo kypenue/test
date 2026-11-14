@@ -1,5 +1,6 @@
 import s from "./SeriesCard.module.scss";
-import { Col, Row, Tooltip, Typography } from "antd";
+import { Button, Col, Row, Tooltip, Typography } from "antd";
+import { PlayCircleOutlined } from "@ant-design/icons";
 import { clsx } from "clsx";
 //import { SeriesMock } from "@/components/SeriesCard/mock";
 import { CompetitionScore } from "@/components/CompetitionScore";
@@ -52,6 +53,8 @@ export interface SeriesCardProps {
     tournamentId?: string;
     styles?: CSSProperties;
     showInitials?: boolean;
+    /** Кнопки «Видео» под карточкой (страница серии). */
+    videoFooter?: boolean;
 }
 
 export const SeriesCard = ({
@@ -74,6 +77,7 @@ export const SeriesCard = ({
     tournamentId: tournamentIdProp,
     styles,
     showInitials = false,
+    videoFooter = false,
 }: SeriesCardProps) => {
     const { tournamentId } = useParams<{ tournamentId: string }>();
     const { xs, sm, md } = useBreakpoint();
@@ -116,6 +120,13 @@ export const SeriesCard = ({
 
     const match = `игра ${isNumber(index) ? `#${index + 1}` : ""}`;
 
+    const homeVideoLink = _.isObject(homePlayerMatchResult)
+        ? homePlayerMatchResult?.video_link
+        : "";
+    const guestVideoLink = _.isObject(guestPlayerMatchResult)
+        ? guestPlayerMatchResult?.video_link
+        : "";
+
     const isSingleMatch = Array.isArray(matches) && matches.length === 1;
 
     const isStatusShown = status || isSingleMatch;
@@ -129,11 +140,12 @@ export const SeriesCard = ({
     // );
 
     return (
-        <div
-            className={clsx(s.card, { [s.disabled]: disabled })}
-            style={styles}
-            data-card
-        >
+        <div className={s.cardShell}>
+            <div
+                className={clsx(s.card, { [s.disabled]: disabled })}
+                style={styles}
+                data-card
+            >
             <Row className={s.heading} justify={"space-between"}>
                 <Col>
                     <Typography.Text className={s.matchLabel}>
@@ -186,9 +198,7 @@ export const SeriesCard = ({
                             playerAccount={homePlayerAccount}
                             isFullView={isFullView}
                             videoLink={
-                                _.isObject(homePlayerMatchResult)
-                                    ? homePlayerMatchResult?.video_link
-                                    : ""
+                                videoFooter ? undefined : homeVideoLink
                             }
                             showInitials={showInitials}
                         />
@@ -229,9 +239,7 @@ export const SeriesCard = ({
                             isFullView={isFullView}
                             align={"right"}
                             videoLink={
-                                _.isObject(guestPlayerMatchResult)
-                                    ? guestPlayerMatchResult?.video_link
-                                    : ""
+                                videoFooter ? undefined : guestVideoLink
                             }
                             showInitials={showInitials}
                         />
@@ -249,6 +257,35 @@ export const SeriesCard = ({
                     )}
                 </Col>
             </Row>
+            </div>
+            {videoFooter && (homeVideoLink || guestVideoLink) && (
+                <div className={s.videoFooter}>
+                    {homeVideoLink && (
+                        <Button
+                            className={s.videoButton}
+                            size={"small"}
+                            icon={<PlayCircleOutlined />}
+                            href={homeVideoLink}
+                            target={"_blank"}
+                            rel={"noopener noreferrer"}
+                        >
+                            Видео
+                        </Button>
+                    )}
+                    {guestVideoLink && (
+                        <Button
+                            className={s.videoButton}
+                            size={"small"}
+                            icon={<PlayCircleOutlined />}
+                            href={guestVideoLink}
+                            target={"_blank"}
+                            rel={"noopener noreferrer"}
+                        >
+                            Видео
+                        </Button>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

@@ -4,12 +4,15 @@
 }
 
 .avatar {
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
     color: inherit !important;
     text-decoration: none !important;
-    flex: 1 !important;
+    /* Ссылка только на аватарке и нике: остальная площадь заголовка
+       Collapse должна раскрывать/сворачивать список матчей. */
+    flex: 0 1 auto !important;
+    width: fit-content !important;
 }
 
 .matchesList {

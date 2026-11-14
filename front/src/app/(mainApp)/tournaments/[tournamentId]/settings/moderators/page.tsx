@@ -168,12 +168,10 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
         [creatorUsersData?.payload, tournament?.creator?.id],
     );
 
-    // Смену создателя оставляем только у самой высокой роли:
-    // системный администратор (все права) или текущий создатель турнира.
+    // Смену создателя оставляем только у самой высокой роли — системный
+    // администратор (все права). Текущему создателю тоже недоступна.
     const canTransferCreator =
-        isSystemAdmin ||
-        !!currentUser?.is_superuser ||
-        tournament?.creator?.id === currentUser?.id;
+        isSystemAdmin || !!currentUser?.is_superuser;
 
     const addPendingUser = (user: UserModel) => {
         setPendingUsers((members) => [...members, user]);

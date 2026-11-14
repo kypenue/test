@@ -160,13 +160,13 @@ export const tournamentSchema = yup
             )
             .test(
                 "registration-dates-order",
-                "Дата окончания регистрации должна быть позже даты начала минимум на 1 минуту",
+                "Дата окончания регистрации не может быть раньше даты начала",
                 (value) => {
                     const [start, end] = value ?? [];
                     if (!start || !end) {
                         return true;
                     }
-                    return !end.isBefore(start.add(1, "minute"));
+                    return !end.isBefore(start);
                 },
             ),
         tournament_dates: yup
@@ -203,13 +203,13 @@ export const tournamentSchema = yup
             )
             .test(
                 "tournament-dates-order",
-                "Дата окончания турнира должна быть позже даты начала минимум на 1 минуту",
+                "Дата окончания турнира не может быть раньше даты начала",
                 (value) => {
                     const [start, end] = value ?? [];
                     if (!start || !end) {
                         return true;
                     }
-                    return !end.isBefore(start.add(1, "minute"));
+                    return !end.isBefore(start);
                 },
             ),
     })

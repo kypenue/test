@@ -1,3 +1,7 @@
+.cardShell {
+    width: 100%;
+}
+
 .card {
     background-color: #22195A;
     border-radius: 8px;
@@ -261,6 +265,18 @@ a:has(.small.disabled) {
     display: block;
     height: 24px;
     margin-top: 6px;
+}
+
+/* Кнопки «Видео» под карточкой (страница серии), выровнены вправо. */
+.videoFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.videoFooter .videoButton {
+    margin-top: 0;
 }
 
 .videoButton :global(.anticon) {

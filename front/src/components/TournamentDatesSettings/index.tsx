@@ -2,7 +2,7 @@ import { Col, DatePicker, Form, Row } from "antd";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { TournamentSchema } from "@/shared/validation/tournamentSchema";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import dayjs, { Dayjs } from "dayjs";
 
 type PickerSide = "start" | "end";
@@ -119,39 +119,18 @@ interface DateRangeFieldProps {
  */
 const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
     const { control, formState, setValue } = useFormContext<TournamentSchema>();
-    const value = useWatch({ control, name }) as Dayjs[] | undefined;
 
-    const [pick, setPick] = useState<RangeValue>(null);
     const pickRef = useRef<RangeValue>(null);
-    const [side, setSide] = useState<PickerSide>("start");
+    // Сторону (начало/конец) запоминаем только для ручного завершения
+    // диапазона: время конца больше не ограничиваем временем начала.
     const sideRef = useRef<PickerSide>("start");
     // После ручного завершения диапазона RangePicker может прислать свой
     // onChange с «новым началом» — его нужно проигнорировать.
     const suppressNextChangeRef = useRef(false);
 
-    const changeSide = (nextSide: PickerSide) => {
-        sideRef.current = nextSide;
-        setSide(nextSide);
-    };
-
-    const start =
-        pick?.[0] ?? ((value?.[0] as Dayjs | undefined) || undefined);
-    const end = pick?.[1] ?? ((value?.[1] as Dayjs | undefined) || undefined);
-
-    // Конец диапазона должен быть минимум на минуту позже начала: ровно
-    // то же время выбирать нельзя, иначе RangePicker снова блокирует
-    // выбор и получается диапазон «секунда в секунду».
-    const minEnd = start ? start.add(1, "minute") : baseMin;
-    const min = side === "end" ? minEnd : baseMin;
-    // Пока выбирается начало, нельзя уйти дальше уже выбранного конца
-    // (с тем же минутным запасом).
-    const max =
-        side === "start" && end ? end.subtract(1, "minute") : undefined;
-
     const resetPick = () => {
         pickRef.current = null;
-        setPick(null);
-        changeSide("start");
+        sideRef.current = "start";
     };
 
     const handleCalendarChange = (
@@ -177,10 +156,10 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
         // Клик по концу диапазона. Из-за особенности RangePicker с временем
         // он может прийти как «новое начало», поэтому завершаем диапазон сами.
         if ((info.range === "end" || sideRef.current === "end") && pendingStart) {
-            const minEnd = pendingStart.add(1, "minute");
-            const nextEnd = first.isBefore(minEnd) ? minEnd : first;
+            // Конец не подрезаем: если он раньше начала, пользователь
+            // увидит ошибку валидации, а не молча изменённое значение.
             suppressNextChangeRef.current = true;
-            setValue(name, [pendingStart, nextEnd] as never, {
+            setValue(name, [pendingStart, first] as never, {
                 shouldDirty: true,
                 shouldValidate: true,
             });
@@ -189,10 +168,8 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
         }
 
         // Выбираем начало: запоминаем его до выбора конца.
-        const nextPick: RangeValue = [first, null];
-        pickRef.current = nextPick;
-        setPick(nextPick);
-        changeSide("end");
+        pickRef.current = [first, null];
+        sideRef.current = "end";
     };
 
     // Ошибку показываем только после попытки отправить форму: клик по полю
@@ -225,7 +202,9 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
                                         ".ant-picker-input",
                                     )
                                 ) {
-                                    changeSide(getPickerSide(event.target));
+                                    sideRef.current = getPickerSide(
+                                        event.target,
+                                    );
                                 }
                             }}
                         >
@@ -255,10 +234,10 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
                                     }
                                 }}
                                 disabledDate={(current) =>
-                                    isDateDisabled(current, min, max)
+                                    isDateDisabled(current, baseMin)
                                 }
                                 disabledTime={(current) =>
-                                    getDisabledTimeBetween(current, min, max)
+                                    getDisabledTimeBetween(current, baseMin)
                                 }
                             />
                         </div>

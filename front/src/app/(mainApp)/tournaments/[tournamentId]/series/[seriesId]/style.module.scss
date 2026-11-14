@@ -16,8 +16,25 @@
     margin-block: auto;
 }
 
+/* Левая колонка с карточкой счёта — на 10% уже (по 5% с боков). */
+.leftColumn {
+    width: 90%;
+    margin: 0 auto;
+}
+
+/* Правая колонка (участники, история, жалобы) — на 5% уже. */
+.rightColumn {
+    width: 95%;
+    margin: 0 auto;
+}
+
 @media (max-width: 768px) {
     .page {
         padding: 16px 16px 216px;
+    }
+
+    .leftColumn,
+    .rightColumn {
+        width: 100%;
     }
 }
