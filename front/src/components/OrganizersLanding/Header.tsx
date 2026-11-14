@@ -33,7 +33,7 @@ const Header = () => {
 
     const navLinks = [
         { title: "Возможности", href: "#features" },
-        { title: "Этапы турниров", href: "#stages" },
+        { title: "Форматы турниров", href: "#stages" },
         { title: "Тарифы", href: "#pricing" },
         { title: "FAQ", href: "#faq" },
         { title: "Контакты", href: "#contact" },

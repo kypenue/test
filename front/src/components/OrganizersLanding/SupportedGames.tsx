@@ -18,6 +18,16 @@ const SupportedGames = () => {
       name: "EA FC 25",
       logo: "/organizersLanding/eafc25.png",
     },
+    {
+      id: "eafc26",
+      name: "EA FC 26",
+      logo: "/organizersLanding/eafc26.png",
+    },
+    {
+      id: "eafc27",
+      name: "EA FC 27",
+      logo: "/organizersLanding/eafc27.png",
+    },
   ];
 
   return (

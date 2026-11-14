@@ -138,7 +138,9 @@
     color: var(--text-primary);
     padding: 0.75rem 1rem;
     border-radius: 0.375rem;
-    margin-bottom: 1rem;
+    /* Ошибка валидации должна прилегать к своему полю: отступ снизу
+       переносим на расстояние после текста ошибки. */
+    margin-bottom: 4px;
     transition: all 0.3s;
     
     &:focus {

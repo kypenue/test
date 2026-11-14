@@ -222,7 +222,7 @@ const Contact = () => {
                                     className="contact__form-input"
                                 >
                                     <Input
-                                        placeholder="Ваше имя *"
+                                        placeholder="Ваше имя*"
                                         size="large"
                                         className="form-control"
                                     />
@@ -253,10 +253,17 @@ const Contact = () => {
 
                                 <Form.Item
                                     name="tg_login"
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message:
+                                                "Пожалуйста, введите ваш Telegram",
+                                        },
+                                    ]}
                                     className="contact__form-input"
                                 >
                                     <Input
-                                        placeholder="Ваш telegram"
+                                        placeholder="Ваш Telegram*"
                                         size="large"
                                         className="form-control"
                                     />
@@ -274,7 +281,7 @@ const Contact = () => {
                                     className="contact__form-input"
                                 >
                                     <Input.TextArea
-                                        placeholder="Ваше сообщение *"
+                                        placeholder="Ваше сообщение*"
                                         rows={5}
                                         className="form-control"
                                     />
