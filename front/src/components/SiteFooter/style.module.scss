@@ -1,6 +1,6 @@
 .footer {
     margin-top: auto;
-    padding: 12px 0 12px;
+    padding: 12px 0 9px;
     /* Цвет как был до редизайна — тот же, что у шапки */
     background: var(--cuply-header-bg);
     color: var(--cuply-header-text);
@@ -9,7 +9,7 @@
     --footer-muted: rgba(227, 233, 245, 0.72);
 
     @media (min-width: 992px) {
-        padding: 16px 0 15px;
+        padding: 16px 0 12px;
     }
 }
 
@@ -119,7 +119,7 @@
  * Лого + копирайт + соцсети одной центрированной строкой.
  * margin-top подобран так, чтобы строка стояла ровно посередине между
  * разделительной чертой и нижней границей футера
- * (снизу — такой же отступ: 12px на мобилке, 15px на десктопе).
+ * (снизу — такой же отступ: 9px на мобилке, 12px на десктопе).
  */
 .bottomRow {
     display: flex;
@@ -127,10 +127,10 @@
     align-items: center;
     justify-content: center;
     gap: 8px 10px;
-    margin-top: 6px;
+    margin-top: 3px;
 
     @media (min-width: 992px) {
-        margin-top: 7.5px;
+        margin-top: 4.5px;
     }
 }
 
