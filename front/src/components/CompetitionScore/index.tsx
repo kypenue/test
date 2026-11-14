@@ -113,13 +113,20 @@ export const CompetitionScore = ({
                     </Col>
                 </Row>
             </Col>
-            {isFillLinkAvailable && (
-                <Col span={24}>
+            {/*
+             * Место под «Заполнить» резервируем всегда: иначе в режиме
+             * редактирования счёта колонка ниже, и ники игроков стоят не
+             * на том же уровне, что в просмотре.
+             */}
+            <Col span={24} className={s.actions}>
+                {isFillLinkAvailable ? (
                     <Button type={"link"} href={href} block>
                         Заполнить
                     </Button>
-                </Col>
-            )}
+                ) : (
+                    <span className={s.actionsPlaceholder} aria-hidden />
+                )}
+            </Col>
         </Row>
     );
 };

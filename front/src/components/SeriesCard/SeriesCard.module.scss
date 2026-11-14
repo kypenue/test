@@ -160,6 +160,11 @@ a:has(.small.disabled) {
     min-width: 0;
 }
 
+/* Правый игрок зеркалится: блок прижат к правому краю карточки. */
+.userCardRight {
+    justify-content: flex-end;
+}
+
 /* На узких экранах логотип команды встаёт над ником. */
 .userCard.column {
     flex-direction: column;
@@ -178,6 +183,11 @@ a:has(.small.disabled) {
     min-width: 0;
 }
 
+.playerInfoRight {
+    align-items: flex-end;
+    text-align: right;
+}
+
 /* Верхняя строка — ник на сайте. */
 .siteNick {
     display: block;
@@ -192,6 +202,9 @@ a:has(.small.disabled) {
 }
 
 .siteNick:hover {
+    /* Ant Design красит a:hover в синий — на тёмной карточке это почти
+       сливается с фоном. У ссылки на аккаунт оставляем белый цвет. */
+    color: #fff !important;
     text-decoration: underline;
 }
 
@@ -234,7 +247,45 @@ a:has(.small.disabled) {
 }
 
 .videoButton {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px;
     margin-top: 6px;
+    line-height: 1 !important;
+}
+
+/* Резерв под отсутствующую кнопку «Видео» — чтобы блоки игроков были
+ * одинаковой высоты и ники стояли на одном уровне. */
+.videoPlaceholder {
+    display: block;
+    height: 24px;
+    margin-top: 6px;
+}
+
+.videoButton :global(.anticon) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+}
+
+/* Подпись «игра #N» — заметнее, чем прежние 60% прозрачности. */
+.matchLabel {
+    color: rgba(255, 255, 255, 0.8) !important;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+}
+
+.matchLabel a {
+    color: inherit !important;
+}
+
+.matchLabel a:hover {
+    color: #fff !important;
+    text-decoration: underline;
 }
 
 .userLink {

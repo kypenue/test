@@ -34,7 +34,12 @@ export const TournamentSeries = () => {
     const pathname = usePathname();
 
     const { tournamentId } = useParams<{ tournamentId: string }>();
-    const [currentRound, setCurrentRound] = useState<string>("");
+    // Выбранный раунд храним в URL: после перехода в матч и нажатия
+    // «Назад» турнирная сетка должна открыться на том же раунде, а не
+    // на последнем активном.
+    const [currentRound, setCurrentRound] = useState<string>(
+        searchParams.get("round") ?? "",
+    );
 
     const [activeTab, setActiveTab] = useState("rounds");
 
@@ -63,44 +68,74 @@ export const TournamentSeries = () => {
         }
     };
 
-    const rounds = useMemo(() => {
+    const stageRounds = useMemo(() => {
         if (!currentStage) {
             return [];
         }
+        return (
+            currentStage[stagesKeyMapper[currentStage.stage_type]]?.rounds ?? []
+        );
+    }, [currentStage]);
 
-        if (currentStage[stagesKeyMapper[currentStage.stage_type]]) {
-            const rounds =
-                currentStage[stagesKeyMapper[currentStage.stage_type]]?.rounds;
-
-            if (rounds?.length) {
-                const activeRound = rounds?.find((item) =>
-                    [
-                        SWISS_ROUND_STATUSES.WAITING_FOR_DRAW,
-                        SWISS_ROUND_STATUSES.DRAW_STARTED,
-                        SWISS_ROUND_STATUSES.WAITING_FOR_START,
-                        SWISS_ROUND_STATUSES.ROUND_STARTED,
-                        //@ts-ignore
-                    ].includes(item.status),
-                );
-                if (activeRound) {
-                    setCurrentRound(activeRound?.id);
-                } else {
-                    setCurrentRound(
-                        Array.isArray(rounds) && rounds?.length > 0
-                            ? rounds[rounds?.length - 1].id
-                            : "",
-                    );
-                }
-            }
-            return rounds?.map((item) => ({
+    const rounds = useMemo(
+        () =>
+            stageRounds.map((item) => ({
                 label: `Раунд ${item.round_number}`,
                 value: item.id,
                 disabled:
                     item.status === SWISS_ROUND_STATUSES["ROUND_NOT_STARTED"],
-            }));
+            })),
+        [stageRounds],
+    );
+
+    // Раунд по умолчанию: активный, иначе последний.
+    const defaultRound = useMemo(() => {
+        if (!stageRounds.length) {
+            return "";
         }
-        return [];
-    }, [currentStage]);
+        const activeRound = stageRounds.find((item) =>
+            (
+                [
+                    SWISS_ROUND_STATUSES.WAITING_FOR_DRAW,
+                    SWISS_ROUND_STATUSES.DRAW_STARTED,
+                    SWISS_ROUND_STATUSES.WAITING_FOR_START,
+                    SWISS_ROUND_STATUSES.ROUND_STARTED,
+                ] as string[]
+            ).includes(item.status),
+        );
+        return activeRound?.id ?? stageRounds[stageRounds.length - 1].id;
+    }, [stageRounds]);
+
+    const handleRoundChange = (value: string) => {
+        setCurrentRound(value);
+        const qs = createQueryString("round", value, searchParams);
+        // replace, а не push: выбор раунда не должен добавлять запись в
+        // историю, иначе «Назад» из матча вернёт не туда.
+        router.replace(pathname + "?" + qs);
+    };
+
+    // Держим состояние в соответствии с адресной строкой: браузерные
+    // «Назад/Вперёд» возвращают тот раунд, который был открыт.
+    useEffect(() => {
+        const roundFromUrl = searchParams.get("round") ?? "";
+        if (roundFromUrl && roundFromUrl !== currentRound) {
+            setCurrentRound(roundFromUrl);
+        }
+    }, [searchParams]);
+
+    // Если в URL устаревший/чужой раунд (например, после смены этапа) —
+    // подставляем активный. Валидный выбор пользователя не трогаем.
+    useEffect(() => {
+        if (!rounds.length) {
+            return;
+        }
+        if (rounds.some((round) => round.value === currentRound)) {
+            return;
+        }
+        if (defaultRound) {
+            handleRoundChange(defaultRound);
+        }
+    }, [rounds, currentRound, defaultRound]);
 
     const handleTabChange = (tab: string) => {
         setActiveTab(tab);
@@ -206,7 +241,7 @@ export const TournamentSeries = () => {
                         activeTab={activeTab}
                         currentStageId={currentStageId}
                         currentRound={currentRound}
-                        setCurrentRound={setCurrentRound}
+                        setCurrentRound={handleRoundChange}
                         rounds={rounds}
                     />
                 )}
@@ -229,7 +264,7 @@ export const TournamentSeries = () => {
                                                 width: "100%",
                                             }}
                                             value={currentRound}
-                                            onChange={setCurrentRound}
+                                            onChange={handleRoundChange}
                                             options={rounds}
                                         />
                                     )}

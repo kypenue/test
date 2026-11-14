@@ -1,10 +1,10 @@
 "use client";
-import { Avatar, Button, Col, Divider, Layout, Menu, Row } from "antd";
+import { Button, Col, Divider, Layout, Menu, Row } from "antd";
 import React, { useEffect, useState } from "react";
 import { useSelectedMenu } from "@/shared/hooks/useSelectedMenu";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
-import { userMock } from "@/shared/constants/userMock";
+import { UserAvatar } from "@/components/UserAvatar";
 import s from "./style.module.scss";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { profileMenuItemsUtil } from "@/components/HeaderMenu";
@@ -40,11 +40,7 @@ const PanelMenu = () => {
                         gutter={8}
                     >
                         <Col>
-                            <Avatar
-                                shape="square"
-                                size="large"
-                                icon={<img src={userMock.avatar} />}
-                            />
+                            <UserAvatar photo={user?.photo_url} size={44} />
                         </Col>
                         <Col>
                             <strong>{user?.username}</strong>

@@ -7,8 +7,8 @@
      * содержимое справа.
      */
     height: calc(100vh - var(--cuply-header-height));
-    padding: 24px;
-    gap: 24px;
+    padding: clamp(16px, 2vw, 24px);
+    gap: clamp(16px, 2vw, 24px);
     overflow: hidden;
 }
 
@@ -21,7 +21,8 @@
     position: relative;
     height: 100%;
     border-radius: 12px;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .sider :global(.ant-layout-sider-children) {

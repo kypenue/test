@@ -138,11 +138,15 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
         pick?.[0] ?? ((value?.[0] as Dayjs | undefined) || undefined);
     const end = pick?.[1] ?? ((value?.[1] as Dayjs | undefined) || undefined);
 
-    // Пока пользователь выбирает конец, минимальная дата — начало диапазона.
-    const min =
-        side === "end" && start && start.isAfter(baseMin) ? start : baseMin;
-    // Пока выбирается начало, нельзя уйти дальше уже выбранного конца.
-    const max = side === "start" ? end : undefined;
+    // Конец диапазона должен быть минимум на минуту позже начала: ровно
+    // то же время выбирать нельзя, иначе RangePicker снова блокирует
+    // выбор и получается диапазон «секунда в секунду».
+    const minEnd = start ? start.add(1, "minute") : baseMin;
+    const min = side === "end" ? minEnd : baseMin;
+    // Пока выбирается начало, нельзя уйти дальше уже выбранного конца
+    // (с тем же минутным запасом).
+    const max =
+        side === "start" && end ? end.subtract(1, "minute") : undefined;
 
     const resetPick = () => {
         pickRef.current = null;
@@ -173,7 +177,8 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
         // Клик по концу диапазона. Из-за особенности RangePicker с временем
         // он может прийти как «новое начало», поэтому завершаем диапазон сами.
         if ((info.range === "end" || sideRef.current === "end") && pendingStart) {
-            const nextEnd = first.isBefore(pendingStart) ? pendingStart : first;
+            const minEnd = pendingStart.add(1, "minute");
+            const nextEnd = first.isBefore(minEnd) ? minEnd : first;
             suppressNextChangeRef.current = true;
             setValue(name, [pendingStart, nextEnd] as never, {
                 shouldDirty: true,

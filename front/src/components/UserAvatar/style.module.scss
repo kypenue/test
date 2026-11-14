@@ -1,0 +1,9 @@
+.avatar {
+    flex: 0 0 auto;
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #b9beec !important;
+}
+
+.avatar :global(.anticon) {
+    color: #b9beec;
+}

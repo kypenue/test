@@ -91,11 +91,19 @@ export const SeriesCard = ({
         guestPlayerAccount,
     );
 
-    const { isAdmin, isTournamentOrganizer, isTournamentModerator } =
-        useRoleInMatch({
-            homePlayerId: homePlayerAccount?.id ?? 0,
-            guestPlayerId: guestPlayerAccount?.id,
-        });
+    const {
+        isHomePlayer,
+        isGuestPlayer,
+        isAdmin,
+        isTournamentOrganizer,
+        isTournamentModerator,
+    } = useRoleInMatch({
+        // Сравниваем именно пользователей, а не id игровых аккаунтов.
+        homePlayerId: homePlayerAccount?.user?.id ?? 0,
+        guestPlayerId: guestPlayerAccount?.user?.id,
+    });
+
+    const isPlayer = isHomePlayer || isGuestPlayer;
 
     const getScore = useMemo(() => {
         return getSeriesScore(
@@ -128,7 +136,7 @@ export const SeriesCard = ({
         >
             <Row className={s.heading} justify={"space-between"}>
                 <Col>
-                    <Typography.Text style={{ opacity: 0.6 }}>
+                    <Typography.Text className={s.matchLabel}>
                         {type === "series" ? (
                             "серия"
                         ) : href ? (
@@ -197,10 +205,10 @@ export const SeriesCard = ({
                         href={href}
                         isDisabled={!isScoreEditable}
                         isAllowedToWriteScore={
-                            (isAllowedToWriteScore(
-                                isNumber(status) ? status : 8,
-                            ) &&
-                                isFullView &&
+                            (isPlayer &&
+                                isAllowedToWriteScore(
+                                    isNumber(status) ? status : 8,
+                                ) &&
                                 tournamentData &&
                                 tournamentData.lifecycle_status < 5) ||
                             isAdmin ||
@@ -219,6 +227,7 @@ export const SeriesCard = ({
                             isMobile={isMobile}
                             playerAccount={guestPlayerAccount}
                             isFullView={isFullView}
+                            align={"right"}
                             videoLink={
                                 _.isObject(guestPlayerMatchResult)
                                     ? guestPlayerMatchResult?.video_link

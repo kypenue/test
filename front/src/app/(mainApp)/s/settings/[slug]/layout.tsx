@@ -80,12 +80,13 @@ const SpaceSettingsLayout = ({
                 collapsed={collapsed}
                 onCollapse={setCollapsed}
                 trigger={null}
-                width={200}
+                width={220}
                 collapsedWidth={64}
                 className={s.sider}
             >
                 <div className={s.siderInner}>
                     <Menu
+                        theme="dark"
                         mode="inline"
                         defaultSelectedKeys={[MANAGEMENT_KEY]}
                         selectedKeys={[MANAGEMENT_KEY]}

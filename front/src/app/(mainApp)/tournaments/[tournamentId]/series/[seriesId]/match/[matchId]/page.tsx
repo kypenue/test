@@ -28,6 +28,7 @@ import { isAllowedToWriteScore } from "@/shared/lib/isAllowedToWriteScore";
 import { useRoleInMatch } from "@/shared/hooks/useRoleInSeries";
 import { ComplaintsForm } from "@/components/Complaints/ComplaintsForm";
 import { ComplaintsMatchList } from "@/components/Complaints/ComplaintsMatchList";
+import { useGetComplaintsByMatchQuery } from "@/services/Complaints/complaints";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useRouter } from "next/navigation";
@@ -66,13 +67,27 @@ const MatchPage = ({ params }: MatchPageProps) => {
         });
 
     const isPlayer = isHomePlayer || isGuestPlayer;
-    // Вносить результат может организатор/модератор, а игрок — только пока
-    // матч не завершён. Иначе игрок видел форму на уже подтверждённой игре.
+    // Вносить результат может создатель/организатор/модератор турнира
+    // (и системный администратор с полными правами), а игрок — только
+    // пока матч не завершён.
+    const canManageScore = isTournamentManagementAvailable;
     const canWriteScore =
         !!match &&
-        (isTournamentManagementAvailable ||
-            (isPlayer && isAllowedToWriteScore(match.status)));
-    const showComplaintsPanel = isPlayer || isTournamentManagementAvailable;
+        (canManageScore || (isPlayer && isAllowedToWriteScore(match.status)));
+
+    // Панель жалоб нужна, только если жалобы реально есть, либо игроку —
+    // чтобы он мог подать жалобу. Иначе не держим пустую колонку и
+    // центрируем карточку матча.
+    const canSeeComplaints = isPlayer || canManageScore;
+    const { currentData: matchComplaints } = useGetComplaintsByMatchQuery(
+        { ...params },
+        { skip: !canSeeComplaints },
+    );
+    const hasComplaints = !!matchComplaints?.some(
+        (complaint) => complaint.status !== 4,
+    );
+    const showComplaintsPanel =
+        canSeeComplaints && (hasComplaints || isPlayer);
 
     const openNotification = () => {
         api.open({

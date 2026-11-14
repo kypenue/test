@@ -19,6 +19,8 @@ export interface SeriesCardTeamProps {
     videoLink?: string;
     /** Оставлен для совместимости: имя и фамилия теперь показываются всегда. */
     showInitials?: boolean;
+    /** Сторона карточки: левый игрок — слева, правый — зеркально справа. */
+    align?: "left" | "right";
 }
 
 const getTelegramHref = (login?: string | null) => {
@@ -30,8 +32,9 @@ const getTelegramHref = (login?: string | null) => {
 
 /**
  * Карточка игрока: сверху ник на сайте, посередине игровой аккаунт,
- * снизу имя и фамилия. Кнопка «Видео» оформлена как обычная кнопка
- * Ant Design (как «Назад» на странице пространства).
+ * снизу имя и фамилия. Для правого игрока блок зеркалится, чтобы ники
+ * стояли симметрично относительно счёта. Кнопка «Видео» оформлена как
+ * обычная кнопка Ant Design (как «Назад» на странице пространства).
  */
 export const SeriesCardTeamLeft = ({
     isMobile,
@@ -39,29 +42,37 @@ export const SeriesCardTeamLeft = ({
     team,
     isFullView,
     videoLink,
+    align = "left",
 }: SeriesCardTeamProps) => {
     const user = playerAccount.user;
     const fullName = [user.name, user.surname].filter(Boolean).join(" ");
     const telegramHref = getTelegramHref(user.tg_login);
+    const isRight = align === "right" && !isMobile;
+
+    const logo = (team || playerAccount.team) && (
+        <div className={s.teamLogo}>
+            <TeamLogo
+                size={60}
+                team={playerAccount.team ? playerAccount.team : team!}
+            />
+        </div>
+    );
 
     return (
-        <div className={clsx(s.userCard, { [s.column]: isMobile })}>
-            {(team || playerAccount.team) && (
-                <div className={s.teamLogo}>
-                    <TeamLogo
-                        size={60}
-                        team={playerAccount.team ? playerAccount.team : team!}
-                    />
-                </div>
-            )}
+        <div
+            className={clsx(s.userCard, {
+                [s.column]: isMobile,
+                [s.userCardRight]: isRight,
+            })}
+        >
+            {!isRight && logo}
             <div
                 id={`user-${user.id?.toString()}`}
-                className={s.playerInfo}
+                className={clsx(s.playerInfo, {
+                    [s.playerInfoRight]: isRight,
+                })}
             >
-                <Link
-                    href={`/account/${user.id}`}
-                    className={s.siteNick}
-                >
+                <Link href={`/account/${user.id}`} className={s.siteNick}>
                     {user.username}
                 </Link>
 
@@ -89,7 +100,12 @@ export const SeriesCardTeamLeft = ({
                     )}
                 </div>
 
-                {videoLink && (
+                {/*
+                 * Место под кнопку резервируем всегда: если у одного игрока
+                 * видео есть, а у другого нет, блоки должны оставаться
+                 * одинаковой высоты и ники — на одном уровне.
+                 */}
+                {videoLink ? (
                     <Button
                         className={s.videoButton}
                         size={"small"}
@@ -100,8 +116,11 @@ export const SeriesCardTeamLeft = ({
                     >
                         Видео
                     </Button>
+                ) : (
+                    <span className={s.videoPlaceholder} aria-hidden />
                 )}
             </div>
+            {isRight && logo}
         </div>
     );
 };

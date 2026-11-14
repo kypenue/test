@@ -95,12 +95,13 @@ const TournamentSettingsShell = ({
                 collapsed={collapsed}
                 onCollapse={setCollapsed}
                 trigger={null}
-                width={200}
+                width={220}
                 collapsedWidth={64}
                 className={s.sider}
             >
                 <div className={s.siderInner}>
                     <Menu
+                        theme="dark"
                         mode="inline"
                         defaultSelectedKeys={[selectedMenu]}
                         selectedKeys={[selectedMenu]}

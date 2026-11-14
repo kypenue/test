@@ -27,6 +27,15 @@ $inputHeight: 70px;
     color: white !important;
 }
 
+.actions {
+    min-height: 32px;
+}
+
+.actionsPlaceholder {
+    display: block;
+    height: 32px;
+}
+
 .input {
     //height: 100%;
     width: 75px !important;

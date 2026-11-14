@@ -7,21 +7,18 @@ import {
 import { useDebounceValue } from "usehooks-ts";
 import {
     App,
-    Avatar,
     Button,
     Divider,
     Dropdown,
     Empty,
     Input,
-    List,
-    Select,
     Spin,
     Typography,
 } from "antd";
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { userMock } from "@/shared/constants/userMock";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TournamentRoles } from "@/components/TournamentRoles";
+import { UserAvatar } from "@/components/UserAvatar";
 import {
     useAssignTournamentRoleMutation,
     useGetTournamentRolesQuery,
@@ -70,17 +67,18 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     // Popup роли закрываем при прокрутке: иначе он остаётся у края экрана
     // и наезжает на фиксированную шапку сайта.
     const [roleMenuUserId, setRoleMenuUserId] = useState<number | null>(null);
-    const [isCreatorSelectOpen, setIsCreatorSelectOpen] = useState(false);
     const searchRootRef = useRef<HTMLDivElement>(null);
+    const creatorRootRef = useRef<HTMLDivElement>(null);
 
     useCloseOnScroll(roleMenuUserId !== null, () =>
         setRoleMenuUserId(null),
     );
-    useCloseOnScroll(isCreatorSelectOpen, () =>
-        setIsCreatorSelectOpen(false),
-    );
 
-    const [creatorSearch, setCreatorSearch] = useDebounceValue("", 500);
+    // Смена создателя — такой же поиск с выпадающим списком, как и
+    // назначение роли: обычный Select терял скроллбар при прокрутке.
+    const [creatorSearchInput, setCreatorSearchInput] = useState("");
+    const [debouncedCreatorSearch] = useDebounceValue(creatorSearchInput, 400);
+    const [isCreatorSearchOpen, setIsCreatorSearchOpen] = useState(false);
 
     const { currentData: currentUser } = useGetCurrentUserQuery();
     const { currentData: tournament } = useGetTournamentByIdQuery({
@@ -104,9 +102,9 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     // Отдельный поиск для смены создателя турнира.
     const { currentData: creatorUsersData, isFetching: isCreatorUsersFetching } =
         useGetAllUsersQuery(
-            { search: creatorSearch },
+            { search: debouncedCreatorSearch.trim(), per_page: 20 },
             {
-                skip: !creatorSearch || creatorSearch.length < 1,
+                skip: debouncedCreatorSearch.trim().length < 2,
                 refetchOnMountOrArgChange: true,
             },
         );
@@ -114,11 +112,14 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
     const [assignRole] = useAssignTournamentRoleMutation();
     const [setCreator] = useSetTournamentCreatorMutation();
 
-    // Закрываем выпадающий список поиска по клику вне компонента.
+    // Закрываем выпадающие списки поиска по клику вне компонента.
     useEffect(() => {
         const handleMouseDown = (event: MouseEvent) => {
             if (!searchRootRef.current?.contains(event.target as Node)) {
                 setIsSearchOpen(false);
+            }
+            if (!creatorRootRef.current?.contains(event.target as Node)) {
+                setIsCreatorSearchOpen(false);
             }
         };
 
@@ -159,34 +160,20 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
         [usersData?.payload, excludedUserIds],
     );
 
-    const creatorOptions = useMemo(
+    const creatorCandidates = useMemo(
         () =>
-            (creatorUsersData?.payload ?? [])
-                .filter((option) => option.id !== tournament?.creator?.id)
-                .map((option) => ({
-                    value: option.id,
-                    label: (
-                        <List>
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={<Avatar src={userMock.avatar} />}
-                                    title={option.username}
-                                    description={option.email}
-                                />
-                            </List.Item>
-                        </List>
-                    ),
-                })),
+            (creatorUsersData?.payload ?? []).filter(
+                (option) => option.id !== tournament?.creator?.id,
+            ),
         [creatorUsersData?.payload, tournament?.creator?.id],
     );
 
+    // Смену создателя оставляем только у самой высокой роли:
+    // системный администратор (все права) или текущий создатель турнира.
     const canTransferCreator =
-        isSystemAdmin || tournament?.creator?.id === currentUser?.id;
-
-    const handleCreatorSearch = useCallback(
-        (value: string) => setCreatorSearch(value),
-        [],
-    );
+        isSystemAdmin ||
+        !!currentUser?.is_superuser ||
+        tournament?.creator?.id === currentUser?.id;
 
     const addPendingUser = (user: UserModel) => {
         setPendingUsers((members) => [...members, user]);
@@ -227,7 +214,8 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
         if (!value || value === tournament?.creator?.id) {
             return;
         }
-        setCreatorSearch("");
+        setCreatorSearchInput("");
+        setIsCreatorSearchOpen(false);
         const selected = creatorUsersData?.payload.find(
             (user) => user.id === value,
         );
@@ -262,7 +250,10 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                             href={`/account/${tournament.creator.id}`}
                             className={s.creatorRow}
                         >
-                            <Avatar size={40} src={userMock.avatar} />
+                            <UserAvatar
+                                photo={tournament.creator.photo_url}
+                                size={40}
+                            />
                             <div className={s.creatorText}>
                                 <span className={s.creatorName}>
                                     {tournament.creator.username ?? "—"}
@@ -274,7 +265,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                         </Link>
                     ) : (
                         <div className={s.creatorRow}>
-                            <Avatar size={40} src={userMock.avatar} />
+                            <UserAvatar size={40} />
                             <div className={s.creatorText}>
                                 <span className={s.creatorName}>—</span>
                                 <span className={s.creatorMeta}>
@@ -283,23 +274,92 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                             </div>
                         </div>
                     )}
-                    <Select
-                        value={null}
-                        open={isCreatorSelectOpen}
-                        onDropdownVisibleChange={setIsCreatorSelectOpen}
-                        onChange={handleCreatorChange}
-                        placeholder="Сменить создателя"
-                        onSearch={handleCreatorSearch}
-                        showSearch={true}
-                        style={{ width: "100%", marginTop: 12 }}
-                        options={creatorOptions}
-                        filterOption={() => true}
-                        notFoundContent={
-                            isCreatorUsersFetching ? (
-                                <Spin size="small" />
-                            ) : null
-                        }
-                    />
+                    <div
+                        className={`${s.searchRoot} ${s.creatorSearch}`}
+                        ref={creatorRootRef}
+                    >
+                        <Input
+                            prefix={<SearchOutlined />}
+                            size={"large"}
+                            placeholder={"Начните вводить никнейм"}
+                            value={creatorSearchInput}
+                            onChange={(event) => {
+                                setCreatorSearchInput(event.target.value);
+                                setIsCreatorSearchOpen(true);
+                            }}
+                            onFocus={() => setIsCreatorSearchOpen(true)}
+                            allowClear
+                        />
+
+                        {isCreatorSearchOpen &&
+                            creatorSearchInput.trim().length >= 2 && (
+                                <div className={s.searchDropdown}>
+                                    {isCreatorUsersFetching && (
+                                        <div className={s.searchState}>
+                                            <Spin size={"small"} />
+                                        </div>
+                                    )}
+
+                                    {!isCreatorUsersFetching &&
+                                        creatorCandidates.length === 0 && (
+                                            <div className={s.searchState}>
+                                                <Empty
+                                                    image={
+                                                        Empty.PRESENTED_IMAGE_SIMPLE
+                                                    }
+                                                    description={
+                                                        "Пользователи не найдены"
+                                                    }
+                                                />
+                                            </div>
+                                        )}
+
+                                    {!isCreatorUsersFetching &&
+                                        creatorCandidates.map((user) => (
+                                            <div
+                                                className={s.resultRow}
+                                                key={user.id}
+                                                role={"button"}
+                                                tabIndex={0}
+                                                onClick={() =>
+                                                    handleCreatorChange(user.id)
+                                                }
+                                                onKeyDown={(event) => {
+                                                    if (
+                                                        event.key === "Enter" ||
+                                                        event.key === " "
+                                                    ) {
+                                                        event.preventDefault();
+                                                        handleCreatorChange(
+                                                            user.id,
+                                                        );
+                                                    }
+                                                }}
+                                            >
+                                                <UserAvatar
+                                                    photo={user.photo_url}
+                                                />
+                                                <div className={s.resultInfo}>
+                                                    <div
+                                                        className={
+                                                            s.resultName
+                                                        }
+                                                    >
+                                                        {user.username}
+                                                    </div>
+                                                    <div
+                                                        className={
+                                                            s.resultUsername
+                                                        }
+                                                    >
+                                                        {user.email}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                </div>
+                            )}
+                    </div>
                     <Divider />
                 </>
             )}
@@ -354,9 +414,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                                         }
                                     }}
                                 >
-                                    <Avatar
-                                        src={user.photo_url ?? userMock.avatar}
-                                    />
+                                    <UserAvatar photo={user.photo_url} />
                                     <div className={s.resultInfo}>
                                         <div className={s.resultName}>
                                             {user.username}
@@ -375,7 +433,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                 <div className={s.pendingList}>
                     {pendingUsers.map((user) => (
                         <div className={s.pendingRow} key={user.id}>
-                            <Avatar src={user.photo_url ?? userMock.avatar} />
+                            <UserAvatar photo={user.photo_url} />
                             <div className={s.pendingInfo}>
                                 <div className={s.pendingName}>
                                     {user.username}
