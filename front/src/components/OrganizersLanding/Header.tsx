@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import { Button, Drawer, Dropdown } from "antd";
 import { DownOutlined, MenuOutlined } from "@ant-design/icons";
 import Image from "next/image";
@@ -41,6 +41,23 @@ const Header = () => {
 
     const toggleMobileMenu = () => {
         setMobileMenuOpen(!mobileMenuOpen);
+    };
+
+    // Переходы по якорям из шапки — плавно, без мгновенного прыжка.
+    const scrollToSection = (
+        event: MouseEvent<HTMLAnchorElement>,
+        href: string,
+    ) => {
+        if (!href.startsWith("#")) {
+            return;
+        }
+        const target = document.getElementById(href.slice(1));
+        if (!target) {
+            return;
+        }
+        event.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", href);
     };
 
     // Use useEffect for media queries
@@ -94,6 +111,9 @@ const Header = () => {
                             key={link.href}
                             href={link.href}
                             className="nav-link"
+                            onClick={(event) =>
+                                scrollToSection(event, link.href)
+                            }
                         >
                             {link.title}
                         </Link>
@@ -138,7 +158,10 @@ const Header = () => {
                                 key={link.href}
                                 href={link.href}
                                 className="nav-link mobile-nav-link"
-                                onClick={toggleMobileMenu}
+                                onClick={(event) => {
+                                    scrollToSection(event, link.href);
+                                    toggleMobileMenu();
+                                }}
                             >
                                 {link.title}
                             </Link>

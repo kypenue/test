@@ -36,6 +36,8 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  /* Якорные переходы (в т.ч. кнопки в шапке) — плавно, без прыжка. */
+  scroll-behavior: smooth;
 }
 
 body {

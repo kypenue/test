@@ -331,14 +331,16 @@ const Pricing = () => {
                         Если у вас особые требования или большой турнир,
                         свяжитесь с нами для обсуждения индивидуальных условий
                     </p>
-                    <Button
-                        type="primary"
-                        size="large"
-                        className="btn-primary"
-                        href="#form"
-                    >
-                        Связаться с нами
-                    </Button>
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                        <Button
+                            type="primary"
+                            size="large"
+                            className="btn-primary"
+                            href="#form"
+                        >
+                            Связаться с нами
+                        </Button>
+                    </div>
                 </motion.div>
             </div>
         </section>
