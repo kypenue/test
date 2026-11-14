@@ -216,6 +216,7 @@ export const TournamentBaseSettings = () => {
                                         placeholder="Введите возраст"
                                         size={"large"}
                                         type={"number"}
+                                        min={1}
                                         {...field}
                                     />
                                 </Form.Item>

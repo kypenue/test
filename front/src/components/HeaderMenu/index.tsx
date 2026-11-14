@@ -39,8 +39,8 @@ const { Header } = Layout;
 
 /** Публичные пункты до/после «Турниры» в макете Figma */
 const PUBLIC_NAV_LEAD: { href: string; label: string }[] = [
-    { href: "/organizers", label: "Главная" },
-    { href: "/organizers#about", label: "О нас" },
+    { href: "/", label: "Главная" },
+    { href: "/organizers", label: "О нас" },
     { href: "/organizers#supported-games", label: "Игры" },
     { href: "/organizers#stages", label: "Форматы" },
 ];

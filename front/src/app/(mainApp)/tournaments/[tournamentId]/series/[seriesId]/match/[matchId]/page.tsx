@@ -214,6 +214,7 @@ const MatchPage = ({ params }: MatchPageProps) => {
                                             type={"match"}
                                             disabled={false}
                                             isScoreEditable={canWriteScore}
+                                            videoUnderScore={canWriteScore}
                                             status={match.status}
                                             homePlayerAccount={
                                                 match.home_player_account

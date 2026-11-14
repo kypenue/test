@@ -1,6 +1,11 @@
 .about {
-    padding-top: 1rem;
+    /* Первый блок страницы: отступ сверху перекрывает фиксированную шапку. */
+    padding-top: 7rem;
     padding-bottom: 6rem;
+
+    @media (max-width: 767px) {
+        padding-top: 6rem;
+    }
 
     &__container {
         max-width: 80rem;

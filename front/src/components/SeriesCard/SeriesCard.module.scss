@@ -291,6 +291,25 @@ a:has(.small.disabled) {
     margin-top: 0;
 }
 
+/* Колонка со счётом: счёт и (в форме результата) кнопка «Видео» по центру. */
+.scoreColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Кнопка «Видео» по центру под счётом в форме внесения результата. */
+.videoUnderScore {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.videoUnderScore .videoButton {
+    margin-top: 0;
+}
+
 .videoButton :global(.anticon) {
     display: inline-flex !important;
     align-items: center !important;

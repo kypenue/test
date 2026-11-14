@@ -30,6 +30,19 @@ import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 
 //@ts-nocheck
 
+const VideoButton = ({ link }: { link: string }) => (
+    <Button
+        className={s.videoButton}
+        size={"small"}
+        icon={<PlayCircleOutlined />}
+        href={link}
+        target={"_blank"}
+        rel={"noopener noreferrer"}
+    >
+        Видео
+    </Button>
+);
+
 export interface SeriesCardProps {
     type: "series" | "match";
     disabled?: boolean;
@@ -55,6 +68,8 @@ export interface SeriesCardProps {
     showInitials?: boolean;
     /** Кнопки «Видео» под карточкой (страница серии). */
     videoFooter?: boolean;
+    /** Кнопка «Видео» по центру под счётом (форма внесения результата). */
+    videoUnderScore?: boolean;
     /** Блоки игроков ближе к счёту (большие карточки серии/матча). */
     shiftPlayers?: boolean;
 }
@@ -80,6 +95,7 @@ export const SeriesCard = ({
     styles,
     showInitials = false,
     videoFooter = false,
+    videoUnderScore = false,
     shiftPlayers = false,
 }: SeriesCardProps) => {
     const { tournamentId } = useParams<{ tournamentId: string }>();
@@ -201,7 +217,9 @@ export const SeriesCard = ({
                             playerAccount={homePlayerAccount}
                             isFullView={isFullView}
                             videoLink={
-                                videoFooter ? undefined : homeVideoLink
+                                videoFooter || videoUnderScore
+                                    ? undefined
+                                    : homeVideoLink
                             }
                             shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
@@ -213,25 +231,37 @@ export const SeriesCard = ({
                     xs={{ order: 3, span: 24 }}
                     md={{ order: 2, span: 8 }}
                 >
-                    <CompetitionScore
-                        defaultGuestScore={getScore ? getScore[1] : undefined}
-                        defaultHomeScore={getScore ? getScore[0] : undefined}
-                        href={href}
-                        isDisabled={!isScoreEditable}
-                        isAllowedToWriteScore={
-                            (isPlayer &&
-                                isAllowedToWriteScore(
-                                    isNumber(status) ? status : 8,
-                                ) &&
-                                tournamentData &&
-                                tournamentData.lifecycle_status < 5) ||
-                            isAdmin ||
-                            !!isTournamentOrganizer ||
-                            !!isTournamentModerator
-                        }
-                        status={isNumber(status) ? status : undefined}
-                        onChange={onChange}
-                    />
+                    <div className={s.scoreColumn}>
+                        <CompetitionScore
+                            defaultGuestScore={getScore ? getScore[1] : undefined}
+                            defaultHomeScore={getScore ? getScore[0] : undefined}
+                            href={href}
+                            isDisabled={!isScoreEditable}
+                            isAllowedToWriteScore={
+                                (isPlayer &&
+                                    isAllowedToWriteScore(
+                                        isNumber(status) ? status : 8,
+                                    ) &&
+                                    tournamentData &&
+                                    tournamentData.lifecycle_status < 5) ||
+                                isAdmin ||
+                                !!isTournamentOrganizer ||
+                                !!isTournamentModerator
+                            }
+                            status={isNumber(status) ? status : undefined}
+                            onChange={onChange}
+                        />
+                        {videoUnderScore && (homeVideoLink || guestVideoLink) && (
+                            <div className={s.videoUnderScore}>
+                                {homeVideoLink && (
+                                    <VideoButton link={homeVideoLink} />
+                                )}
+                                {guestVideoLink && (
+                                    <VideoButton link={guestVideoLink} />
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </Col>
 
                 <Col xs={{ order: 2 }} md={{ order: 3, span: 8 }}>
@@ -243,7 +273,9 @@ export const SeriesCard = ({
                             isFullView={isFullView}
                             align={"right"}
                             videoLink={
-                                videoFooter ? undefined : guestVideoLink
+                                videoFooter || videoUnderScore
+                                    ? undefined
+                                    : guestVideoLink
                             }
                             shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
@@ -265,30 +297,8 @@ export const SeriesCard = ({
             </div>
             {videoFooter && (homeVideoLink || guestVideoLink) && (
                 <div className={s.videoFooter}>
-                    {homeVideoLink && (
-                        <Button
-                            className={s.videoButton}
-                            size={"small"}
-                            icon={<PlayCircleOutlined />}
-                            href={homeVideoLink}
-                            target={"_blank"}
-                            rel={"noopener noreferrer"}
-                        >
-                            Видео
-                        </Button>
-                    )}
-                    {guestVideoLink && (
-                        <Button
-                            className={s.videoButton}
-                            size={"small"}
-                            icon={<PlayCircleOutlined />}
-                            href={guestVideoLink}
-                            target={"_blank"}
-                            rel={"noopener noreferrer"}
-                        >
-                            Видео
-                        </Button>
-                    )}
+                    {homeVideoLink && <VideoButton link={homeVideoLink} />}
+                    {guestVideoLink && <VideoButton link={guestVideoLink} />}
                 </div>
             )}
         </div>

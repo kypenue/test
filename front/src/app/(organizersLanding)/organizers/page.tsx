@@ -19,8 +19,8 @@ export default function Home() {
     return (
         <main className="site-body">
             <Header />
-            <Hero />
             <About />
+            <Hero />
             <Features />
             <SuccessStories />
             <TournamentStages />
