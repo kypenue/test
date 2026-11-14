@@ -31,7 +31,7 @@ const ContactsPage = () => {
                     </p>
                 </div>
 
-                <SocialLinks size={26} className={s.socials} />
+                <SocialLinks size={32} className={s.socials} />
             </section>
         </div>
     );

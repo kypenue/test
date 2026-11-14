@@ -1,6 +1,6 @@
 .footer {
     margin-top: auto;
-    padding: 16px 0 20px;
+    padding: 12px 0 20px;
     /* Цвет как был до редизайна — тот же, что у шапки */
     background: var(--cuply-header-bg);
     color: var(--cuply-header-text);
@@ -9,7 +9,7 @@
     --footer-muted: rgba(227, 233, 245, 0.72);
 
     @media (min-width: 992px) {
-        padding: 20px 0 22px;
+        padding: 16px 0 22px;
     }
 }
 
@@ -91,19 +91,26 @@
 }
 
 /*
- * Короткая разделительная черта под блоком политик.
+ * Разделительная черта: чуть шире строки меню, края плавно уходят в прозрачность.
  * Отрицательные отступы — чтобы зазор вокруг черты был на 25% меньше
  * общего зазора строк футера (10px → 7.5px на десктопе, 8px → 6px на мобилке).
  */
 .divider {
-    width: 96px;
-    max-width: 40%;
-    height: 0;
+    width: 100%;
+    max-width: 340px;
+    height: 1px;
     margin: -2px 0;
     border: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 12%,
+        rgba(255, 255, 255, 0.22) 88%,
+        rgba(255, 255, 255, 0) 100%
+    );
 
     @media (min-width: 992px) {
+        max-width: 640px;
         margin: -2.5px 0;
     }
 }
