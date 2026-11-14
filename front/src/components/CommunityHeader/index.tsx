@@ -18,12 +18,12 @@ export const CommunityHeader = ({
     avatar,
     hasAvatar = false,
 }: CommunityHeaderProps) => {
-    const { slug } = useParams<{ slug: string }>();
-    const { currentData } = useGetCommunityByIdQuery({ communityId: slug });
+    const { id } = useParams<{ id: string }>();
+    const { currentData } = useGetCommunityByIdQuery({ communityId: id });
     const [updateCommunity] = useUpdateCommunityMutation();
     const [upload] = useUploadTournamentFileMutation();
 
-    const { isOwner } = useIsSpaceOwner(slug);
+    const { isOwner } = useIsSpaceOwner(id);
     const canDeleteAvatar = isOwner && hasAvatar;
 
     const uploadPhoto = async (formData: FormData) => {
@@ -42,7 +42,7 @@ export const CommunityHeader = ({
         }
 
         return updateCommunity({
-            communityId: currentData?.id || slug,
+            communityId: currentData?.id || id,
             avatar_id: fileId,
         });
     };
@@ -58,7 +58,7 @@ export const CommunityHeader = ({
                         canDeleteAvatar
                             ? () =>
                                   updateCommunity({
-                                      communityId: currentData?.id || slug,
+                                      communityId: currentData?.id || id,
                                       avatar_id: null,
                                   })
                             : undefined
@@ -73,7 +73,7 @@ export const CommunityHeader = ({
                     </Typography.Title>
                     {isOwner && (
                         <SettingsButton
-                            href={`/s/settings/${slug}/description`}
+                            href={`/space/settings/${id}/description`}
                         />
                     )}
                 </div>

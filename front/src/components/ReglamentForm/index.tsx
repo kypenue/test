@@ -9,13 +9,11 @@ import {
     useGetTournamentByIdQuery,
     useSetTournamentReglamentMutation,
 } from "@/services/Tournament/tournament";
-import { useRouter } from "next/navigation";
-import { UploadImage } from "./UploadImage";
 import { Editor } from "@/components/Editor";
 import { usePrepareData } from "@/components/ReglamentForm/usePrepareData";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 
 const ReglamentForm = ({ tournamentId }: { tournamentId: number }) => {
-    const router = useRouter();
     const { message } = App.useApp();
     const { currentData: tournamentData, isLoading } =
         useGetTournamentByIdQuery({
@@ -40,10 +38,10 @@ const ReglamentForm = ({ tournamentId }: { tournamentId: number }) => {
             ...data,
         }).then((res) => {
             if ("data" in res && res.data) {
-                router.replace("/account/current");
+                message.success("Изменения сохранены");
             }
             if ("error" in res && res.error) {
-                //
+                getErrorMessage(res.error, message);
             }
         });
     };
@@ -58,9 +56,6 @@ const ReglamentForm = ({ tournamentId }: { tournamentId: number }) => {
                 autoComplete={"off"}
                 onSubmit={handleSubmit(onSubmit, console.log)}
             >
-                <UploadImage name="cover_image_id" label="Обложка турнира" />
-                <UploadImage name="header_image_id" label="Заголовок турнира" />
-
                 <Controller
                     control={control}
                     name="rules_info"

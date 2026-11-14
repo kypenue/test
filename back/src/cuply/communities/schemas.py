@@ -50,6 +50,7 @@ class CommunityReadSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    number: int
     title: str
     description: Optional[str] = None
     created_at: datetime.datetime
@@ -77,6 +78,7 @@ class CommunityShortReadSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    number: int
     title: str
     description: Optional[str] = None
     slug: Optional[str] = None

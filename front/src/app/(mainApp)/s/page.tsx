@@ -77,7 +77,7 @@ const SpacesPage = () => {
             message.success("Пространство создано");
             setIsCreateOpen(false);
             form.resetFields();
-            router.push(`/s/${res.data.slug ?? res.data.id}`);
+            router.push(`/space/${res.data.number ?? res.data.slug ?? res.data.id}`);
         }
         if ("error" in res && res.error) {
             getErrorMessage(res.error, message);
@@ -121,7 +121,7 @@ const SpacesPage = () => {
                     {currentData?.payload?.map((item) => (
                         <Col key={item.id}>
                             <SpaceCard
-                                slug={item?.slug ?? item?.id}
+                                id={item.number ?? item.slug ?? item.id}
                                 title={item.title}
                                 cover={getStaticImage("")}
                             />
@@ -148,6 +148,11 @@ const SpacesPage = () => {
                                 required: true,
                                 whitespace: true,
                                 message: "Введите название пространства",
+                            },
+                            {
+                                min: 3,
+                                message:
+                                    "Название пространства должно содержать не менее 3 символов",
                             },
                         ]}
                     >

@@ -16,15 +16,15 @@ const { Content } = Layout;
 
 export type CommunityLayoutProps = Readonly<{
     children: React.ReactNode;
-    params: { slug: string };
+    params: { id: string };
 }>;
 
 const CommunityLayout = ({
     children,
-    params: { slug },
+    params: { id },
 }: CommunityLayoutProps) => {
     const {} = useGetCommunitiesQuery({});
-    const { currentData } = useGetCommunityByIdQuery({ communityId: slug });
+    const { currentData } = useGetCommunityByIdQuery({ communityId: id });
     const breakpoints = useBreakpoint();
 
     return (
@@ -59,7 +59,7 @@ const CommunityLayout = ({
                                 )}
                                 hasAvatar={!!currentData?.avatar}
                             />
-                            <CommunityTabs slug={slug} />
+                            <CommunityTabs id={id} />
                             {children}
                         </div>
                     </Content>

@@ -1,0 +1,21 @@
+.preview {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.previewImage {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.removeButton {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}

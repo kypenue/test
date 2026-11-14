@@ -1,5 +1,6 @@
 import { Button, Col, Input, Row } from "antd";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import s from "./style.module.scss";
 import { clsx } from "clsx";
 import localFont from "next/font/local";
@@ -31,6 +32,7 @@ export const CompetitionScore = ({
     isAllowedToWriteScore,
     status,
 }: CompetitionScoreProps) => {
+    const router = useRouter();
     const [homeScore, setHomeScore] = useState<number>();
     const [guestScore, setGuestScore] = useState<number>();
     useEffect(() => {
@@ -120,7 +122,10 @@ export const CompetitionScore = ({
              */}
             <Col span={24} className={s.actions}>
                 {isFillLinkAvailable ? (
-                    <Button type={"link"} href={href}>
+                    <Button
+                        type={"link"}
+                        onClick={() => router.push(href)}
+                    >
                         Заполнить
                     </Button>
                 ) : (

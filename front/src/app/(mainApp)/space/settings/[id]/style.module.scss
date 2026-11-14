@@ -62,6 +62,14 @@
     overflow-x: hidden;
 }
 
+.siderFooter {
+    padding: 8px 12px 16px;
+}
+
+.backToSpace {
+    max-width: 100%;
+}
+
 @media (max-width: 991px) {
     .settingsLayout {
         padding: 16px;

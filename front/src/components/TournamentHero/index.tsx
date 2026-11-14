@@ -63,7 +63,15 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                     <div
                         className={s.hero}
                         style={{
-                            background: `${GRADIENT}, url("${currentData.header_image ? `${API.baseUrl}/uploads/files/static/${currentData.header_image?.object_key}` : bg.src}")`,
+                            background: `${GRADIENT}, url("${
+                                currentData.header_image ||
+                                currentData.cover_image
+                                    ? `${API.baseUrl}/uploads/files/static/${
+                                          currentData.header_image?.object_key ??
+                                          currentData.cover_image?.object_key
+                                      }`
+                                    : bg.src
+                            }")`,
                         }}
                     />
                     <Col md={10} xs={0}>

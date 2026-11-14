@@ -5,10 +5,23 @@
  */
 .page {
     box-sizing: border-box;
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: calc(100vh - var(--cuply-header-height));
     padding: 24px 24px 288px;
+}
+
+/*
+ * На странице матча «Назад» стоит в левом верхнем углу страницы,
+ * а не в центрированной колонке с карточкой.
+ */
+.cornerBack {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 10;
+    width: auto;
 }
 
 .pageContent {
@@ -16,8 +29,27 @@
     margin-block: auto;
 }
 
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    padding: 32px 16px;
+}
+
+.loadingPlaceholder {
+    width: 1px;
+    height: 1px;
+}
+
 @media (max-width: 768px) {
     .page {
         padding: 16px 16px 216px;
+    }
+
+    .cornerBack {
+        top: 8px;
+        left: 8px;
     }
 }

@@ -48,7 +48,7 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
         normalizedDescription !== creatorUsername.trim().toLowerCase() &&
         normalizedDescription !== (space.title ?? "").trim().toLowerCase();
 
-    const href = `/s/${space.slug ?? space.id}`;
+    const href = `/space/${space.number ?? space.slug ?? space.id}`;
     const cardLabel = space.title || creatorUsername || "Пространство";
 
     return (

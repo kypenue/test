@@ -70,29 +70,36 @@ export const TournamentBaseSettings = () => {
         return (communities?.payload ?? []).map((option) => ({
             value: option.id,
             label: (
-                <List>
-                    <List.Item>
-                        <List.Item.Meta
-                            avatar={
-                                <Avatar
-                                    src={
-                                        option.avatar
-                                            ? getStaticImage(
-                                                  option.avatar.object_key,
-                                              )
-                                            : undefined
-                                    }
-                                >
-                                    {!option.avatar ? "🤝" : null}
-                                </Avatar>
-                            }
-                            title={`${option.title}`}
-                            description={"Пространство"}
-                        />
-                    </List.Item>
-                </List>
+                <Flex
+                    align={"center"}
+                    gap={8}
+                    className={s.selectedSpace}
+                >
+                    <Avatar
+                        size={24}
+                        src={
+                            option.avatar
+                                ? getStaticImage(option.avatar.object_key)
+                                : undefined
+                        }
+                    >
+                        {!option.avatar ? "🤝" : null}
+                    </Avatar>
+                    <span className={s.selectedSpaceTitle}>
+                        {option.title}
+                    </span>
+                    <span className={s.selectedSpaceKind}>
+                        Пространство
+                    </span>
+                </Flex>
             ),
         }));
+    }, [communities]);
+
+    const communitiesById = useMemo(() => {
+        return new Map(
+            (communities?.payload ?? []).map((option) => [option.id, option]),
+        );
     }, [communities]);
 
     const currentUserIds = useMemo(
@@ -271,6 +278,45 @@ export const TournamentBaseSettings = () => {
                                     placeholder={"Выберите пространство"}
                                     allowClear={true}
                                     disabled={isPersonalTournament}
+                                    optionRender={(option) => {
+                                        const community = communitiesById.get(
+                                            option.value as string,
+                                        );
+                                        if (!community) {
+                                            return option.label;
+                                        }
+                                        return (
+                                            <List>
+                                                <List.Item>
+                                                    <List.Item.Meta
+                                                        avatar={
+                                                            <Avatar
+                                                                src={
+                                                                    community.avatar
+                                                                        ? getStaticImage(
+                                                                              community
+                                                                                  .avatar
+                                                                                  .object_key,
+                                                                          )
+                                                                        : undefined
+                                                                }
+                                                            >
+                                                                {!community.avatar
+                                                                    ? "🤝"
+                                                                    : null}
+                                                            </Avatar>
+                                                        }
+                                                        title={
+                                                            community.title
+                                                        }
+                                                        description={
+                                                            "Пространство"
+                                                        }
+                                                    />
+                                                </List.Item>
+                                            </List>
+                                        );
+                                    }}
                                     onChange={(value) => {
                                         field.onChange(value);
                                         form.clearErrors("community_id");
