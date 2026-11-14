@@ -336,6 +336,7 @@ const Pricing = () => {
                         style={{
                             fontSize: "1.125rem",
                             marginBottom: "1.125rem",
+                            textAlign: "center",
                         }}
                     >
                         Если у вас особые требования или большой турнир,
