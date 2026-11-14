@@ -319,6 +319,7 @@ const Pricing = () => {
 
                 <motion.div
                     className="text-center p-4 bg-card rounded-lg mt-6 pricing-container"
+                    style={{ maxWidth: "617px" }}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
