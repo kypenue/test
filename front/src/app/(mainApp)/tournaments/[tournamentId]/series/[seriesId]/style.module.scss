@@ -1,14 +1,14 @@
 /*
  * Страницы серии и матча занимают высоту окна: футер остаётся ниже и до
  * него нужно прокрутить. Контент центрируется по вертикали и поднимается
- * на 100px выше центра окна: (нижний отступ − верхний) / 2 = 100px.
+ * на 50px выше центра окна: (нижний отступ − верхний) / 2 = 50px.
  */
 .page {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     min-height: calc(100vh - var(--cuply-header-height));
-    padding: 24px 24px 288px;
+    padding: 24px 24px 188px;
 }
 
 .pageContent {
@@ -16,25 +16,8 @@
     margin-block: auto;
 }
 
-/* Левая колонка с карточкой счёта — на 10% уже (по 5% с боков). */
-.leftColumn {
-    width: 90%;
-    margin: 0 auto;
-}
-
-/* Правая колонка (участники, история, жалобы) — на 5% уже. */
-.rightColumn {
-    width: 95%;
-    margin: 0 auto;
-}
-
 @media (max-width: 768px) {
     .page {
-        padding: 16px 16px 216px;
-    }
-
-    .leftColumn,
-    .rightColumn {
-        width: 100%;
+        padding: 16px 16px 180px;
     }
 }

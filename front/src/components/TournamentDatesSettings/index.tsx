@@ -118,19 +118,29 @@ interface DateRangeFieldProps {
  * не «съедает» уже выбранный конец.
  */
 const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
-    const { control, formState, setValue } = useFormContext<TournamentSchema>();
+    const { control, formState, setValue, getValues } =
+        useFormContext<TournamentSchema>();
 
     const pickRef = useRef<RangeValue>(null);
     // Сторону (начало/конец) запоминаем только для ручного завершения
     // диапазона: время конца больше не ограничиваем временем начала.
     const sideRef = useRef<PickerSide>("start");
-    // После ручного завершения диапазона RangePicker может прислать свой
-    // onChange с «новым началом» — его нужно проигнорировать.
-    const suppressNextChangeRef = useRef(false);
+    // RangePicker после ручной сборки диапазона присылает свой onChange
+    // с внутренним (неверным) значением — его нужно один раз пропустить.
+    const ignoreNextChangeRef = useRef(false);
 
     const resetPick = () => {
         pickRef.current = null;
         sideRef.current = "start";
+    };
+
+    const ignoreNextPickerChange = () => {
+        ignoreNextChangeRef.current = true;
+        // Если onChange так и не придёт, флаг не должен «съесть» следующее
+        // настоящее изменение.
+        window.setTimeout(() => {
+            ignoreNextChangeRef.current = false;
+        }, 150);
     };
 
     const handleCalendarChange = (
@@ -138,28 +148,29 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
         _dateStrings: unknown,
         info: { range?: PickerSide },
     ) => {
-        suppressNextChangeRef.current = false;
         const [first, second] = dates ?? [];
+        const currentValue = getValues(name) as Dayjs[] | undefined;
         const pendingStart = pickRef.current?.[0] ?? undefined;
+        const existingStart = currentValue?.[0] as Dayjs | undefined;
+        const existingEnd = currentValue?.[1] as Dayjs | undefined;
+        const effectiveStart = pendingStart ?? existingStart;
 
         if (!first) {
             resetPick();
             return;
         }
 
-        // Полный диапазон: форму обновит сам RangePicker.
-        if (second) {
-            resetPick();
-            return;
-        }
+        // Дата, по которой реально кликнули. Если RangePicker считает, что
+        // активен конец, она лежит во втором элементе; из-за его особенности
+        // с временем клик по концу может прийти как «новое начало» (первый).
+        const clickedDate =
+            info.range === "end" ? (second ?? first) : first;
 
-        // Клик по концу диапазона. Из-за особенности RangePicker с временем
-        // он может прийти как «новое начало», поэтому завершаем диапазон сами.
-        if ((info.range === "end" || sideRef.current === "end") && pendingStart) {
-            // Конец не подрезаем: если он раньше начала, пользователь
-            // увидит ошибку валидации, а не молча изменённое значение.
-            suppressNextChangeRef.current = true;
-            setValue(name, [pendingStart, first] as never, {
+        // Меняем конец уже существующего диапазона. Собираем значение вручную,
+        // иначе форма возвращала старую дату.
+        if (sideRef.current === "end" && effectiveStart) {
+            ignoreNextPickerChange();
+            setValue(name, [effectiveStart, clickedDate] as never, {
                 shouldDirty: true,
                 shouldValidate: true,
             });
@@ -167,7 +178,24 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
             return;
         }
 
-        // Выбираем начало: запоминаем его до выбора конца.
+        // Меняем начало существующего диапазона: конец временно сохраняем.
+        if (sideRef.current === "start" && existingEnd) {
+            ignoreNextPickerChange();
+            setValue(name, [clickedDate, existingEnd] as never, {
+                shouldDirty: true,
+                shouldValidate: true,
+            });
+            resetPick();
+            return;
+        }
+
+        // Полный диапазон собрал сам RangePicker.
+        if (second) {
+            resetPick();
+            return;
+        }
+
+        // Новый диапазон: запоминаем начало до выбора конца.
         pickRef.current = [first, null];
         sideRef.current = "end";
     };
@@ -221,8 +249,14 @@ const DateRangeField = ({ name, label, baseMin }: DateRangeFieldProps) => {
                                 }
                                 format={"D MMMM YYYY HH:mm:ss"}
                                 onChange={(dates) => {
-                                    if (suppressNextChangeRef.current) {
-                                        suppressNextChangeRef.current = false;
+                                    if (ignoreNextChangeRef.current) {
+                                        ignoreNextChangeRef.current = false;
+                                        return;
+                                    }
+                                    const [start, end] = dates ?? [];
+                                    // Частичный выбор не должен затирать
+                                    // диапазон, который мы собрали вручную.
+                                    if (dates && (!start || !end)) {
                                         return;
                                     }
                                     field.onChange(dates);

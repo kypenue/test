@@ -60,18 +60,14 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
                         />
                     </Col>
                     <Col span={24}>
-                        <Row gutter={[16, 16]}>
-                            <Col xs={24} md={16}>
-                                <div className={s.leftColumn}>
-                                    {/* Такая же подложка, как у блока счёта
-                                        на странице матча. */}
-                                    <ContentCard>
-                                        <SeriesList />
-                                    </ContentCard>
-                                </div>
-                            </Col>
-                            <Col xs={24} md={8}>
-                                <div className={s.rightColumn}>
+                        {/* Единая подложка для всего контента страницы —
+                            такая же, как у блока счёта на странице матча. */}
+                        <ContentCard>
+                            <Row gutter={[16, 16]}>
+                                <Col xs={24} md={16}>
+                                    <SeriesList />
+                                </Col>
+                                <Col xs={24} md={8}>
                                     <Row gutter={[16, 16]}>
                                         <Col span={24}>
                                             <ParticipantsCard
@@ -92,9 +88,9 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
                                             </Col>
                                         )}
                                     </Row>
-                                </div>
-                            </Col>
-                        </Row>
+                                </Col>
+                            </Row>
+                        </ContentCard>
                     </Col>
                     {/* <ContentCard title={"Оцените соперника"}>
                         <RateCompetitor />
