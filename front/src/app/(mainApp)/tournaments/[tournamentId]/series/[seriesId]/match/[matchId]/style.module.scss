@@ -17,7 +17,8 @@
  * а не в центрированной колонке с карточкой.
  */
 .cornerBack {
-    position: absolute;
+    /* !important — Ant Design задаёт .ant-btn { position: relative }. */
+    position: absolute !important;
     top: 16px;
     left: 16px;
     z-index: 10;
