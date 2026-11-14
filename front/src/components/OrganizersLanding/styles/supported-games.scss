@@ -13,6 +13,10 @@
     background: radial-gradient(circle at 80% 20%, rgba(85, 32, 193, 0.05), transparent 60%);
     z-index: 0;
     pointer-events: none;
+    /* Плавно гасим отсвет у верхней и нижней кромки секции: граница
+       фиолетового пятна не должна читаться как горизонтальная полоса. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%);
   }
 
   // Текст секции должен лежать над декоративным градиентом,
