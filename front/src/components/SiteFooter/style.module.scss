@@ -1,15 +1,15 @@
 .footer {
     margin-top: auto;
-    padding: 32px 0 24px;
-    /* Фирменный фиолетовый Cuply, как в макете подвала */
-    background: #5520c1;
-    color: #fff;
+    padding: 16px 0 20px;
+    /* Цвет как был до редизайна — тот же, что у шапки */
+    background: var(--cuply-header-bg);
+    color: var(--cuply-header-text);
 
-    --footer-link: rgba(255, 255, 255, 0.9);
-    --footer-muted: rgba(255, 255, 255, 0.72);
+    --footer-link: #e3e9f5;
+    --footer-muted: rgba(227, 233, 245, 0.72);
 
     @media (min-width: 992px) {
-        padding: 40px 0 28px;
+        padding: 20px 0 22px;
     }
 }
 
@@ -17,7 +17,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
     max-width: calc(var(--cuply-header-footer-inner-max) + 32px);
     margin: 0 auto;
     width: 100%;
@@ -26,7 +26,7 @@
     text-align: center;
 
     @media (min-width: 992px) {
-        gap: 18px;
+        gap: 10px;
     }
 }
 
@@ -40,33 +40,33 @@
 }
 
 .menu {
-    gap: 6px 16px;
+    gap: 2px 12px;
 
     @media (min-width: 992px) {
-        gap: 8px 24px;
+        gap: 3px 18px;
     }
 }
 
 .policy {
-    gap: 4px 14px;
+    gap: 2px 10px;
 
     @media (min-width: 992px) {
-        gap: 6px 20px;
+        gap: 3px 16px;
     }
 }
 
 .link {
     color: var(--footer-link);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.3;
     text-decoration: none;
-    transition: color 0.15s ease, opacity 0.15s ease;
+    transition: color 0.15s ease;
 
     &:hover {
         color: #fff;
         text-decoration: underline;
-        text-underline-offset: 3px;
+        text-underline-offset: 2px;
     }
 
     &:focus-visible {
@@ -76,41 +76,42 @@
     }
 
     @media (min-width: 992px) {
-        font-size: 15px;
+        font-size: 13px;
     }
 }
 
 .policy .link {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 400;
     color: var(--footer-muted);
 
     @media (min-width: 992px) {
-        font-size: 14px;
+        font-size: 12px;
     }
+}
+
+/* Короткая разделительная черта под блоком политик */
+.divider {
+    width: 96px;
+    max-width: 40%;
+    height: 0;
+    margin: 2px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .copyright {
     margin: 0;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
-    line-height: 1.35;
+    line-height: 1.3;
     color: var(--footer-muted);
-
-    @media (min-width: 992px) {
-        font-size: 13px;
-    }
 }
 
 .brand {
     display: block;
     line-height: 0;
-    margin-top: 4px;
-    transition: opacity 0.15s ease;
-
-    &:hover {
-        opacity: 0.8;
-    }
+    margin-top: 2px;
 
     &:focus-visible {
         outline: 2px solid #fff;
@@ -121,9 +122,9 @@
 .brandImg {
     display: block;
     width: auto;
-    height: 34px;
+    height: 30px;
 
     @media (min-width: 992px) {
-        height: 44px;
+        height: 36px;
     }
 }

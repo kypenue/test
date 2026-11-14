@@ -16,6 +16,7 @@ const POLICY_LINKS: { href: string; label: string }[] = [
     { href: "/cookies-policy", label: "Политика cookie" },
     { href: "/privacy-policy", label: "Политика конфиденциальности" },
     { href: "/personal-policy", label: "Правила обработки ПД" },
+    { href: "/contacts", label: "Контакты" },
 ];
 
 export const SiteFooter = () => {
@@ -45,6 +46,8 @@ export const SiteFooter = () => {
                         </Link>
                     ))}
                 </nav>
+
+                <hr className={s.divider} />
 
                 <p className={s.copyright}>Все права защищены. © 2024–2026</p>
 
