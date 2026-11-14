@@ -253,17 +253,10 @@ const Contact = () => {
 
                                 <Form.Item
                                     name="tg_login"
-                                    rules={[
-                                        {
-                                            required: true,
-                                            message:
-                                                "Пожалуйста, введите ваш Telegram",
-                                        },
-                                    ]}
                                     className="contact__form-input"
                                 >
                                     <Input
-                                        placeholder="Ваш Telegram*"
+                                        placeholder="Ваш Telegram"
                                         size="large"
                                         className="form-control"
                                     />

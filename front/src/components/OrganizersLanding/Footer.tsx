@@ -2,10 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "antd";
 import { useState, useEffect } from "react";
-import { FaTelegram } from "react-icons/fa";
-import { BiLogoTelegram } from "react-icons/bi";
+import { SocialLinks } from "@/components/SocialLinks";
 
 const Footer = () => {
     const currentYear = new Date().getFullYear();
@@ -45,7 +43,7 @@ const Footer = () => {
                             ? "1fr"
                             : "repeat(3, 1fr)",
                         gap: "2rem",
-                        marginBottom: "3rem",
+                        marginBottom: "2rem",
                     }}
                 >
                     <div>
@@ -74,45 +72,18 @@ const Footer = () => {
                             style={{
                                 fontSize: "1.25rem",
                                 fontWeight: "bold",
-                                marginBottom: "1.5rem",
+                                marginBottom: "1rem",
                             }}
                         >
                             Социальные сети
                         </h4>
-                        <div
-                            style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "0.75rem",
-                            }}
-                        >
-                            <Button
-                                type="default"
-                                size="large"
-                                style={{
-                                    backgroundColor: "rgba(85, 32, 193, 0.1)",
-                                    borderColor: "rgba(85, 32, 193, 0.2)",
-                                    color: "#ffffff",
-                                    padding: "0.75rem 1.5rem",
-                                    height: "auto",
-                                    fontWeight: 500,
-                                    borderRadius: "0.375rem",
-                                    transition: "all 0.3s",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    gap: "0.5rem",
-                                }}
-                                href="https://t.me/OLDSKILL_CUP"
-                                icon={<BiLogoTelegram />}
-                            >
-                                Наш канал в Telegram
-                            </Button>
+                        <div style={{ display: "flex", marginBottom: "1rem" }}>
+                            <SocialLinks size={48} />
                         </div>
                         <p
                             style={{
                                 color: "var(--text-secondary)",
-                                marginTop: "1rem",
+                                marginTop: 0,
                                 fontSize: "0.875rem",
                             }}
                         >
@@ -123,7 +94,7 @@ const Footer = () => {
 
                 <div
                     style={{
-                        paddingTop: "1.5rem",
+                        paddingTop: "0",
                         display: "flex",
                         flexDirection: isMobile ? "column" : "row",
                         justifyContent: "space-between",
