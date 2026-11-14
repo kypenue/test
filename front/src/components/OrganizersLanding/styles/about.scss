@@ -1,10 +1,19 @@
 .about {
-    /* Первый блок страницы: отступ сверху перекрывает фиксированную шапку. */
-    padding-top: 7rem;
+    /* Первый блок страницы: отступ сверху повторяет воздух, который был
+       под шапкой до перестановки блоков, и перекрывает фиксированную шапку. */
+    padding-top: 15rem;
     padding-bottom: 6rem;
+    /* Тот же тусклый фиолетовый отсвет сверху, что раньше был у первого
+       экрана: теперь первым идёт блок «О CUPLY». */
+    background-color: var(--background);
+    background-image: radial-gradient(
+        ellipse at top,
+        rgba(85, 32, 193, 0.15),
+        transparent 60%
+    );
 
     @media (max-width: 767px) {
-        padding-top: 6rem;
+        padding-top: 10rem;
     }
 
     &__container {
