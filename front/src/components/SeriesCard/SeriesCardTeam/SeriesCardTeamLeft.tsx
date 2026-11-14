@@ -21,6 +21,8 @@ export interface SeriesCardTeamProps {
     showInitials?: boolean;
     /** Сторона карточки: левый игрок — слева, правый — зеркально справа. */
     align?: "left" | "right";
+    /** Подвинуть блок ближе к счёту (большие карточки серии/матча). */
+    shiftTowardsScore?: boolean;
 }
 
 const getTelegramHref = (login?: string | null) => {
@@ -43,11 +45,13 @@ export const SeriesCardTeamLeft = ({
     isFullView,
     videoLink,
     align = "left",
+    shiftTowardsScore = false,
 }: SeriesCardTeamProps) => {
     const user = playerAccount.user;
     const fullName = [user.name, user.surname].filter(Boolean).join(" ");
     const telegramHref = getTelegramHref(user.tg_login);
     const isRight = align === "right" && !isMobile;
+    const shouldShift = shiftTowardsScore && !isMobile;
 
     const logo = (team || playerAccount.team) && (
         <div className={s.teamLogo}>
@@ -63,6 +67,8 @@ export const SeriesCardTeamLeft = ({
             className={clsx(s.userCard, {
                 [s.column]: isMobile,
                 [s.userCardRight]: isRight,
+                [s.playerShiftLeft]: shouldShift && !isRight,
+                [s.playerShiftRight]: shouldShift && isRight,
             })}
         >
             {!isRight && logo}

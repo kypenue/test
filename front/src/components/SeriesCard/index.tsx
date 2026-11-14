@@ -55,6 +55,8 @@ export interface SeriesCardProps {
     showInitials?: boolean;
     /** Кнопки «Видео» под карточкой (страница серии). */
     videoFooter?: boolean;
+    /** Блоки игроков ближе к счёту (большие карточки серии/матча). */
+    shiftPlayers?: boolean;
 }
 
 export const SeriesCard = ({
@@ -78,6 +80,7 @@ export const SeriesCard = ({
     styles,
     showInitials = false,
     videoFooter = false,
+    shiftPlayers = false,
 }: SeriesCardProps) => {
     const { tournamentId } = useParams<{ tournamentId: string }>();
     const { xs, sm, md } = useBreakpoint();
@@ -200,6 +203,7 @@ export const SeriesCard = ({
                             videoLink={
                                 videoFooter ? undefined : homeVideoLink
                             }
+                            shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
                         />
                     )}
@@ -241,6 +245,7 @@ export const SeriesCard = ({
                             videoLink={
                                 videoFooter ? undefined : guestVideoLink
                             }
+                            shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
                         />
                         // <SeriesCardTeamRight

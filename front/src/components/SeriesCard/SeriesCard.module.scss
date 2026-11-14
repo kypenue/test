@@ -169,6 +169,18 @@ a:has(.small.disabled) {
     justify-content: flex-end;
 }
 
+/*
+ * Большие карточки серии/матча: блоки игроков ближе к счёту на 50px
+ * и на 25px ниже — так, как в макете.
+ */
+.playerShiftLeft {
+    transform: translate(50px, 25px);
+}
+
+.playerShiftRight {
+    transform: translate(-50px, 25px);
+}
+
 /* На узких экранах логотип команды встаёт над ником. */
 .userCard.column {
     flex-direction: column;
