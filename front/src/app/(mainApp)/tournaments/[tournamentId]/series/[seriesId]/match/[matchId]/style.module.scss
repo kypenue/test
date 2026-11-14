@@ -1,0 +1,23 @@
+/*
+ * Страница матча занимает высоту окна: футер уезжает ниже области
+ * просмотра. Контент по центру, на 100px выше центра окна:
+ * (нижний отступ − верхний) / 2 = 100px.
+ */
+.page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--cuply-header-height));
+    padding: 24px 24px 288px;
+}
+
+.pageContent {
+    width: 100%;
+    margin-block: auto;
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding: 16px 16px 216px;
+    }
+}

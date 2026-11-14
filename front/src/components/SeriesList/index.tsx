@@ -41,6 +41,8 @@ export const SeriesList = () => {
                             disabled={false}
                             isScoreEditable={false}
                             type={"match"}
+                            videoFooter={true}
+                            shiftPlayers={true}
                             status={match.status}
                             href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.id}`}
                             homePlayerAccount={match.home_player_account}
@@ -65,6 +67,8 @@ export const SeriesList = () => {
                             disabled={false}
                             isScoreEditable={false}
                             type={"match"}
+                            videoFooter={true}
+                            shiftPlayers={true}
                             status={match.status}
                             href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.id}`}
                             homePlayerAccount={match.home_player_account}
@@ -94,6 +98,8 @@ export const SeriesList = () => {
                                                 disabled={false}
                                                 isScoreEditable={false}
                                                 type={"match"}
+                                                videoFooter={true}
+                                                shiftPlayers={true}
                                                 index={index}
                                                 status={match.status}
                                                 href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.id}`}

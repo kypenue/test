@@ -160,7 +160,7 @@ export const tournamentSchema = yup
             )
             .test(
                 "registration-dates-order",
-                "Дата окончания регистрации должна быть позже даты начала",
+                "Дата окончания регистрации не может быть раньше даты начала",
                 (value) => {
                     const [start, end] = value ?? [];
                     if (!start || !end) {
@@ -203,7 +203,7 @@ export const tournamentSchema = yup
             )
             .test(
                 "tournament-dates-order",
-                "Дата окончания турнира должна быть позже даты начала",
+                "Дата окончания турнира не может быть раньше даты начала",
                 (value) => {
                     const [start, end] = value ?? [];
                     if (!start || !end) {

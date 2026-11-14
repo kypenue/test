@@ -28,9 +28,11 @@ import { isAllowedToWriteScore } from "@/shared/lib/isAllowedToWriteScore";
 import { useRoleInMatch } from "@/shared/hooks/useRoleInSeries";
 import { ComplaintsForm } from "@/components/Complaints/ComplaintsForm";
 import { ComplaintsMatchList } from "@/components/Complaints/ComplaintsMatchList";
+import { useGetComplaintsByMatchQuery } from "@/services/Complaints/complaints";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useRouter } from "next/navigation";
+import s from "./style.module.scss";
 
 export interface MatchPageProps {
     params: { tournamentId: string; seriesId: string; matchId: string };
@@ -65,14 +67,27 @@ const MatchPage = ({ params }: MatchPageProps) => {
         });
 
     const isPlayer = isHomePlayer || isGuestPlayer;
-    // Вносить результат может организатор/модератор, а игрок — только пока
-    // матч не завершён. Иначе игрок видел форму на уже подтверждённой игре.
+    // Вносить результат может создатель/организатор/модератор турнира
+    // (и системный администратор с полными правами), а игрок — только
+    // пока матч не завершён.
+    const canManageScore = isTournamentManagementAvailable;
     const canWriteScore =
         !!match &&
-        (isTournamentManagementAvailable ||
-            (isPlayer && isAllowedToWriteScore(match.status)));
+        (canManageScore || (isPlayer && isAllowedToWriteScore(match.status)));
+
+    // Панель жалоб нужна, только если жалобы реально есть, либо игроку —
+    // чтобы он мог подать жалобу. Иначе не держим пустую колонку и
+    // центрируем карточку матча.
+    const canSeeComplaints = isPlayer || canManageScore;
+    const { currentData: matchComplaints } = useGetComplaintsByMatchQuery(
+        { ...params },
+        { skip: !canSeeComplaints },
+    );
+    const hasComplaints = !!matchComplaints?.some(
+        (complaint) => complaint.status !== 4,
+    );
     const showComplaintsPanel =
-        isPlayer || isTournamentManagementAvailable;
+        canSeeComplaints && (hasComplaints || isPlayer);
 
     const openNotification = () => {
         api.open({
@@ -143,158 +158,186 @@ const MatchPage = ({ params }: MatchPageProps) => {
             (matchError as { status?: number } | undefined)?.status === 401;
 
         return (
-            <Row gutter={[16, 16]}>
-                {pageHeader}
-                <Col span={24}>
-                    <ContentCard title={"Результат игры"}>
-                        {isUnauthorized ? (
-                            <AuthRequiredPrompt
-                                text={
-                                    "Чтобы посмотреть результаты игры, необходимо"
-                                }
-                            />
-                        ) : (
-                            <Empty description={"Игра не найдена"} />
-                        )}
-                    </ContentCard>
-                </Col>
-                {contextHolder}
-            </Row>
+            <div className={s.page}>
+                <div className={s.pageContent}>
+                    <Row gutter={[16, 16]}>
+                        {pageHeader}
+                        <Col span={24}>
+                            <ContentCard title={"Результат игры"}>
+                                {isUnauthorized ? (
+                                    <AuthRequiredPrompt
+                                        text={
+                                            "Чтобы посмотреть результаты игры, необходимо"
+                                        }
+                                    />
+                                ) : (
+                                    <Empty description={"Игра не найдена"} />
+                                )}
+                            </ContentCard>
+                        </Col>
+                        {contextHolder}
+                    </Row>
+                </div>
+            </div>
         );
     }
 
     return (
-        <Row gutter={[16, 16]}>
-            {pageHeader}
-            <Col xs={24} md={showComplaintsPanel ? 16 : 24}>
-                <form onSubmit={handleSubmit(onSubmit, console.log)}>
-                    <ContentCard
-                        title={
-                            canWriteScore
-                                ? "Внесите результаты игры"
-                                : "Результат игры"
+        <div className={s.page}>
+            <div className={s.pageContent}>
+                <Row gutter={[16, 16]}>
+                    {pageHeader}
+                    <Col
+                        xs={24}
+                        md={showComplaintsPanel ? 16 : 24}
+                        style={
+                            showComplaintsPanel
+                                ? undefined
+                                : {
+                                      width: "100%",
+                                      maxWidth: 800,
+                                      margin: "0 auto",
+                                  }
                         }
                     >
-                        <Row gutter={[32, 32]} justify={"center"}>
-                            <Col span={24}>
-                                <SeriesCard
-                                    type={"match"}
-                                    disabled={false}
-                                    isScoreEditable={canWriteScore}
-                                    status={match.status}
-                                    homePlayerAccount={
-                                        match.home_player_account
-                                    }
-                                    guestPlayerAccount={
-                                        match.guest_player_account
-                                    }
-                                    homeTeam={match.home_player_team}
-                                    guestTeam={match.guest_player_team}
-                                    homePlayerMatchResult={
-                                        match.home_player_match_result
-                                    }
-                                    guestPlayerMatchResult={
-                                        match.guest_player_match_result
-                                    }
-                                    onChange={handleScoreChange}
-                                />
-                            </Col>
-                            <Col span={24} style={{ alignSelf: "center" }}>
-                                <Row justify={"center"}>
-                                    {isPlayer && canWriteScore && (
-                                        <>
-                                            <Col span={24}>
-                                                <Typography.Title
-                                                    style={{
-                                                        textAlign: "center",
-                                                    }}
-                                                    level={4}
-                                                >
-                                                    Как прошла игра?
-                                                </Typography.Title>
-                                            </Col>
-                                            <Col xs={24} md={16}>
-                                                <Controller
-                                                    control={control}
-                                                    name={"video_link"}
-                                                    render={({
-                                                        field,
-                                                        fieldState,
-                                                    }) => (
-                                                        <Form.Item
-                                                            layout="vertical"
-                                                            label={
-                                                                "Ссылка на трансляцию"
-                                                            }
-                                                            validateStatus={getFormStatus(
-                                                                fieldState
-                                                                    ?.error
-                                                                    ?.message,
-                                                            )}
-                                                            help={
-                                                                fieldState
-                                                                    ?.error
-                                                                    ?.message
-                                                            }
+                        <form onSubmit={handleSubmit(onSubmit, console.log)}>
+                            <ContentCard
+                                title={
+                                    canWriteScore
+                                        ? "Внесите результаты игры"
+                                        : "Результат игры"
+                                }
+                            >
+                                <Row gutter={[32, 32]} justify={"center"}>
+                                    <Col span={24}>
+                                        <SeriesCard
+                                            type={"match"}
+                                            disabled={false}
+                                            isScoreEditable={canWriteScore}
+                                            status={match.status}
+                                            homePlayerAccount={
+                                                match.home_player_account
+                                            }
+                                            guestPlayerAccount={
+                                                match.guest_player_account
+                                            }
+                                            homeTeam={match.home_player_team}
+                                            guestTeam={match.guest_player_team}
+                                            homePlayerMatchResult={
+                                                match.home_player_match_result
+                                            }
+                                            guestPlayerMatchResult={
+                                                match.guest_player_match_result
+                                            }
+                                            onChange={handleScoreChange}
+                                        />
+                                    </Col>
+                                    <Col
+                                        span={24}
+                                        style={{ alignSelf: "center" }}
+                                    >
+                                        <Row justify={"center"}>
+                                            {isPlayer && canWriteScore && (
+                                                <>
+                                                    <Col span={24}>
+                                                        <Typography.Title
+                                                            style={{
+                                                                textAlign:
+                                                                    "center",
+                                                            }}
+                                                            level={4}
                                                         >
-                                                            <Input
-                                                                {...field}
-                                                                size={"large"}
-                                                                autoComplete={
-                                                                    "off"
-                                                                }
-                                                                placeholder="Введите ссылку на YouTube, Twitch или другие платформы"
-                                                            />
-                                                        </Form.Item>
-                                                    )}
-                                                />
-                                            </Col>
-                                        </>
-                                    )}
-                                    {canWriteScore && (
-                                        <Col xs={24} md={16}>
-                                            <Button
-                                                size={"large"}
-                                                block
-                                                type={"primary"}
-                                                htmlType={"submit"}
-                                                loading={isLoading}
-                                            >
-                                                Сохранить результат
-                                            </Button>
-                                        </Col>
-                                    )}
+                                                            Как прошла игра?
+                                                        </Typography.Title>
+                                                    </Col>
+                                                    <Col xs={24} md={16}>
+                                                        <Controller
+                                                            control={control}
+                                                            name={"video_link"}
+                                                            render={({
+                                                                field,
+                                                                fieldState,
+                                                            }) => (
+                                                                <Form.Item
+                                                                    layout="vertical"
+                                                                    label={
+                                                                        "Ссылка на трансляцию"
+                                                                    }
+                                                                    validateStatus={getFormStatus(
+                                                                        fieldState
+                                                                            ?.error
+                                                                            ?.message,
+                                                                    )}
+                                                                    help={
+                                                                        fieldState
+                                                                            ?.error
+                                                                            ?.message
+                                                                    }
+                                                                >
+                                                                    <Input
+                                                                        {...field}
+                                                                        size={
+                                                                            "large"
+                                                                        }
+                                                                        autoComplete={
+                                                                            "off"
+                                                                        }
+                                                                        placeholder="Введите ссылку на YouTube, Twitch или другие платформы"
+                                                                    />
+                                                                </Form.Item>
+                                                            )}
+                                                        />
+                                                    </Col>
+                                                </>
+                                            )}
+                                            {canWriteScore && (
+                                                <Col xs={24} md={16}>
+                                                    <Button
+                                                        size={"large"}
+                                                        block
+                                                        type={"primary"}
+                                                        htmlType={"submit"}
+                                                        loading={isLoading}
+                                                    >
+                                                        Сохранить результат
+                                                    </Button>
+                                                </Col>
+                                            )}
+                                        </Row>
+                                    </Col>
                                 </Row>
-                            </Col>
+                            </ContentCard>
+                        </form>
+                    </Col>
+                    <Col
+                        xs={24}
+                        md={8}
+                        style={{
+                            display: showComplaintsPanel ? undefined : "none",
+                        }}
+                    >
+                        <Row gutter={[8, 24]}>
+                            {(isPlayer || isTournamentManagementAvailable) && (
+                                <Col span={24}>
+                                    <ComplaintsMatchList
+                                        params={params}
+                                        isAdmin={
+                                            isTournamentManagementAvailable
+                                        }
+                                    />
+                                </Col>
+                            )}
+                            {isPlayer && (
+                                <Col span={24}>
+                                    <ComplaintsForm params={params} />
+                                </Col>
+                            )}
                         </Row>
-                    </ContentCard>
-                </form>
-            </Col>
-            <Col
-                xs={24}
-                md={8}
-                style={{
-                    display: showComplaintsPanel ? undefined : "none",
-                }}
-            >
-                <Row gutter={[8, 24]}>
-                    {(isPlayer || isTournamentManagementAvailable) && (
-                        <Col span={24}>
-                            <ComplaintsMatchList
-                                params={params}
-                                isAdmin={isTournamentManagementAvailable}
-                            />
-                        </Col>
-                    )}
-                    {isPlayer && (
-                        <Col span={24}>
-                            <ComplaintsForm params={params} />
-                        </Col>
-                    )}
+                    </Col>
+                    {contextHolder}
                 </Row>
-            </Col>
-            {contextHolder}
-        </Row>
+            </div>
+        </div>
     );
 };
 

@@ -1,8 +1,8 @@
-import { Avatar, Flex, Tooltip } from "antd";
+import { Flex, Tooltip } from "antd";
 import Link from "next/link";
 import s from "../style.module.scss";
-import { UserOutlined } from "@ant-design/icons";
 import { motion } from "framer-motion";
+import { UserAvatar } from "@/components/UserAvatar";
 
 export interface ParticipantProps {
     userId?: number;
@@ -43,18 +43,16 @@ export const Participant = ({
 
     return (
         <Flex justify={"space-between"} align={"center"}>
-            <Link href={`/account/${userId}`} className={s.avatar}>
-                <Avatar
-                    size={24}
-                    icon={
-                        photo ? (
-                            <img src={photo} alt={"Аватарка"} />
-                        ) : (
-                            <UserOutlined />
-                        )
-                    }
-                />{" "}
-                {login}
+            <Link
+                href={`/account/${userId}`}
+                className={s.avatar}
+                onClick={(event) => {
+                    // Внутри заголовка Collapse клик по нику иначе ещё и
+                    // раскрывает/сворачивает список матчей.
+                    event.stopPropagation();
+                }}
+            >
+                <UserAvatar photo={photo} size={24} /> {login}
             </Link>
             {isBetAllowed && <Tooltip title={!isSupported && !isButtonDisabled ? '💪 Поддержать' : ''}>
                 <motion.div

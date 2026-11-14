@@ -31,7 +31,7 @@ export const TournamentPageHeader = ({
         <Row align={"middle"} wrap={false}>
             <Col flex={"1 1 0"}>
                 <Button
-                    type={"link"}
+                    size={"large"}
                     onClick={handleBack}
                     icon={<ArrowLeftOutlined />}
                 >

@@ -1,10 +1,11 @@
-import { Col, Row, Typography } from "antd";
+import { Button } from "antd";
 import { clsx } from "clsx";
 import s from "@/components/SeriesCard/SeriesCard.module.scss";
 import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import Link from "next/link";
 import { FaTelegramPlane } from "react-icons/fa";
+import { PlayCircleOutlined } from "@ant-design/icons";
 import {
     MatchPlayerModel,
     MatchPlayerTeamModel,
@@ -16,91 +17,116 @@ export interface SeriesCardTeamProps {
     team: MatchPlayerTeamModel | null | undefined;
     isFullView: boolean;
     videoLink?: string;
+    /** Оставлен для совместимости: имя и фамилия теперь показываются всегда. */
     showInitials?: boolean;
+    /** Сторона карточки: левый игрок — слева, правый — зеркально справа. */
+    align?: "left" | "right";
+    /** Подвинуть блок ближе к счёту (большие карточки серии/матча). */
+    shiftTowardsScore?: boolean;
 }
 
+const getTelegramHref = (login?: string | null) => {
+    if (!login) {
+        return "";
+    }
+    return `https://t.me/${login.startsWith("@") ? login.substring(1) : login}`;
+};
+
+/**
+ * Карточка игрока: сверху ник на сайте, посередине игровой аккаунт,
+ * снизу имя и фамилия. Для правого игрока блок зеркалится, чтобы ники
+ * стояли симметрично относительно счёта. Кнопка «Видео» оформлена как
+ * обычная кнопка Ant Design (как «Назад» на странице пространства).
+ */
 export const SeriesCardTeamLeft = ({
     isMobile,
     playerAccount,
     team,
     isFullView,
     videoLink,
-    showInitials = false,
+    align = "left",
+    shiftTowardsScore = false,
 }: SeriesCardTeamProps) => {
+    const user = playerAccount.user;
+    const fullName = [user.name, user.surname].filter(Boolean).join(" ");
+    const telegramHref = getTelegramHref(user.tg_login);
+    const isRight = align === "right" && !isMobile;
+    const shouldShift = shiftTowardsScore && !isMobile;
+
+    const logo = (team || playerAccount.team) && (
+        <div className={s.teamLogo}>
+            <TeamLogo
+                size={60}
+                team={playerAccount.team ? playerAccount.team : team!}
+            />
+        </div>
+    );
+
     return (
-        <Row
-            align={"middle"}
-            gutter={8}
-            className={clsx(s.userCard, { [s.column]: isMobile })}
+        <div
+            className={clsx(s.userCard, {
+                [s.column]: isMobile,
+                [s.userCardRight]: isRight,
+                [s.playerShiftLeft]: shouldShift && !isRight,
+                [s.playerShiftRight]: shouldShift && isRight,
+            })}
         >
-            <Col style={{ alignSelf: "start" }}>
-                {/*						// @ts-ignore */}
-                {(team || playerAccount.team) && (
-                    <TeamLogo
-                        size={60}
-                        team={playerAccount.team ? playerAccount.team : team!}
+            {!isRight && logo}
+            <div
+                id={`user-${user.id?.toString()}`}
+                className={clsx(s.playerInfo, {
+                    [s.playerInfoRight]: isRight,
+                })}
+            >
+                <Link href={`/account/${user.id}`} className={s.siteNick}>
+                    {user.username}
+                </Link>
+
+                <div className={s.gameAccount}>
+                    <PlatformIcon
+                        fill={"white"}
+                        size={isMobile ? 14 : 16}
+                        platformName={playerAccount?.platform?.name ?? ""}
                     />
-                )}
-            </Col>
-            <Col>
-                <Row
-                    id={`user-${playerAccount.user.id?.toString()}`}
-                    className={s.playerLeft}
-                    gutter={8}
-                    align={"middle"}
-                >
-                    <Col>
-                        <Link
-                            href={`/account/${playerAccount.user.id}`}
-                            className={s.userLink}
+                    <span className={s.gameLogin}>{playerAccount.login}</span>
+                </div>
+
+                <div className={s.realName}>
+                    {fullName}
+                    {isFullView && telegramHref && (
+                        <a
+                            href={telegramHref}
+                            className={s.tgLink}
+                            target={"_blank"}
+                            rel={"noreferrer"}
+                            aria-label={"Telegram"}
                         >
-                            <Typography.Title
-                                level={4}
-                                className={s.loginTitle}
-                            >
-                                {playerAccount?.login}
-                            </Typography.Title>
-                            <PlatformIcon
-                                fill={"white"}
-                                size={isMobile ? 14 : 20}
-                                platformName={
-                                    playerAccount?.platform?.name ?? ""
-                                }
-                            />
-                        </Link>
-                    </Col>
-                </Row>
-                {showInitials && (
-                    <Row>
-                        <Typography.Text>
-                            {`${playerAccount.user.surname} ${playerAccount.user.name}`}
-                        </Typography.Text>
-                    </Row>
-                )}
-                {isFullView && (
-                    <Row gutter={8}>
-                        <Link
-                            href={`https://t.me/${
-                                playerAccount?.user?.tg_login?.startsWith("@")
-                                    ? playerAccount?.user?.tg_login?.substring(
-                                          1,
-                                      )
-                                    : playerAccount?.user?.tg_login
-                            }`}
-                            style={{ color: "grey" }}
-                        >
-                            {" "}
                             <FaTelegramPlane />
-                            {playerAccount?.user?.tg_login}
-                        </Link>
-                    </Row>
-                )}
-                {videoLink && (
-                    <Link target={"_blank"} href={videoLink}>
+                        </a>
+                    )}
+                </div>
+
+                {/*
+                 * Место под кнопку резервируем всегда: если у одного игрока
+                 * видео есть, а у другого нет, блоки должны оставаться
+                 * одинаковой высоты и ники — на одном уровне.
+                 */}
+                {videoLink ? (
+                    <Button
+                        className={s.videoButton}
+                        size={"small"}
+                        icon={<PlayCircleOutlined />}
+                        href={videoLink}
+                        target={"_blank"}
+                        rel={"noopener noreferrer"}
+                    >
                         Видео
-                    </Link>
+                    </Button>
+                ) : (
+                    <span className={s.videoPlaceholder} aria-hidden />
                 )}
-            </Col>
-        </Row>
+            </div>
+            {isRight && logo}
+        </div>
     );
 };

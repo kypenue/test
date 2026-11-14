@@ -2,8 +2,8 @@ import {
     useGetTournamentRolesQuery,
     useRemoveTournamentRoleMutation,
 } from "@/services/Roles/roles";
-import { App, Avatar, Button, Empty, List, Popconfirm, Typography } from "antd";
-import { userMock } from "@/shared/constants/userMock";
+import { App, Button, Empty, List, Popconfirm, Typography } from "antd";
+import { UserAvatar } from "@/components/UserAvatar";
 import { useTournamentRole } from "@/shared/hooks/useTournamentRole";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
@@ -70,7 +70,7 @@ export const TournamentRoles = ({
                     <List.Item.Meta
                         avatar={
                             <Link href={`/account/${role.user.id}`}>
-                                <Avatar src={userMock.avatar} />
+                                <UserAvatar photo={role.user.photo_url} />
                             </Link>
                         }
                         title={

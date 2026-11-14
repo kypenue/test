@@ -111,6 +111,39 @@ a {
     box-shadow: 0 0 5px rgba(109, 67, 196, 0.5);
 }
 
+/*
+ * Скролбар выпадающих списков Ant Design — как у списка выбора роли
+ * и списка пользователей в настройках модераторов: тонкий, округлый,
+ * полупрозрачный, без системного «чёрного» трека.
+ */
+.ant-select-dropdown .rc-virtual-list-holder,
+.ant-dropdown-menu {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+}
+
+.ant-select-dropdown .rc-virtual-list-holder::-webkit-scrollbar,
+.ant-dropdown-menu::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.ant-select-dropdown .rc-virtual-list-holder::-webkit-scrollbar-track,
+.ant-dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ant-select-dropdown .rc-virtual-list-holder::-webkit-scrollbar-thumb,
+.ant-dropdown-menu::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(185, 190, 236, 0.4);
+}
+
+.ant-select-dropdown .rc-virtual-list-holder::-webkit-scrollbar-thumb:hover,
+.ant-dropdown-menu::-webkit-scrollbar-thumb:hover {
+    background: rgba(185, 190, 236, 0.6);
+}
+
 @media (prefers-color-scheme: dark) {
     html {
         color-scheme: dark;

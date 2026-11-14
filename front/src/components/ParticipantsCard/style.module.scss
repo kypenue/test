@@ -4,18 +4,41 @@
 }
 
 .avatar {
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
     color: inherit !important;
     text-decoration: none !important;
-    flex: 1 !important;
+    /* Ссылка только на аватарке и нике: остальная площадь заголовка
+       Collapse должна раскрывать/сворачивать список матчей. */
+    flex: 0 1 auto !important;
+    width: fit-content !important;
 }
 
 .matchesList {
     max-height: 200px !important;
     overflow-y: auto !important;
+    /* Скролбар в стиле сайта, как у выпадающего меню назначения ролей. */
     scrollbar-width: thin !important;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent !important;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
 }
 
 .card {

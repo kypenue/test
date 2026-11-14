@@ -1,5 +1,6 @@
 import s from "./SeriesCard.module.scss";
-import { Col, Row, Tooltip, Typography } from "antd";
+import { Button, Col, Row, Tooltip, Typography } from "antd";
+import { PlayCircleOutlined } from "@ant-design/icons";
 import { clsx } from "clsx";
 //import { SeriesMock } from "@/components/SeriesCard/mock";
 import { CompetitionScore } from "@/components/CompetitionScore";
@@ -52,6 +53,10 @@ export interface SeriesCardProps {
     tournamentId?: string;
     styles?: CSSProperties;
     showInitials?: boolean;
+    /** Кнопки «Видео» под карточкой (страница серии). */
+    videoFooter?: boolean;
+    /** Блоки игроков ближе к счёту (большие карточки серии/матча). */
+    shiftPlayers?: boolean;
 }
 
 export const SeriesCard = ({
@@ -74,6 +79,8 @@ export const SeriesCard = ({
     tournamentId: tournamentIdProp,
     styles,
     showInitials = false,
+    videoFooter = false,
+    shiftPlayers = false,
 }: SeriesCardProps) => {
     const { tournamentId } = useParams<{ tournamentId: string }>();
     const { xs, sm, md } = useBreakpoint();
@@ -91,11 +98,19 @@ export const SeriesCard = ({
         guestPlayerAccount,
     );
 
-    const { isAdmin, isTournamentOrganizer, isTournamentModerator } =
-        useRoleInMatch({
-            homePlayerId: homePlayerAccount?.id ?? 0,
-            guestPlayerId: guestPlayerAccount?.id,
-        });
+    const {
+        isHomePlayer,
+        isGuestPlayer,
+        isAdmin,
+        isTournamentOrganizer,
+        isTournamentModerator,
+    } = useRoleInMatch({
+        // Сравниваем именно пользователей, а не id игровых аккаунтов.
+        homePlayerId: homePlayerAccount?.user?.id ?? 0,
+        guestPlayerId: guestPlayerAccount?.user?.id,
+    });
+
+    const isPlayer = isHomePlayer || isGuestPlayer;
 
     const getScore = useMemo(() => {
         return getSeriesScore(
@@ -107,6 +122,13 @@ export const SeriesCard = ({
     }, [homePlayerMatchResult, guestPlayerMatchResult, status, matches]);
 
     const match = `игра ${isNumber(index) ? `#${index + 1}` : ""}`;
+
+    const homeVideoLink = _.isObject(homePlayerMatchResult)
+        ? homePlayerMatchResult?.video_link
+        : "";
+    const guestVideoLink = _.isObject(guestPlayerMatchResult)
+        ? guestPlayerMatchResult?.video_link
+        : "";
 
     const isSingleMatch = Array.isArray(matches) && matches.length === 1;
 
@@ -121,14 +143,15 @@ export const SeriesCard = ({
     // );
 
     return (
-        <div
-            className={clsx(s.card, { [s.disabled]: disabled })}
-            style={styles}
-            data-card
-        >
+        <div className={s.cardShell}>
+            <div
+                className={clsx(s.card, { [s.disabled]: disabled })}
+                style={styles}
+                data-card
+            >
             <Row className={s.heading} justify={"space-between"}>
                 <Col>
-                    <Typography.Text style={{ opacity: 0.6 }}>
+                    <Typography.Text className={s.matchLabel}>
                         {type === "series" ? (
                             "серия"
                         ) : href ? (
@@ -165,7 +188,11 @@ export const SeriesCard = ({
                     </Row>
                 </Col>
             </Row>
-            <Row gutter={[16, 16]} justify={"space-between"}>
+            <Row
+                gutter={[16, 16]}
+                justify={"space-between"}
+                align={"middle"}
+            >
                 <Col xs={{ order: 1 }} md={{ span: 8 }}>
                     {homePlayerAccount && (
                         <SeriesCardTeamLeft
@@ -174,10 +201,9 @@ export const SeriesCard = ({
                             playerAccount={homePlayerAccount}
                             isFullView={isFullView}
                             videoLink={
-                                _.isObject(homePlayerMatchResult)
-                                    ? homePlayerMatchResult?.video_link
-                                    : ""
+                                videoFooter ? undefined : homeVideoLink
                             }
+                            shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
                         />
                     )}
@@ -193,10 +219,10 @@ export const SeriesCard = ({
                         href={href}
                         isDisabled={!isScoreEditable}
                         isAllowedToWriteScore={
-                            (isAllowedToWriteScore(
-                                isNumber(status) ? status : 8,
-                            ) &&
-                                isFullView &&
+                            (isPlayer &&
+                                isAllowedToWriteScore(
+                                    isNumber(status) ? status : 8,
+                                ) &&
                                 tournamentData &&
                                 tournamentData.lifecycle_status < 5) ||
                             isAdmin ||
@@ -215,11 +241,11 @@ export const SeriesCard = ({
                             isMobile={isMobile}
                             playerAccount={guestPlayerAccount}
                             isFullView={isFullView}
+                            align={"right"}
                             videoLink={
-                                _.isObject(guestPlayerMatchResult)
-                                    ? guestPlayerMatchResult?.video_link
-                                    : ""
+                                videoFooter ? undefined : guestVideoLink
                             }
+                            shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
                         />
                         // <SeriesCardTeamRight
@@ -236,6 +262,35 @@ export const SeriesCard = ({
                     )}
                 </Col>
             </Row>
+            </div>
+            {videoFooter && (homeVideoLink || guestVideoLink) && (
+                <div className={s.videoFooter}>
+                    {homeVideoLink && (
+                        <Button
+                            className={s.videoButton}
+                            size={"small"}
+                            icon={<PlayCircleOutlined />}
+                            href={homeVideoLink}
+                            target={"_blank"}
+                            rel={"noopener noreferrer"}
+                        >
+                            Видео
+                        </Button>
+                    )}
+                    {guestVideoLink && (
+                        <Button
+                            className={s.videoButton}
+                            size={"small"}
+                            icon={<PlayCircleOutlined />}
+                            href={guestVideoLink}
+                            target={"_blank"}
+                            rel={"noopener noreferrer"}
+                        >
+                            Видео
+                        </Button>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

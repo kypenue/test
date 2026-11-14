@@ -1,6 +1,6 @@
 "use client";
 
-import { Layout, Menu, MenuProps, Spin, theme } from "antd";
+import { Layout, Menu, MenuProps, Spin } from "antd";
 import React, { useMemo, useState } from "react";
 import Sider from "antd/es/layout/Sider";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
@@ -51,9 +51,6 @@ const TournamentSettingsShell = ({
     const defaultSelectedMenu = useSelectedMenu(availableMenuItems);
     const [selectedMenu, setSelectedMenu] =
         useState<string>(defaultSelectedMenu);
-    const {
-        token: { colorBgContainer },
-    } = theme.useToken();
 
     const handleMenuSelect: MenuProps["onClick"] = ({ key, keyPath }) => {
         if (key === COLLAPSE_KEY) {
@@ -98,13 +95,13 @@ const TournamentSettingsShell = ({
                 collapsed={collapsed}
                 onCollapse={setCollapsed}
                 trigger={null}
-                width={200}
+                width={220}
                 collapsedWidth={64}
                 className={s.sider}
-                style={{ background: colorBgContainer }}
             >
                 <div className={s.siderInner}>
                     <Menu
+                        theme="dark"
                         mode="inline"
                         defaultSelectedKeys={[selectedMenu]}
                         selectedKeys={[selectedMenu]}

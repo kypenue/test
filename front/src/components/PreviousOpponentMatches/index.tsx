@@ -33,6 +33,16 @@ export const PreviousOpponentMatches = ({
             skip: !getUserIds?.user1_id,
         });
 
+    // Текущую серию в истории не показываем: это тот же матч, и ссылка
+    // вела бы на текущую страницу. Остальные серии открываются по клику.
+    const previousSeries = useMemo(
+        () =>
+            (previousMatches?.payload ?? []).filter(
+                (series) => series.id !== seriesId,
+            ),
+        [previousMatches?.payload, seriesId],
+    );
+
     const isInfoLoading = isMatchesLoading || isLoading;
     return (
         <div className={s.card}>
@@ -40,13 +50,16 @@ export const PreviousOpponentMatches = ({
             {isInfoLoading && <Skeleton.Input block />}
             {previousMatches && (
                 <div>
-                    {previousMatches.payload?.length > 0 &&
-                        previousMatches.payload.map((series) => (
+                    {previousSeries.length > 0 &&
+                        previousSeries.map((series) => (
                             <Col xs={24} key={series.id}>
                                 <SeriesCardSmall
                                     type={"series"}
                                     homeTeam={null}
                                     guestTeam={null}
+                                    href={`/tournaments/${
+                                        series.tournament_id ?? tournamentId
+                                    }/series/${series.id}`}
                                     homePlayerAccount={series.gamer1}
                                     guestPlayerAccount={series.gamer2}
                                     homePlayerMatchResult={series.gamer1_score}
@@ -56,7 +69,7 @@ export const PreviousOpponentMatches = ({
                                 />
                             </Col>
                         ))}
-                    {previousMatches.payload?.length === 0 && (
+                    {previousSeries.length === 0 && (
                         <Empty
                             imageStyle={{ height: "fit-content" }}
                             image={<Typography.Title>🍃</Typography.Title>}

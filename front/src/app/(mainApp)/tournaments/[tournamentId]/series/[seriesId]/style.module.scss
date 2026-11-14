@@ -1,0 +1,47 @@
+/*
+ * Страницы серии и матча занимают высоту окна: футер остаётся ниже и до
+ * него нужно прокрутить. Контент центрируется по вертикали и поднимается
+ * на 50px выше центра окна: (нижний отступ − верхний) / 2 = 50px.
+ */
+.page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--cuply-header-height));
+    padding: 24px 24px 188px;
+}
+
+.pageContent {
+    width: 100%;
+    margin-block: auto;
+}
+
+/* Левая подложка (шапка, счёт, видео) — на 10% уже. Прижимаем её
+ * к правой подложке, чтобы между ними оставался небольшой зазор. */
+.leftColumn {
+    width: 90%;
+    margin: 0 0 0 auto;
+}
+
+/* Правая подложка (участники и история) — на 5% уже, прижата влево. */
+.rightColumn {
+    width: 95%;
+    margin: 0 auto 0 0;
+}
+
+.leftInner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding: 16px 16px 180px;
+    }
+
+    .leftColumn,
+    .rightColumn {
+        width: 100%;
+    }
+}
