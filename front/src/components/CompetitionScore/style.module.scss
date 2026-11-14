@@ -29,6 +29,8 @@ $inputHeight: 70px;
 
 .actions {
     min-height: 32px;
+    /* Ссылка «Заполнить» — только вокруг слова, по центру под счётом. */
+    text-align: center;
 }
 
 .actionsPlaceholder {
@@ -39,7 +41,12 @@ $inputHeight: 70px;
 .input {
     //height: 100%;
     width: 75px !important;
-    padding: 14px 11px 4px 11px !important;
+    height: 100% !important;
+    /* В форме внесения результата цифры стоят ровно по центру
+       поля, а не прижимаются к верхнему/правому краю. */
+    padding: 0 8px !important;
+    line-height: calc($inputHeight - 2px) !important;
+    text-align: center !important;
     -moz-appearance: textfield;
 
     &::-webkit-inner-spin-button {

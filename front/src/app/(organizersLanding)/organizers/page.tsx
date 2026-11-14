@@ -15,19 +15,30 @@ import SupportedGames from "@/components/OrganizersLanding/SupportedGames";
 export const dynamic = "force-static";
 export const revalidate = false;
 
+const SectionDivider = () => <div className="section-divider" aria-hidden="true" />;
+
 export default function Home() {
     return (
         <main className="site-body">
             <Header />
-            <Hero />
             <About />
+            <SectionDivider />
+            <Hero />
+            <SectionDivider />
             <Features />
+            <SectionDivider />
             <SuccessStories />
+            <SectionDivider />
             <TournamentStages />
+            <SectionDivider />
             <SupportedGames />
+            <SectionDivider />
             <Pricing />
+            <SectionDivider />
             <FAQ />
+            <SectionDivider />
             <CTA />
+            <SectionDivider />
             <Contact />
             <Footer />
         </main>

@@ -319,26 +319,39 @@ const Pricing = () => {
 
                 <motion.div
                     className="text-center p-4 bg-card rounded-lg mt-6 pricing-container"
+                    style={{ maxWidth: "617px" }}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5 }}
                 >
-                    <h3 className="mb-3 heading-small">
+                    <h3
+                        className="mb-3 heading-small"
+                        style={{ textAlign: "center" }}
+                    >
                         Нужны особые условия?
                     </h3>
-                    <p className="text-secondary mb-3">
+                    <p
+                        className="text-secondary"
+                        style={{
+                            fontSize: "1.125rem",
+                            marginBottom: "1.125rem",
+                            textAlign: "center",
+                        }}
+                    >
                         Если у вас особые требования или большой турнир,
                         свяжитесь с нами для обсуждения индивидуальных условий
                     </p>
-                    <Button
-                        type="primary"
-                        size="large"
-                        className="btn-primary"
-                        href="#form"
-                    >
-                        Связаться с нами
-                    </Button>
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                        <Button
+                            type="primary"
+                            size="large"
+                            className="btn-primary"
+                            href="#form"
+                        >
+                            Связаться с нами
+                        </Button>
+                    </div>
                 </motion.div>
             </div>
         </section>

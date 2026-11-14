@@ -3,7 +3,11 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useState, useEffect, useCallback, ReactNode } from "react";
-import { CheckOutlined, FilterOutlined } from "@ant-design/icons";
+import {
+    ArrowDownOutlined,
+    CheckOutlined,
+    FilterOutlined,
+} from "@ant-design/icons";
 import Swiss from "../../../public/icons/swiss-icon.svg";
 import DE from "../../../public/icons/de-icon.svg";
 import SE from "../../../public/icons/se-icon.svg";
@@ -168,7 +172,11 @@ const renderStageContent = (stage: Stage, isMobile: boolean) => {
                     {!!content.options.length && (
                         <>
                             {" "}
-                            Управляйте настройками 👇
+                            Управляйте настройками{" "}
+                            <ArrowDownOutlined
+                                aria-hidden
+                                style={{ color: "#faad14", fontSize: 18 }}
+                            />
                             <div
                                 style={{
                                     display: "flex",
@@ -368,7 +376,7 @@ const TournamentStages = () => {
                             marginBottom: "1.5rem",
                         }}
                     >
-                        Этапы <span className="gradient-text">турниров</span>
+                        Форматы <span className="gradient-text">турниров</span>
                     </h2>
                     <p
                         style={{

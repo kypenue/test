@@ -1,18 +1,37 @@
 .supported-games {
   padding: 6rem 0;
   position: relative;
-  overflow: hidden;
   
+  /*
+   * Фиолетовый отсвет — круглое мягкое пятно. Выходит выше секции на
+   * предыдущий блок и растворяется со всех сторон, без горизонтальной кромки.
+   */
   &::before {
     content: '';
     position: absolute;
-    top: 0;
+    top: -150px;
+    left: 0;
     right: 0;
-    width: 80%;
-    height: 100%;
-    background: radial-gradient(circle at 80% 20%, rgba(85, 32, 193, 0.05), transparent 60%);
+    height: 760px;
+    background: radial-gradient(
+      circle 380px at 55% 50%,
+      rgba(85, 32, 193, 0.08),
+      transparent 100%
+    );
     z-index: 0;
     pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    &::before {
+      top: -110px;
+      height: 400px;
+      background: radial-gradient(
+        circle 200px at 55% 50%,
+        rgba(85, 32, 193, 0.08),
+        transparent 100%
+      );
+    }
   }
 
   // Текст секции должен лежать над декоративным градиентом,

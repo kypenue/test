@@ -153,8 +153,13 @@
       margin-bottom: 1.5rem;
     }
     
-    &-input {
-      margin-bottom: 1.5rem;
+    .contact__form-input {
+      margin-bottom: 2.5rem;
+    }
+
+    /* Текст ошибки прилегает к своему полю, а не к следующему блоку. */
+    .ant-form-item-explain {
+      padding-bottom: 12px;
     }
     
     &-button {

@@ -120,7 +120,7 @@ export const CompetitionScore = ({
              */}
             <Col span={24} className={s.actions}>
                 {isFillLinkAvailable ? (
-                    <Button type={"link"} href={href} block>
+                    <Button type={"link"} href={href}>
                         Заполнить
                     </Button>
                 ) : (
