@@ -325,12 +325,18 @@ const Pricing = () => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.5 }}
                 >
-                    <h3 className="mb-3 heading-small">
+                    <h3
+                        className="mb-3 heading-small"
+                        style={{ textAlign: "center" }}
+                    >
                         Нужны особые условия?
                     </h3>
                     <p
-                        className="text-secondary mb-3"
-                        style={{ fontSize: "1.125rem" }}
+                        className="text-secondary"
+                        style={{
+                            fontSize: "1.125rem",
+                            marginBottom: "1.125rem",
+                        }}
                     >
                         Если у вас особые требования или большой турнир,
                         свяжитесь с нами для обсуждения индивидуальных условий
