@@ -12,7 +12,7 @@
     --cuply-header-footer-inner-max: 1200px;
     --cuply-header-height: 64px;
     /* Ориентир высоты SiteFooter: min-height страниц внутри main, чтобы не суммироваться с футером */
-    --cuply-footer-layout-offset: 210px;
+    --cuply-footer-layout-offset: 160px;
     --cuply-page-fill-min-height: calc(
         100vh - var(--cuply-header-height) - var(--cuply-footer-layout-offset)
     );
@@ -70,7 +70,7 @@
         --cuply-layout-max: 1200px;
         --cuply-layout-pad-inline: 24px;
         --cuply-layout-gutter: 24px;
-        --cuply-footer-layout-offset: 190px;
+        --cuply-footer-layout-offset: 180px;
     }
 }
 

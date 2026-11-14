@@ -1,4 +1,7 @@
 import Link from "next/link";
+
+import { SocialLinks } from "@/components/SocialLinks";
+
 import s from "./style.module.scss";
 
 const MENU_LINKS: { href: string; label: string }[] = [
@@ -49,22 +52,26 @@ export const SiteFooter = () => {
 
                 <hr className={s.divider} />
 
-                <p className={s.copyright}>Все права защищены. © 2024–2026</p>
-
-                <Link
-                    href="/"
-                    className={s.brand}
-                    aria-label="CUPLY — на главную"
-                >
-                    <img
-                        src="/footer-c.svg"
-                        alt="CUPLY"
-                        className={s.brandImg}
-                        width={97}
-                        height={109}
-                        decoding="async"
-                    />
-                </Link>
+                <div className={s.bottomRow}>
+                    <Link
+                        href="/"
+                        className={s.brand}
+                        aria-label="CUPLY — на главную"
+                    >
+                        <img
+                            src="/footer-c.svg"
+                            alt="CUPLY"
+                            className={s.brandImg}
+                            width={97}
+                            height={109}
+                            decoding="async"
+                        />
+                    </Link>
+                    <p className={s.copyright}>
+                        Все права защищены. © 2024–2026
+                    </p>
+                    <SocialLinks size={24} />
+                </div>
             </div>
         </footer>
     );

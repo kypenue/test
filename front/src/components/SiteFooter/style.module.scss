@@ -40,18 +40,18 @@
 }
 
 .menu {
-    gap: 2px 12px;
+    gap: 2px 22px;
 
     @media (min-width: 992px) {
-        gap: 3px 18px;
+        gap: 3px 28px;
     }
 }
 
 .policy {
-    gap: 2px 10px;
+    gap: 2px 20px;
 
     @media (min-width: 992px) {
-        gap: 3px 16px;
+        gap: 3px 26px;
     }
 }
 
@@ -90,14 +90,53 @@
     }
 }
 
-/* Короткая разделительная черта под блоком политик */
+/*
+ * Короткая разделительная черта под блоком политик.
+ * Отрицательные отступы — чтобы зазор вокруг черты был на 25% меньше
+ * общего зазора строк футера (10px → 7.5px на десктопе, 8px → 6px на мобилке).
+ */
 .divider {
     width: 96px;
     max-width: 40%;
     height: 0;
-    margin: 2px 0;
+    margin: -2px 0;
     border: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.16);
+
+    @media (min-width: 992px) {
+        margin: -2.5px 0;
+    }
+}
+
+/* Лого + копирайт + соцсети одной центрированной строкой */
+.bottomRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 10px;
+    margin-top: 2px;
+}
+
+.brand {
+    display: block;
+    line-height: 0;
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+}
+
+.brandImg {
+    display: block;
+    width: auto;
+    height: 18px;
+
+    @media (min-width: 992px) {
+        height: 20px;
+    }
 }
 
 .copyright {
@@ -106,25 +145,4 @@
     font-weight: 400;
     line-height: 1.3;
     color: var(--footer-muted);
-}
-
-.brand {
-    display: block;
-    line-height: 0;
-    margin-top: 2px;
-
-    &:focus-visible {
-        outline: 2px solid #fff;
-        outline-offset: 4px;
-    }
-}
-
-.brandImg {
-    display: block;
-    width: auto;
-    height: 30px;
-
-    @media (min-width: 992px) {
-        height: 36px;
-    }
 }

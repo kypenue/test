@@ -1,6 +1,4 @@
-"use client";
-
-import { Col, Row, Typography } from "antd";
+import { SocialLinks } from "@/components/SocialLinks";
 
 import s from "./style.module.scss";
 
@@ -12,30 +10,29 @@ const CONTACT_LINES = [
 
 const ContactsPage = () => {
     return (
-        <div className={s.contacts}>
-            <Row style={{ margin: 0 }} gutter={[16, 16]}>
-                <Col span={24}>
-                    <Typography.Title>Контакты</Typography.Title>
-                </Col>
-                <Col span={24}>
-                    <div className={s.list}>
-                        {CONTACT_LINES.map((line) => (
-                            <p key={line} className={s.line}>
-                                {line}
-                            </p>
-                        ))}
-                        <p className={s.line}>
-                            Email:{" "}
-                            <a
-                                className={s.link}
-                                href="mailto:oldskillcup@outlook.com"
-                            >
-                                oldskillcup@outlook.com
-                            </a>
+        <div className={s.page}>
+            <section className={s.card}>
+                <h1 className={s.title}>Контакты</h1>
+
+                <div className={s.list}>
+                    {CONTACT_LINES.map((line) => (
+                        <p key={line} className={s.line}>
+                            {line}
                         </p>
-                    </div>
-                </Col>
-            </Row>
+                    ))}
+                    <p className={s.line}>
+                        Email:{" "}
+                        <a
+                            className={s.link}
+                            href="mailto:oldskillcup@outlook.com"
+                        >
+                            oldskillcup@outlook.com
+                        </a>
+                    </p>
+                </div>
+
+                <SocialLinks size={26} className={s.socials} />
+            </section>
         </div>
     );
 };
