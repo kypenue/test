@@ -1,295 +1,164 @@
 .footer {
     margin-top: auto;
-    padding-top: 48px;
-    padding-bottom: 40px;
-    padding-left: 0;
-    padding-right: 0;
-    /* #101B3C — как шапка, см. --cuply-header-bg */
+    padding: 12px 0 9px;
+    /* Цвет как был до редизайна — тот же, что у шапки */
     background: var(--cuply-header-bg);
     color: var(--cuply-header-text);
-    /* Чуть мягче, чем --cuply-header-text: текст не «светит» на тёмном фоне */
-    --footer-heading: #f1f5ff;
-    --footer-text: #e3e9f5;
+
+    --footer-link: #e3e9f5;
+    --footer-muted: rgba(227, 233, 245, 0.72);
+
+    @media (min-width: 992px) {
+        padding: 16px 0 12px;
+    }
 }
 
 .inner {
-    /*
-     * 32px в max-width — это боковые отступы: контентная полоса остаётся
-     * 1200px (как у шапки), но текст никогда не прилипает к краю окна.
-     */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     max-width: calc(var(--cuply-header-footer-inner-max) + 32px);
     margin: 0 auto;
     width: 100%;
     padding-left: 16px;
     padding-right: 16px;
+    text-align: center;
+
+    @media (min-width: 992px) {
+        gap: 10px;
+    }
 }
 
-.blockTitle {
-    margin: 0 0 20px;
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--footer-heading);
+.menu,
+.policy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.menu {
+    gap: 2px 22px;
+
+    @media (min-width: 992px) {
+        gap: 3px 28px;
+    }
+}
+
+.policy {
+    gap: 2px 20px;
+
+    @media (min-width: 992px) {
+        gap: 3px 26px;
+    }
 }
 
 .link {
-    color: var(--footer-text);
-    font-size: 15px;
+    color: var(--footer-link);
+    font-size: 12px;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.3;
+    text-decoration: none;
     transition: color 0.15s ease;
 
     &:hover {
         color: #fff;
-    }
-}
-
-.topGrid {
-    display: grid;
-    gap: 40px;
-    margin-bottom: 56px;
-    /*
-     * Мобилка и планшет: блоки по центру. Держим это в базовых стилях,
-     * а не только в max-width: 991px — на дробных ширинах около 991px
-     * (масштаб/DPR браузера) ни один брейкпоинт не срабатывает,
-     * и заголовки оставались прижатыми влево.
-     */
-    text-align: center;
-
-    @media (min-width: 992px) {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 48px;
-        text-align: left;
-    }
-}
-
-.topCol {
-    min-width: 0;
-    width: 100%;
-
-    @media (min-width: 992px) {
-        width: auto;
-        /* Меню и «Дополнительно» держат естественную ширину,
-           а сжимается только колонка контактов — иначе длинные
-           пункты начинают переноситься и прижиматься друг к другу. */
-        flex-shrink: 0;
-    }
-}
-
-.topCol:last-child {
-    @media (min-width: 992px) {
-        flex-shrink: 1;
-    }
-}
-
-.menuDesktop {
-    display: none;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    width: 100%;
-
-    @media (min-width: 992px) {
-        display: flex;
-    }
-}
-
-.menuDesktopRow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px var(--cuply-layout-gutter);
-}
-
-.menuMobile {
-    /*
-     * На узких экранах меню идёт столбиками по 2–3 ссылки, а не одной
-     * длинной строкой с переносами. Колонки центрируем как группу,
-     * текст внутри колонки оставляем по левому краю — так ровнее.
-     */
-    display: grid;
-    grid-template-columns: repeat(3, max-content);
-    grid-template-rows: repeat(3, auto);
-    grid-auto-flow: column;
-    justify-content: center;
-    justify-items: start;
-    /* На самых узких экранах (320px) уменьшаем зазор, чтобы колонки
-       не выходили за контентную полосу. */
-    gap: 14px clamp(14px, 4vw, 24px);
-    width: 100%;
-    text-align: left;
-
-    @media (min-width: 992px) {
-        display: none;
-    }
-}
-
-.extraList {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.contacts {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--footer-text);
-}
-
-.contactsTg {
-    margin-top: 16px;
-
-    @media (min-width: 992px) {
-        display: none;
-    }
-}
-
-.bottomDesktop {
-    display: none;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    width: 100%;
-    padding-top: 0;
-
-    @media (min-width: 992px) {
-        display: flex;
-    }
-}
-
-.bottomMobile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
-    padding-top: 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    text-align: center;
-
-    @media (min-width: 992px) {
-        display: none;
-    }
-}
-
-.brandWrap {
-    display: block;
-    line-height: 0;
-    flex: 0 1 auto;
-    max-width: min(100%, 720px);
-}
-
-.brandImg {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.bottomRight {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: 12px;
-    flex-shrink: 0;
-
-    @media (min-width: 992px) {
-        width: 173px;
-    }
-}
-
-.telegramSlot {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    line-height: 0;
-}
-
-.socials {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.socialLink {
-    /* Размер соизмерим с блоком копирайта, чтобы иконки не спорили с логотипом. */
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid rgba(227, 233, 245, 0.35);
-    border-radius: 50%;
-    color: var(--footer-text);
-    font-size: 17px;
-    line-height: 1;
-    transition:
-        color 0.2s ease,
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        transform 0.2s ease;
-
-    &:hover {
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.75);
-        background: rgba(255, 255, 255, 0.12);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-        transform: translateY(-2px) scale(1.06);
-    }
-
-    &:active {
-        transform: translateY(0) scale(0.96);
+        text-decoration: underline;
+        text-underline-offset: 2px;
     }
 
     &:focus-visible {
         outline: 2px solid #fff;
-        outline-offset: 2px;
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    @media (min-width: 992px) {
+        font-size: 13px;
     }
 }
 
-.socialLink[data-network="telegram"]:hover {
-    color: #2aabee;
-    border-color: rgba(42, 171, 238, 0.8);
-    background: rgba(42, 171, 238, 0.14);
+.policy .link {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--footer-muted);
+
+    @media (min-width: 992px) {
+        font-size: 12px;
+    }
 }
 
-.socialLink[data-network="twitch"]:hover {
-    color: #a970ff;
-    border-color: rgba(169, 112, 255, 0.8);
-    background: rgba(145, 70, 255, 0.16);
+/*
+ * Разделительная черта: чуть шире строки меню, края плавно уходят в прозрачность.
+ * Отрицательные отступы — чтобы зазор вокруг черты был на 25% меньше
+ * общего зазора строк футера (10px → 7.5px на десктопе, 8px → 6px на мобилке).
+ */
+.divider {
+    width: 100%;
+    max-width: 300px;
+    height: 1px;
+    margin: -2px 0;
+    border: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 12%,
+        rgba(255, 255, 255, 0.22) 88%,
+        rgba(255, 255, 255, 0) 100%
+    );
+
+    @media (min-width: 992px) {
+        max-width: 680px;
+        margin: -2.5px 0;
+    }
+}
+
+/*
+ * Лого + копирайт + соцсети одной центрированной строкой.
+ * margin-top подобран так, чтобы строка стояла ровно посередине между
+ * разделительной чертой и нижней границей футера
+ * (снизу — такой же отступ: 9px на мобилке, 12px на десктопе).
+ */
+.bottomRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 10px;
+    margin-top: 3px;
+
+    @media (min-width: 992px) {
+        margin-top: 4.5px;
+    }
+}
+
+.brand {
+    display: block;
+    line-height: 0;
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+}
+
+.brandImg {
+    display: block;
+    width: auto;
+    height: 18px;
+
+    @media (min-width: 992px) {
+        height: 20px;
+    }
 }
 
 .copyright {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.35;
-    color: rgba(239, 239, 239, 0.85);
-}
-
-.bottomDesktop .copyright {
-    align-items: flex-start;
-    text-align: left;
-}
-
-.bottomMobile .copyright {
-    order: 1;
-}
-
-.bottomMobile .brandWrap {
-    order: 2;
-    width: 100%;
-    max-width: 100%;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--footer-muted);
 }
