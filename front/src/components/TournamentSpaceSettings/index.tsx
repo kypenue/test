@@ -1,10 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, Button, Flex, Form, List, Select, Typography, message } from "antd";
+import {
+    Avatar,
+    Button,
+    Flex,
+    Form,
+    List,
+    Select,
+    message,
+} from "antd";
 import { ContentCard } from "@/components/ContentCard";
 import { useGetCurrentUserQuery } from "@/services/User/user";
-import { useGetCommunitiesQuery } from "@/services/Communities/community";
+import {
+    useGetCommunitiesQuery,
+    useGetCommunityByIdQuery,
+} from "@/services/Communities/community";
 import { useSetTournamentReglamentMutation } from "@/services/Tournament/tournament";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
@@ -49,14 +60,32 @@ export const TournamentSpaceSettings = ({
         [communities],
     );
 
-    const options = useMemo(
-        () =>
-            (communities?.payload ?? []).map((item) => ({
-                value: item.id,
-                label: item.title,
-            })),
-        [communities],
+    // Текущее пространство может быть чужим (турнир создан в другом
+    // пространстве) — его нет в списке «моих». Подгружаем отдельно,
+    // чтобы в поле было читаемое название и аватар, а не UUID.
+    const { currentData: selectedCommunity } = useGetCommunityByIdQuery(
+        { communityId: communityId ?? "" },
+        { skip: !communityId || communitiesById.has(communityId) },
     );
+
+    const resolvedCommunitiesById = useMemo(() => {
+        const map = new Map(communitiesById);
+        if (selectedCommunity) {
+            map.set(selectedCommunity.id, selectedCommunity);
+        }
+        return map;
+    }, [communitiesById, selectedCommunity]);
+
+    const options = useMemo(() => {
+        const items = (communities?.payload ?? []).map((item) => ({
+            value: item.id,
+            label: item.title,
+        }));
+        if (community && !items.some((item) => item.value === community.id)) {
+            items.unshift({ value: community.id, label: community.title });
+        }
+        return items;
+    }, [communities, community]);
 
     const handleSave = async () => {
         const res = await updateTournament({
@@ -82,7 +111,13 @@ export const TournamentSpaceSettings = ({
             <Form layout="vertical">
                 <Form.Item
                     label="Пространство турнира"
-                    extra="Добавьте существующий турнир в пространство или перенесите его в другое. Список содержит пространства, которыми вы управляете."
+                    extra={
+                        <div style={{ marginTop: 8 }}>
+                            Добавьте существующий турнир в пространство или
+                            перенесите его в другое. Список содержит
+                            пространства, которыми вы управляете.
+                        </div>
+                    }
                 >
                     <Flex gap={12} align="center" wrap>
                         <Select
@@ -96,8 +131,37 @@ export const TournamentSpaceSettings = ({
                             placeholder="Без пространства"
                             optionFilterProp="label"
                             options={options}
+                            labelRender={(props) => {
+                                const item = resolvedCommunitiesById.get(
+                                    props.value as string,
+                                );
+                                return (
+                                    <Flex align="center" gap={8}>
+                                        <Avatar
+                                            size="small"
+                                            src={
+                                                item?.avatar
+                                                    ? getStaticImage(
+                                                          item.avatar
+                                                              .object_key,
+                                                      )
+                                                    : undefined
+                                            }
+                                        >
+                                            {!item?.avatar ? "🤝" : null}
+                                        </Avatar>
+                                        <span>{props.label}</span>
+                                    </Flex>
+                                );
+                            }}
+                            /* Меню рендерим рядом с полем: при скролле
+                               страницы оно не отрывается от инпута. */
+                            getPopupContainer={(trigger) =>
+                                (trigger.parentElement as HTMLElement) ??
+                                document.body
+                            }
                             optionRender={(option) => {
-                                const item = communitiesById.get(
+                                const item = resolvedCommunitiesById.get(
                                     option.value as string,
                                 );
                                 if (!item) {
@@ -140,12 +204,6 @@ export const TournamentSpaceSettings = ({
                         </Button>
                     </Flex>
                 </Form.Item>
-                {community && (
-                    <Typography.Text type="secondary">
-                        Сейчас турнир привязан к пространству «
-                        {community.title}».
-                    </Typography.Text>
-                )}
             </Form>
         </ContentCard>
     );

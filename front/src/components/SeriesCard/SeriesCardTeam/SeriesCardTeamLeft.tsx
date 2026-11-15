@@ -100,7 +100,7 @@ export const SeriesCardTeamLeft = ({
                 </div>
 
                 <div className={s.realName}>
-                    {fullName}
+                    <span className={s.realNameText}>{fullName}</span>
                     {isFullView && telegramHref && (
                         <a
                             href={telegramHref}

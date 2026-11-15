@@ -1,11 +1,19 @@
 import { Score, Side, Team } from "@/components/Match/styles";
 import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { CountryFlag } from "@/components/CountryFlag";
+import { UserAvatar } from "@/components/UserAvatar";
+import Link from "next/link";
 import React, { memo, useCallback } from "react";
 import { MatchType } from "@g-loot/react-tournament-brackets/dist/esm";
 import { ParticipantType } from "@g-loot/react-tournament-brackets/dist/esm/types";
 import s from "./Match.module.scss";
 import clsx from "clsx";
+
+/** Полей профиля нет в типе g-loot, но бэкенд их отдаёт. */
+type BracketParty = ParticipantType & {
+    username?: string | null;
+    photo_url?: string | null;
+};
 
 interface MatchSideProps {
     hovered: boolean;
@@ -30,6 +38,22 @@ export const MatchSide = memo(
             onMouseEnter(party?.id);
         }, [onMouseEnter, party?.id]);
 
+        const bracketParty = party as BracketParty;
+
+        const name = bracketParty?.name ? (
+            bracketParty.username ? (
+                <Link
+                    href={`/${bracketParty.username}`}
+                    className={s.participantLink}
+                    onClick={(event) => event.stopPropagation()}
+                >
+                    {bracketParty.name}
+                </Link>
+            ) : (
+                bracketParty.name
+            )
+        ) : null;
+
         return (
             <Side
                 onMouseEnter={handleOnMouseEnterTop}
@@ -50,8 +74,15 @@ export const MatchSide = memo(
                                     </p>
                                 )}
                             </div>
-                            <div>
-                                <p className={s.name}>{party?.name}</p>
+                            <div className={s.participantInfo}>
+                                <div className={s.nameRow}>
+                                    <UserAvatar
+                                        photo={bracketParty.photo_url}
+                                        size={22}
+                                        className={s.participantAvatar}
+                                    />
+                                    <p className={s.name}>{name}</p>
+                                </div>
                                 <div className={s.info}>
                                     <CountryFlag
                                         country={party?.country as string}

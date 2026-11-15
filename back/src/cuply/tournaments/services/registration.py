@@ -18,6 +18,7 @@ from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.tournaments.models import TournamentModel, RegistrationStatus, LifecycleTournamentStatus, \
     TournamentPaymentType
 from cuply.tournaments.schemas.registration import TournamentRegisteredUserReadSchema
+from cuply.users.services.users import fill_photo_urls
 from cuply.tournaments.exceptions.registration import (
     TelegramNotVerifiedRegistrationError,
     UserBlockedRegistrationError,
@@ -113,7 +114,10 @@ class TournamentRegistrationService:
             filter_instance=filter_instance,
             check_fields=False,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        # Аватары участников для вкладки «Участники».
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_participants_xlsx(
         self,

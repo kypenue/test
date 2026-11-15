@@ -14,19 +14,20 @@
     background-repeat: no-repeat;
 }
 
-/* Обложка турнира слева от названия в hero. */
+/* Обложка турнира слева от названия в hero. Прижата к тексту справа,
+ * чтобы рядом с заголовком не оставалось пустого провала. */
 .coverCol {
     position: relative;
     z-index: 1;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 24px;
+    justify-content: flex-end;
+    padding: 24px 32px 24px 24px;
 }
 
 .cover {
     width: 100%;
-    max-width: 360px;
+    max-width: 300px;
     aspect-ratio: 1 / 1;
     border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, 0.12);

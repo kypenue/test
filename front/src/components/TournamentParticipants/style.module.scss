@@ -11,6 +11,13 @@
     }
 }
 
+.accountCell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
 .gameRow {
     display: flex;
     align-items: center;

@@ -19,6 +19,7 @@ import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { rememberRequestedTab } from "@/shared/lib/pendingTab";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { useDebounceValue } from "usehooks-ts";
+import { UserAvatar } from "@/components/UserAvatar";
 import s from "./style.module.scss";
 
 const columns = [
@@ -29,21 +30,24 @@ const columns = [
 
         render: (item: ParticipantsModel["account"]) => {
             return (
-                <div>
-                    {/* Сверху — никнейм на сайте (он же адрес профиля),
-                        снизу — игровой аккаунт и иконка платформы. */}
-                    <Link
-                        href={`/${item.user.username}`}
-                        className={s.nickname}
-                    >
-                        {item.user.username}
-                    </Link>
-                    <div className={s.gameRow}>
-                        <span className={s.gameLogin}>{item.login}</span>
-                        <PlatformIcon
-                            platformName={item.platform.name}
-                            size={16}
-                        />
+                <div className={s.accountCell}>
+                    <UserAvatar photo={item.user.photo_url} size={40} />
+                    <div>
+                        {/* Сверху — никнейм на сайте (он же адрес профиля),
+                            снизу — игровой аккаунт и иконка платформы. */}
+                        <Link
+                            href={`/${item.user.username}`}
+                            className={s.nickname}
+                        >
+                            {item.user.username}
+                        </Link>
+                        <div className={s.gameRow}>
+                            <span className={s.gameLogin}>{item.login}</span>
+                            <PlatformIcon
+                                platformName={item.platform.name}
+                                size={16}
+                            />
+                        </div>
                     </div>
                 </div>
             );

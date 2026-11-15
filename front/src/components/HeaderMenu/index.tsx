@@ -199,6 +199,10 @@ export const HeaderMenu = () => {
                         menu={{ items: tournamentMenuItems }}
                         trigger={["click"]}
                         placement="bottomLeft"
+                        getPopupContainer={(trigger) =>
+                            (trigger.parentElement as HTMLElement) ??
+                            document.body
+                        }
                     >
                         <button
                             type="button"
@@ -242,6 +246,10 @@ export const HeaderMenu = () => {
                                         menu={{ items: profileMenu }}
                                         className={s.profile}
                                         placement="bottomLeft"
+                                        getPopupContainer={(trigger) =>
+                                            (trigger.parentElement as HTMLElement) ??
+                                            document.body
+                                        }
                                     >
                                         {profileTrigger}
                                     </Dropdown>
@@ -259,6 +267,10 @@ export const HeaderMenu = () => {
                                 menu={{ items: profileMenu }}
                                 className={s.profile}
                                 placement="bottomLeft"
+                                getPopupContainer={(trigger) =>
+                                    (trigger.parentElement as HTMLElement) ??
+                                    document.body
+                                }
                             >
                                 {profileTrigger}
                             </Dropdown>
