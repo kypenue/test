@@ -9,7 +9,7 @@ interface UserCellProps {
 export const UserCell = ({ user }: UserCellProps) => {
     return (
         <>
-            <Link href={`/account/${user.id}`}>
+            <Link href={`/${user.username}`}>
                 {user?.name}&nbsp;{user?.surname}
             </Link>
             <br />

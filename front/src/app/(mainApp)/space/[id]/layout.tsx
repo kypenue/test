@@ -30,7 +30,7 @@ const CommunityLayout = ({
     return (
         <Layout className={s.coverPage}>
             <Button
-                href="/s"
+                href="/spaces"
                 icon={<ArrowLeftOutlined />}
                 size="large"
                 className={s.backButton}

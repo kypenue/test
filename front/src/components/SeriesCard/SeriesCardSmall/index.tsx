@@ -68,7 +68,7 @@ export const SeriesCardSmall = ({
                         >
                             <Col>
                                 <Link
-                                    href={`/account/${homePlayerAccount?.user?.id}`}
+                                    href={`/${homePlayerAccount?.user?.username}`}
                                     className={ss.link}
                                 >
                                     {homePlayerAccount?.team && (
@@ -133,7 +133,7 @@ export const SeriesCardSmall = ({
                             >
                                 <Col>
                                     <Link
-                                        href={`/account/${guestPlayerAccount?.user?.id}`}
+                                        href={`/${guestPlayerAccount?.user?.username}`}
                                         className={ss.link}
                                     >
                                         {guestPlayerAccount?.team && (

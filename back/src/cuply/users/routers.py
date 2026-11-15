@@ -126,11 +126,11 @@ async def get_current_user(
 
 @router.get("/{user_id}")
 async def get_user(
-    user_id: int,
+    user_id: str,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_active_user_optional),
 ) -> UserReadSchema | UserShortReadSchema:
-    """ Get user by id. """
+    """ Get user by numeric id or nickname. """
     async with uow:
         result = await user_service.get(uow, user_id, user)
     return result

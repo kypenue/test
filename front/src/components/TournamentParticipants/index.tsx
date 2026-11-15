@@ -16,6 +16,8 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { useToken } from "@/shared/hooks/useToken";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { rememberRequestedTab } from "@/shared/lib/pendingTab";
+import { PlatformIcon } from "@/components/PlatformIcon";
+import s from "./style.module.scss";
 
 const columns = [
     {
@@ -25,16 +27,23 @@ const columns = [
 
         render: (item: ParticipantsModel["account"]) => {
             return (
-                <>
-                    <Link href={`/account/${item.user.id}`}>{item?.login}</Link>
-                    <br />
-                    <Typography.Text
-                        style={{ fontSize: 10 }}
-                        type={"secondary"}
+                <div>
+                    {/* Сверху — никнейм на сайте (он же адрес профиля),
+                        снизу — игровой аккаунт и иконка платформы. */}
+                    <Link
+                        href={`/${item.user.username}`}
+                        className={s.nickname}
                     >
-                        {item?.platform.name}
-                    </Typography.Text>
-                </>
+                        {item.user.username}
+                    </Link>
+                    <div className={s.gameRow}>
+                        <span className={s.gameLogin}>{item.login}</span>
+                        <PlatformIcon
+                            platformName={item.platform.name}
+                            size={16}
+                        />
+                    </div>
+                </div>
             );
         },
     },

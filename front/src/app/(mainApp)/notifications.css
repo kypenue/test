@@ -1,0 +1,29 @@
+/*
+ * Всплывающие уведомления antd (message) по умолчанию выводятся сверху
+ * по центру. На сайте все они должны быть в правом нижнем углу, ошибки
+ * тоже. Контейнер позиционируется inline-стилями, поэтому нужен
+ * !important.
+ */
+.ant-message {
+    top: auto !important;
+    bottom: 24px !important;
+    left: auto !important;
+    right: 24px !important;
+    width: auto !important;
+    max-width: min(420px, calc(100vw - 32px));
+    transform: none !important;
+    text-align: right;
+}
+
+.ant-message .ant-message-notice-wrapper {
+    text-align: right;
+}
+
+@media (max-width: 575px) {
+    .ant-message {
+        bottom: 16px !important;
+        left: 16px !important;
+        right: 16px !important;
+        max-width: none;
+    }
+}

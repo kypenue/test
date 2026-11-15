@@ -26,9 +26,23 @@ interface UploadImageProps {
     label: string;
     /** Уже сохранённое изображение (например, при редактировании). */
     initialPreviewUrl?: string;
+    /**
+     * Внешнее управление превью.
+     * undefined — показывать initialPreviewUrl, null — превью очищено,
+     * строка — показать это изображение.
+     */
+    previewUrl?: string | null;
+    /** Сообщает родителю id и URL загруженного/удалённого изображения. */
+    onUploaded?: (id: number | null, previewUrl?: string) => void;
 }
 
-const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
+const UploadImage = ({
+    name,
+    label,
+    initialPreviewUrl,
+    previewUrl,
+    onUploaded,
+}: UploadImageProps) => {
     const { message } = App.useApp();
     const { setValue, control } = useFormContext();
     const [preview, setPreview] = useState<string | undefined>(
@@ -38,10 +52,18 @@ const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
     const [upload] = useUploadTournamentFileMutation();
 
     useEffect(() => {
+        if (previewUrl === null) {
+            setPreview(undefined);
+            return;
+        }
+        if (previewUrl !== undefined) {
+            setPreview(previewUrl);
+            return;
+        }
         if (initialPreviewUrl) {
             setPreview(initialPreviewUrl);
         }
-    }, [initialPreviewUrl]);
+    }, [previewUrl, initialPreviewUrl]);
 
     const handleCustomRequest: UploadProps["customRequest"] = (e) => {
         const { onSuccess, onError } = e;
@@ -52,12 +74,12 @@ const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
         upload(formData)
             .then((res) => {
                 if ("data" in res && res.data) {
+                    const nextPreview = res.data.object_key
+                        ? getStaticImage(res.data.object_key)
+                        : URL.createObjectURL(e.file as File);
                     setValue(name, res.data.id, { shouldValidate: true });
-                    setPreview(
-                        res.data.object_key
-                            ? getStaticImage(res.data.object_key)
-                            : URL.createObjectURL(e.file as File),
-                    );
+                    setPreview(nextPreview);
+                    onUploaded?.(res.data.id, nextPreview);
                     message.success(UPLOAD_SUCCESS_TEXT);
                     onSuccess && onSuccess("Ok");
                 } else {
@@ -74,6 +96,7 @@ const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
     const handleRemove = () => {
         setValue(name, null, { shouldValidate: true, shouldDirty: true });
         setPreview(undefined);
+        onUploaded?.(null);
         message.success("Изображение удалено");
     };
 

@@ -16,7 +16,7 @@ export const GamerAccount = ({ playerAccount }: GamerAccountProps) => {
                 id={`user-${playerAccount.user.id?.toString()}`}
             />
             <Col>
-                <Link href={`/account/${playerAccount.user.id}`}>
+                <Link href={`/${playerAccount.user.username}`}>
                     <Typography.Title level={4}>
                         {playerAccount.login}
                     </Typography.Title>

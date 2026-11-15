@@ -10,7 +10,6 @@ import {
     Typography,
 } from "antd";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { FaTelegramPlane } from "react-icons/fa";
 import {
     useGetCurrentUserQuery,
@@ -28,9 +27,10 @@ import { EmptyList } from "@/components/TournamentsList/EmptyList";
 import { calculateAge } from "@/shared/lib/calculateAge";
 import { normalizeCountryName } from "@/shared/constants/countries";
 import { CountryFlag } from "@/components/CountryFlag";
+import { useProfileParams } from "@/components/ProfilePage/ProfileContext";
 
 export const ProfileInformation = () => {
-    const { userId } = useParams<{ userId: string }>();
+    const { userId, profileHref } = useProfileParams();
 
     const { currentData, isLoading } = useGetUserByIdQuery(userId);
 
@@ -56,7 +56,7 @@ export const ProfileInformation = () => {
             <Col sm={24} md={18}>
                 <section>
                     <ProfileSectionTitle
-                        link={`/account/${userId}/?account_tab=game_accounts`}
+                        link={`${profileHref}?account_tab=game_accounts`}
                         title={"Игровые аккаунты"}
                     />
                     {gamesData?.length === 0 && (
@@ -74,7 +74,7 @@ export const ProfileInformation = () => {
                 </section>
                 <section className={s.section}>
                     <ProfileSectionTitle
-                        link={`/account/${userId}/?account_tab=series`}
+                        link={`${profileHref}?account_tab=series`}
                         title={"Последние серии"}
                     />
                     {userSeries?.payload?.length === 0 && (

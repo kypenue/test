@@ -6,6 +6,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 
 export interface ParticipantProps {
     userId?: number;
+    username?: string;
     photo?: string;
     login?: string;
     onSupport?: () => void;
@@ -16,6 +17,7 @@ export interface ParticipantProps {
 
 export const Participant = ({
     userId,
+    username,
     photo,
     login,
     onSupport,
@@ -44,7 +46,7 @@ export const Participant = ({
     return (
         <Flex justify={"space-between"} align={"center"}>
             <Link
-                href={`/account/${userId}`}
+                href={username ? `/${username}` : `/user/${userId}`}
                 className={s.avatar}
                 onClick={(event) => {
                     // Внутри заголовка Collapse клик по нику иначе ещё и

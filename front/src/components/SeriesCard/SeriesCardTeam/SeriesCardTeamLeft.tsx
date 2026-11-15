@@ -78,7 +78,7 @@ export const SeriesCardTeamLeft = ({
                     [s.playerInfoRight]: isRight,
                 })}
             >
-                <Link href={`/account/${user.id}`} className={s.siteNick}>
+                <Link href={`/${user.username}`} className={s.siteNick}>
                     {user.username}
                 </Link>
 

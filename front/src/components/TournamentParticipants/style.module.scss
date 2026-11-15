@@ -1,0 +1,26 @@
+.nickname {
+    color: #ffffff;
+    font-weight: 600;
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+
+    &:hover {
+        color: #b9beec;
+        text-decoration: underline;
+        text-shadow: 0 0 8px rgba(185, 190, 236, 0.35);
+    }
+}
+
+.gameRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.gameLogin {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+    line-height: 1.2;
+}
