@@ -64,6 +64,28 @@ def connect(dbname: str):
     )
 
 
+def simulate_0097(originals: dict[int, str]) -> dict[int, str]:
+    """Повторить старую 0097 целиком, вместе с суффиксами дублей.
+
+    Это нужно, чтобы отличить «ник изменён вручную после миграции» от
+    «ник получил суффикс 1/2/3 из-за совпадения».
+    """
+    used: set[str] = set()
+    result: dict[int, str] = {}
+
+    for user_id in sorted(originals):
+        candidate = old_normalize(originals[user_id])
+        if (
+            candidate.lower() in RESERVED_USERNAMES
+            or candidate.lower() in used
+        ):
+            candidate = with_suffix(candidate, used)
+        used.add(candidate.lower())
+        result[user_id] = candidate
+
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -86,14 +108,17 @@ def main() -> None:
         cursor.execute("SELECT id, username FROM users ORDER BY id")
         current = cursor.fetchall()
 
+        old_final = simulate_0097(originals)
         fixed_ids: set[int] = set()
         used: set[str] = set()
 
         # Сначала резервируем ники, которые уже отличаются от результата
-        # старой миграции: их меняли вручную или после 0097.
+        # старой миграции: их меняли вручную после 0097.
         for user_id, username in current:
-            original = originals.get(user_id)
-            if original is None or username != old_normalize(original):
+            if (
+                user_id not in originals
+                or username != old_final.get(user_id)
+            ):
                 fixed_ids.add(user_id)
                 used.add(username.lower())
 
