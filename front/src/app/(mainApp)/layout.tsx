@@ -40,6 +40,9 @@ export default function RootLayout({
     const isTournamentSettings =
         /^\/tournaments\/[^/]+\/settings(\/|$)/.test(pathname ?? "");
 
+    // /panel — личный кабинет на всю высоту окна, футер там не нужен.
+    const isPanel = /^\/panel(\/|$)/.test(pathname ?? "");
+
     const isDev = process.env.NEXT_PUBLIC_APP_URL === "https://stage.cuply.pro";
 
     const openNotification = () => {
@@ -122,9 +125,8 @@ export default function RootLayout({
                                                 >
                                                     {children}
                                                 </div>
-                                                {!isTournamentSettings && (
-                                                    <SiteFooter />
-                                                )}
+                                                {!isTournamentSettings &&
+                                                    !isPanel && <SiteFooter />}
                                             </Layout>
                                         </Layout>
                                     </App>
