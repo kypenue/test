@@ -33,7 +33,8 @@ async def resolve_series_id(
             detail="Series not found",
         )
 
-    async with AsyncUnitOfWork() as uow:
+    uow = AsyncUnitOfWork()
+    async with uow:
         series = await uow.series.find_one(
             tournament_id=tournament_id,
             number=int(series_id),
@@ -70,7 +71,8 @@ async def resolve_match_id(
             detail="Match not found",
         )
 
-    async with AsyncUnitOfWork() as uow:
+    uow = AsyncUnitOfWork()
+    async with uow:
         match = await uow.match_repo.find_one(
             series_id=series_id,
             match_number=int(match_id),
