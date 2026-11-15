@@ -1,7 +1,11 @@
 import type { UploadProps } from "antd";
 import { App, Button, Form, Upload } from "antd";
 import { Controller, useFormContext } from "react-hook-form";
-import { DeleteOutlined, DiffOutlined } from "@ant-design/icons";
+import {
+    DeleteOutlined,
+    DiffOutlined,
+    UploadOutlined,
+} from "@ant-design/icons";
 import { useUploadTournamentFileMutation } from "@/services/Files/files";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { useEffect, useState } from "react";
@@ -73,24 +77,26 @@ const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
         message.success("Изображение удалено");
     };
 
-    const props: UploadProps = {
+    const beforeUpload: UploadProps["beforeUpload"] = (file) => {
+        if (!file.type.startsWith("image/")) {
+            message.error(UNSUPPORTED_FORMAT_TEXT);
+            return Upload.LIST_IGNORE;
+        }
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+            message.error(
+                `Файл слишком большой. Максимальный размер — ${MAX_FILE_SIZE_MB} МБ.`,
+            );
+            return Upload.LIST_IGNORE;
+        }
+        return true;
+    };
+
+    const uploadProps: UploadProps = {
         name: "file",
         accept: "image/*",
         maxCount: 1,
         showUploadList: false,
-        beforeUpload(file) {
-            if (!file.type.startsWith("image/")) {
-                message.error(UNSUPPORTED_FORMAT_TEXT);
-                return Upload.LIST_IGNORE;
-            }
-            if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-                message.error(
-                    `Файл слишком большой. Максимальный размер — ${MAX_FILE_SIZE_MB} МБ.`,
-                );
-                return Upload.LIST_IGNORE;
-            }
-            return true;
-        },
+        beforeUpload,
         customRequest: handleCustomRequest,
     };
 
@@ -100,35 +106,47 @@ const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
             name={name}
             render={({ field }) => (
                 <Form.Item layout="vertical" label={label} {...field}>
-                    {preview && (
-                        <div className={s.preview}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={preview}
-                                alt={label}
-                                className={s.previewImage}
-                            />
-                            <Button
-                                danger
-                                size={"small"}
-                                icon={<DeleteOutlined />}
-                                onClick={handleRemove}
-                                className={s.removeButton}
-                            >
-                                Удалить
-                            </Button>
-                        </div>
+                    {preview ? (
+                        <>
+                            <div className={s.previewWrapper}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={preview}
+                                    alt={label}
+                                    className={s.previewImage}
+                                />
+                                <div className={s.overlay}>
+                                    <Upload {...uploadProps}>
+                                        <Button
+                                            icon={<UploadOutlined />}
+                                            size={"small"}
+                                        >
+                                            Заменить изображение
+                                        </Button>
+                                    </Upload>
+                                </div>
+                            </div>
+                            <div className={s.removeRow}>
+                                <Button
+                                    danger
+                                    size={"small"}
+                                    icon={<DeleteOutlined />}
+                                    onClick={handleRemove}
+                                >
+                                    Удалить
+                                </Button>
+                            </div>
+                        </>
+                    ) : (
+                        <Dragger {...uploadProps} className={s.dragger}>
+                            <p className="ant-upload-drag-icon">
+                                <DiffOutlined />
+                            </p>
+                            <p className="ant-upload-text">
+                                Добавьте или перетащите изображение сюда
+                            </p>
+                        </Dragger>
                     )}
-                    <Dragger {...props}>
-                        <p className="ant-upload-drag-icon">
-                            <DiffOutlined />
-                        </p>
-                        <p className="ant-upload-text">
-                            {preview
-                                ? "Перетащите новое изображение, чтобы заменить текущее"
-                                : "Добавьте или перетащите изображение сюда"}
-                        </p>
-                    </Dragger>
                 </Form.Item>
             )}
         />

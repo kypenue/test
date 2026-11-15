@@ -120,7 +120,7 @@ export const ParticipantsCard = ({
                                 {homeSeries?.payload.map((series) => (
                                     <Col xs={24} key={series.id}>
                                         <SeriesCardSmall
-                                            href={`/tournaments/${tournamentId}/series/${series?.id}`}
+                                            href={`/tournaments/${tournamentId}/series/${series?.number ?? series?.id}`}
                                             type={"series"}
                                             homeTeam={null}
                                             guestTeam={null}
@@ -137,7 +137,11 @@ export const ParticipantsCard = ({
                                             currentUserId={
                                                 participants?.home?.user?.id
                                             }
-                                            disabled={series.id === seriesId}
+                                            disabled={
+                                                series.id === seriesId ||
+                                                String(series.number) ===
+                                                    seriesId
+                                            }
                                         />
                                     </Col>
                                 ))}
@@ -170,7 +174,7 @@ export const ParticipantsCard = ({
                                 {guestSeries?.payload.map((series) => (
                                     <Col xs={24} key={series.id}>
                                         <SeriesCardSmall
-                                            href={`/tournaments/${tournamentId}/series/${series?.id}`}
+                                            href={`/tournaments/${tournamentId}/series/${series?.number ?? series?.id}`}
                                             type={"series"}
                                             homeTeam={null}
                                             guestTeam={null}
@@ -187,7 +191,11 @@ export const ParticipantsCard = ({
                                             currentUserId={
                                                 participants?.guest?.user?.id
                                             }
-                                            disabled={series.id === seriesId}
+                                            disabled={
+                                                series.id === seriesId ||
+                                                String(series.number) ===
+                                                    seriesId
+                                            }
                                         />
                                     </Col>
                                 ))}

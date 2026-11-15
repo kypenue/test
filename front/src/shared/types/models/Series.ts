@@ -74,6 +74,7 @@ export interface GetOpponentMarkArgs {
 
 export interface MatchModel {
     id: string;
+    match_number: number;
     home_player_account: MatchPlayerModel;
     guest_player_account: MatchPlayerModel;
     home_player_team: MatchPlayerTeamModel;
@@ -142,6 +143,7 @@ export interface GetRecentSeriesArgs {
 
 export interface RecentSeriesModel {
     id: string;
+    number: number;
     status: string;
     gamer1_score: number | null;
     gamer2_score: number | null;

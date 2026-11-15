@@ -19,7 +19,7 @@ export const LastSeriesList = () => {
                         {currentData?.payload.map((item) => (
                             <Col key={item.id} xs={24} sm={12} md={8}>
                                 <SeriesCardSmall
-                                    href={`/tournaments/${item.tournament_id}/series/${item.id}`}
+                                    href={`/tournaments/${item.tournament_id}/series/${item.number ?? item.id}`}
                                     type={"series"}
                                     homeTeam={null}
                                     guestTeam={null}

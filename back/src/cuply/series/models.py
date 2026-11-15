@@ -94,6 +94,14 @@ class SeriesModel(BaseOrmModel):
         backref="series",
     )
 
+    # Публичный номер серии внутри турнира: /series/1. Выдаётся
+    # репозиторием при создании и уникален в рамках tournament_id.
+    number = Column(
+        Integer,
+        nullable=False,
+        doc="Публичный номер в турнире",
+    )
+
     status = Column(
         Enum(SeriesStatus),
         nullable=False,

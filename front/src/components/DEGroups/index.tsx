@@ -62,7 +62,7 @@ export const EliminationGroups = ({
                                 lg={currentData.series.length === 1 ? 12 : 24}
                                 key={group.id}
                             >
-                                <Link href={seriesPage(group.series.id)}>
+                                <Link href={seriesPage(String(group.series.number ?? group.series.id))}>
                                     <SeriesCard
                                         type={"series"}
                                         homeTeam={group.series.participant1?.team as unknown as MatchPlayerTeamModel}

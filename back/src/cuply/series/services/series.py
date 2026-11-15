@@ -97,6 +97,7 @@ class SeriesService:
         return [
             RecentSeriesReadSchema.model_validate({
                 "id": series.id,
+                "number": series.number,
                 "status": series.status,
                 "gamer1_score": series.gamer1_score,
                 "gamer2_score": series.gamer2_score,

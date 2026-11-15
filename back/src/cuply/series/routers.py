@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse, Response
 
 from cuply.auth.base_config import current_user, current_active_user, current_active_user_optional
 from cuply.auth.models import UserModel
-from cuply.dependencies import UOWDepAsync
+from cuply.dependencies import SeriesIdDep, UOWDepAsync
 from cuply.series.exceptions.forecast_competition import (
     CannotBetForecastSeriesAlreadyPlayed,
     ForecastCompetitionIsNotAllowed,
@@ -71,7 +71,7 @@ async def get_all_series_paginated(
 )
 async def get_series_feedback_on_me(
     tournament_id: int,
-    series_id: UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
 ):
@@ -91,7 +91,7 @@ async def get_series_feedback_on_me(
 )
 async def get_series_feedbacks(
     tournament_id: int,
-    series_id: UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
 ):
@@ -111,7 +111,7 @@ async def get_series_feedbacks(
 )
 async def add_series_feedback(
     tournament_id: int,
-    series_id: UUID,
+    series_id: SeriesIdDep,
     schema: SeriesFeedbackCreateSchema,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
@@ -292,7 +292,7 @@ async def get_all_series_by_two_users(
 )
 async def get_current_user_bet_status(
     tournament_id: int,
-    series_id: uuid.UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
 ) -> CurrentUserForecastCompetitionBetReadSchema:
@@ -310,7 +310,7 @@ async def get_current_user_bet_status(
 @router.get("/{tournament_id}/series/{series_id}/forecast-bets")
 async def get_all_forecast_bets_in_series(
     tournament_id: int,
-    series_id: uuid.UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     filter_instance: ForecastCompetitionBetFilter = FilterDepends(ForecastCompetitionBetFilter),
     page: int = Query(1, ge=0),
@@ -347,7 +347,7 @@ async def get_all_forecast_bets_in_series(
 @router.get("/{tournament_id}/series/{series_id}/forecast-bets/{bet_id}")
 async def get_forecast_bet_in_series(
     tournament_id: int,
-    series_id: uuid.UUID,
+    series_id: SeriesIdDep,
     bet_id: uuid.UUID,
     uow: UOWDepAsync,
 ):
@@ -376,7 +376,7 @@ async def get_forecast_bet_in_series(
 @router.post("/{tournament_id}/series/{series_id}/forecast-bets")
 async def create_forecast_bet_in_series(
     tournament_id: int,
-    series_id: uuid.UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     schema: ForecastCompetitionBetWriteSchema,
     user: UserModel = Depends(current_user),
@@ -417,7 +417,7 @@ async def create_forecast_bet_in_series(
 @router.put("/{tournament_id}/series/{series_id}/forecast-bets/{bet_id}")
 async def update_forecast_bet_in_series(
     tournament_id: int,
-    series_id: uuid.UUID,
+    series_id: SeriesIdDep,
     bet_id: uuid.UUID,
     uow: UOWDepAsync,
     schema: ForecastCompetitionBetWriteSchema,
@@ -460,7 +460,7 @@ async def update_forecast_bet_in_series(
 @router.delete("/{tournament_id}/series/{series_id}/forecast-bets/{bet_id}")
 async def delete_forecast_bet_in_series(
     tournament_id: int,
-    series_id: uuid.UUID,
+    series_id: SeriesIdDep,
     bet_id: uuid.UUID,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),

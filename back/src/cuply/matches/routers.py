@@ -7,7 +7,7 @@ from fastapi_filter import FilterDepends
 
 from cuply.auth.base_config import current_user, current_active_user_optional
 from cuply.auth.models import UserModel
-from cuply.dependencies import UOWDepAsync
+from cuply.dependencies import MatchIdDep, SeriesIdDep, UOWDepAsync
 from cuply.matches.filters.complaints import MathComplaintModelFilter
 from cuply.matches.schemas.complaints import (
     MatchComplaintReadSchema,
@@ -38,7 +38,7 @@ match_complaint_service = MatchComplaintService()
 @router.get("/{tournament_id}/series/{series_id}/matches")
 async def get_matches(
     tournament_id: int,
-    series_id: UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     page: int = Query(1, ge=0),
     per_page: int = Query(100, ge=0),
@@ -66,8 +66,8 @@ async def get_matches(
 )
 async def get_match(
     tournament_id: int,
-    series_id: UUID,
-    match_id: UUID,
+    series_id: SeriesIdDep,
+    match_id: MatchIdDep,
     uow: UOWDepAsync,
     user: UserModel | None = Depends(current_active_user_optional),
 ):
@@ -88,8 +88,8 @@ async def get_match(
 )
 async def set_match_result(
     tournament_id: int,
-    series_id: UUID,
-    match_id: UUID,
+    series_id: SeriesIdDep,
+    match_id: MatchIdDep,
     schema: MatchResultCreateOrUpdateSchemaDto,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
@@ -134,7 +134,7 @@ async def get_tournament_complaints(
 @router.get("/{tournament_id}/series/{series_id}/complaints")
 async def get_series_complaints(
     tournament_id: int,
-    series_id: UUID,
+    series_id: SeriesIdDep,
     uow: UOWDepAsync,
     filter_instance: MathComplaintModelFilter = FilterDepends(MathComplaintModelFilter),
     page: int = Query(1, ge=0),
@@ -161,8 +161,8 @@ async def get_series_complaints(
 @router.get("/{tournament_id}/series/{series_id}/matches/{match_id}/complaints")
 async def get_match_complaints(
     tournament_id: int,
-    series_id: UUID,
-    match_id: UUID,
+    series_id: SeriesIdDep,
+    match_id: MatchIdDep,
     uow: UOWDepAsync,
     filter_instance: MathComplaintModelFilter = FilterDepends(MathComplaintModelFilter),
     page: int = Query(1, ge=0),
@@ -193,8 +193,8 @@ async def get_match_complaints(
 )
 async def create_match_complaint(
     tournament_id: int,
-    series_id: UUID,
-    match_id: UUID,
+    series_id: SeriesIdDep,
+    match_id: MatchIdDep,
     schema: MatchComplaintCreateSchemaDto,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_user),
@@ -217,8 +217,8 @@ async def create_match_complaint(
 )
 async def update_match_complaint(
     tournament_id: int,
-    series_id: UUID,
-    match_id: UUID,
+    series_id: SeriesIdDep,
+    match_id: MatchIdDep,
     complaint_id: UUID,
     schema: MatchComplaintUpdateSchema,
     uow: UOWDepAsync,

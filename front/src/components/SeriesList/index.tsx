@@ -44,7 +44,7 @@ export const SeriesList = () => {
                             videoFooter={true}
                             shiftPlayers={true}
                             status={match.status}
-                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.id}`}
+                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}`}
                             homePlayerAccount={match.home_player_account}
                             guestPlayerAccount={match.guest_player_account}
                             homeTeam={match.home_player_team}
@@ -70,7 +70,7 @@ export const SeriesList = () => {
                             videoFooter={true}
                             shiftPlayers={true}
                             status={match.status}
-                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.id}`}
+                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}`}
                             homePlayerAccount={match.home_player_account}
                             guestPlayerAccount={match.guest_player_account}
                             homeTeam={match.home_player_team}
@@ -102,7 +102,7 @@ export const SeriesList = () => {
                                                 shiftPlayers={true}
                                                 index={index}
                                                 status={match.status}
-                                                href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.id}`}
+                                                href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}`}
                                                 homePlayerAccount={
                                                     match.home_player_account
                                                 }

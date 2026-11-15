@@ -45,7 +45,7 @@ export const MyGames = () => {
                     {!!activeSeries.length &&
                         activeSeries.map((data) => (
                             <Col span={24} key={data.id}>
-                                <Link href={seriesPage(data.id)}>
+                                <Link href={seriesPage(String(data.number ?? data.id))}>
                                     <SeriesCard
                                         homePlayerAccount={data.gamer1}
                                         guestPlayerAccount={data.gamer2}
@@ -83,7 +83,7 @@ export const MyGames = () => {
                     {!!inActiveSeries.length &&
                         inActiveSeries.map((data, index) => (
                             <Col span={24} key={data.id}>
-                                <Link href={seriesPage(data.id)}>
+                                <Link href={seriesPage(String(data.number ?? data.id))}>
                                     <SeriesCard
                                         homePlayerAccount={data.gamer1}
                                         guestPlayerAccount={data.gamer2}
