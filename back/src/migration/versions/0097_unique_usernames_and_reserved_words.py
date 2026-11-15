@@ -23,7 +23,7 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-from cuply.auth.username import RESERVED_USERNAMES
+from cuply.auth.username import RESERVED_USERNAMES, transliterate_cyrillic
 
 
 # revision identifiers, used by Alembic.
@@ -37,8 +37,13 @@ INVALID_USERNAME_CHARS = re.compile(r"[^0-9A-Za-z_-]")
 
 
 def _normalize(username: str) -> str:
-    """Привести старый никнейм к допустимому виду."""
+    """Привести старый никнейм к допустимому виду.
+
+    Кириллица переводится в латиницу, чтобы «Серёга» стал «Serega»,
+    а не «______».
+    """
     username = (username or "").strip()
+    username = transliterate_cyrillic(username)
     username = INVALID_USERNAME_CHARS.sub("_", username)
     if len(username) < USERNAME_MIN_LENGTH:
         username = username.ljust(USERNAME_MIN_LENGTH, "_")
