@@ -176,6 +176,7 @@ class DEStageService(AbstractStageService):
                     "state": state,
                     "participants": participants_data,
                     "series_id": series.id,
+                    "series_number": series.number,
                 }
 
                 if de_series.branch_type == DESeriesBranchType.WINNER:

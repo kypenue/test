@@ -172,6 +172,7 @@ class SEStageService(AbstractStageService):
                     "state": state,
                     "participants": participants_data,
                     "series_id": series.id,
+                    "series_number": series.number,
                 }
 
                 series_list.append(series_data)
