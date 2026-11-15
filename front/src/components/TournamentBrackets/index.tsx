@@ -73,9 +73,14 @@ export const TournamentBrackets = memo(
         }, [data]);
 
         const handleMatchClick = ({ match }: { match: MatchType }) => {
+            const seriesNumber = (match as MatchType & {
+                series_number?: number | null;
+            }).series_number;
             if (match?.series_id && match?.participants.length) {
                 router.push(
-                    `/tournaments/${tournamentId}/series/${match?.series_id}`,
+                    `/tournaments/${tournamentId}/series/${
+                        seriesNumber ?? match.series_id
+                    }`,
                 );
             }
         };

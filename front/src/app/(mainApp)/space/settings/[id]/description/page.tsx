@@ -9,18 +9,19 @@ import { FormProvider, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { spaceSchema } from "@/shared/validation/spaceSchema";
 import { App, Button, Divider, Form, Typography } from "antd";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { UpdateCommunityArgs } from "@/services/Communities/community.model";
 import { useRouter } from "next/navigation";
 import { useGetTournamentsQuery } from "@/services/Tournament/tournament";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 
-const Page = ({ params: { slug } }: { params: { slug: string } }) => {
+const Page = ({ params: { id } }: { params: { id: string } }) => {
     const [update] = useUpdateCommunityMutation();
     const [deleteCommunity, { isLoading: isDeleting }] =
         useDeleteCommunityMutation();
     const { currentData: community } = useGetCommunityByIdQuery({
-        communityId: slug,
+        communityId: id,
     });
     const { data: communityTournaments } = useGetTournamentsQuery(
         {
@@ -38,12 +39,12 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
     const defaultValues: UpdateCommunityArgs = useMemo(() => {
         if (!community) {
             return {
-                slug,
-                communityId: slug,
+                slug: id,
+                communityId: id,
             };
         }
         return {
-            slug,
+            slug: id,
             communityId: community.id,
             title: community.title,
             description: community.description,
@@ -52,7 +53,7 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
             game_ids: community.games.map((game) => game.id),
             social_links: community.social_links,
         };
-    }, [community, slug]);
+    }, [community, id]);
 
     const form = useForm<UpdateCommunityArgs>({
         resolver: yupResolver(spaceSchema),
@@ -61,7 +62,15 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
         defaultValues: defaultValues,
     });
 
-    const { handleSubmit, watch } = form;
+    const { handleSubmit, reset } = form;
+
+    // Данные пространства приходят асинхронно, поэтому заполняем форму
+    // (в первую очередь id загруженных файлов) после их получения.
+    useEffect(() => {
+        if (community) {
+            reset(defaultValues);
+        }
+    }, [community, defaultValues, reset]);
 
     const onSubmit = (data: UpdateCommunityArgs) => {
         update(data)
@@ -78,12 +87,6 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
                 console.log(err);
                 message.error("Произошла ошибка");
             });
-    };
-
-    const onClick = () => {
-        onSubmit({
-            ...watch(),
-        });
     };
 
     const handleDelete = () => {
@@ -109,7 +112,7 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
             cancelText: "Отмена",
             onOk: () =>
                 deleteCommunity({
-                    communityId: community?.id || slug,
+                    communityId: community?.id || id,
                 }).then((res) => {
                     if ("data" in res) {
                         message.success("Пространство удалено");
@@ -129,10 +132,20 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
                     <UploadImage
                         name="header_id"
                         label="Обложка пространства"
+                        initialPreviewUrl={
+                            community?.header?.object_key
+                                ? getStaticImage(community.header.object_key)
+                                : undefined
+                        }
                     />
                     <UploadImage
                         name="avatar_id"
                         label="Аватар пространства"
+                        initialPreviewUrl={
+                            community?.avatar?.object_key
+                                ? getStaticImage(community.avatar.object_key)
+                                : undefined
+                        }
                     />
 
                     <Form.Item layout="vertical">
@@ -140,7 +153,6 @@ const Page = ({ params: { slug } }: { params: { slug: string } }) => {
                             type="primary"
                             htmlType="submit"
                             block
-                            onClick={onClick}
                         >
                             Сохранить
                         </Button>

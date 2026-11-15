@@ -17,3 +17,28 @@
     padding-bottom: 8px !important;
     min-width: 200px;
 }
+
+/*
+ * Выбранное пространство: аватар, название и подпись «Пространство»
+ * помещаются в одну строку и не обрезаются по высоте поля.
+ */
+.selectedSpace {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.2;
+}
+
+.selectedSpaceTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.selectedSpaceKind {
+    flex: none;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+    white-space: nowrap;
+}

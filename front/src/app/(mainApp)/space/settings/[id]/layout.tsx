@@ -1,9 +1,10 @@
 "use client";
 
-import { Layout, Menu, type MenuProps, Spin } from "antd";
+import { Layout, Menu, type MenuProps, Spin, Button } from "antd";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+    ArrowLeftOutlined,
     MenuFoldOutlined,
     MenuUnfoldOutlined,
     ToolOutlined,
@@ -16,16 +17,16 @@ const MANAGEMENT_KEY = "description";
 
 const SpaceSettingsLayout = ({
     children,
-    params: { slug },
+    params: { id },
 }: Readonly<{
     children: ReactNode;
     params: {
-        slug: string;
+        id: string;
     };
 }>) => {
     const router = useRouter();
     const [collapsed, setCollapsed] = useState(false);
-    const { isOwner, isLoading } = useIsSpaceOwner(slug);
+    const { isOwner, isLoading } = useIsSpaceOwner(id);
 
     const menuItems = useMemo(
         () => [
@@ -52,7 +53,7 @@ const SpaceSettingsLayout = ({
             setCollapsed((value) => !value);
             return;
         }
-        router.push(`/s/settings/${slug}/${key}`);
+        router.push(`/space/settings/${id}/${key}`);
     };
 
     useEffect(() => {
@@ -95,6 +96,17 @@ const SpaceSettingsLayout = ({
                         items={menuItems}
                         onClick={handleMenuSelect}
                     />
+                    <div className={s.siderFooter}>
+                        <Button
+                            href={`/space/${id}`}
+                            icon={<ArrowLeftOutlined />}
+                            size={"large"}
+                            block={!collapsed}
+                            className={s.backToSpace}
+                        >
+                            {!collapsed && "К пространству"}
+                        </Button>
+                    </div>
                 </div>
             </Layout.Sider>
             <Layout className={s.content}>{children}</Layout>

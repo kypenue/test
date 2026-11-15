@@ -9,6 +9,8 @@ export interface TournamentPageHeaderProps {
     title?: ReactNode;
     /** Свой обработчик «Назад». По умолчанию — history.back(). */
     onBack?: () => void;
+    /** Скрыть кнопку «Назад» (например, если она стоит в углу страницы). */
+    showBackButton?: boolean;
 }
 
 /**
@@ -22,6 +24,7 @@ export interface TournamentPageHeaderProps {
 export const TournamentPageHeader = ({
     title,
     onBack,
+    showBackButton = true,
 }: TournamentPageHeaderProps) => {
     const router = useRouter();
 
@@ -30,13 +33,15 @@ export const TournamentPageHeader = ({
     return (
         <Row align={"middle"} wrap={false}>
             <Col flex={"1 1 0"}>
-                <Button
-                    size={"large"}
-                    onClick={handleBack}
-                    icon={<ArrowLeftOutlined />}
-                >
-                    Назад
-                </Button>
+                {showBackButton && (
+                    <Button
+                        size={"large"}
+                        onClick={handleBack}
+                        icon={<ArrowLeftOutlined />}
+                    >
+                        Назад
+                    </Button>
+                )}
             </Col>
             <Col
                 flex={"0 1 auto"}

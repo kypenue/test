@@ -1,29 +1,38 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Spin } from "antd";
 import { useGetCommunityByIdQuery } from "@/services/Communities/community";
-import { useGetTournamentsQuery } from "@/services/Tournament/tournament";
-import { CommunityTournamentsGrid } from "@/components/CommunityTournamentsGrid";
 
-export interface CommunityPageProps {
-    params: {
-        slug: string;
-    };
-}
-
-const CommunityPage = ({ params: { slug } }: CommunityPageProps) => {
-    const { currentData: community } = useGetCommunityByIdQuery({
+/**
+ * Старые ссылки на пространства имели вид /s/{uuid} или /s/{slug}.
+ * Оставляем их рабочими: находим пространство и переходим на короткий
+ * адрес /space/{number}.
+ */
+const LegacySpaceRedirect = ({
+    params: { slug },
+}: {
+    params: { slug: string };
+}) => {
+    const router = useRouter();
+    const { currentData, isError } = useGetCommunityByIdQuery({
         communityId: slug,
     });
-    const { currentData: tournaments } = useGetTournamentsQuery(
-        {
-            community_id: community?.id,
-        },
-        { skip: !community?.id },
+
+    useEffect(() => {
+        if (currentData?.number) {
+            router.replace(`/space/${currentData.number}`);
+        } else if (isError) {
+            router.replace("/s");
+        }
+    }, [currentData?.number, isError, router]);
+
+    return (
+        <div style={{ display: "flex", justifyContent: "center", padding: 48 }}>
+            <Spin />
+        </div>
     );
-
-    const tournamentsList = tournaments?.payload ?? [];
-
-    return <CommunityTournamentsGrid tournaments={tournamentsList} />;
 };
 
-export default CommunityPage;
+export default LegacySpaceRedirect;

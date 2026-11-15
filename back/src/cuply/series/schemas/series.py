@@ -59,6 +59,7 @@ class AccountWithTeamReadSchema(AccountReadSchema):
 class RecentSeriesReadSchema(BaseModel):
     """ Lightweight schema for the "recent matches" block on the homepage. """
     id: UUID
+    number: int
 
     status: SeriesStatus
 
@@ -82,6 +83,7 @@ class RecentSeriesReadSchema(BaseModel):
 
 class SeriesReadSchema(BaseModel):
     id: UUID
+    number: int
 
     status: SeriesStatus
 

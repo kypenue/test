@@ -1,4 +1,4 @@
-from sqlalchemy import select, or_, and_
+from sqlalchemy import select, or_, and_, func, text
 from sqlalchemy.orm import joinedload, selectinload
 
 from backlib.repos import BaseSyncRepo, BaseAsyncRepo
@@ -16,6 +16,54 @@ class SeriesModelSyncRepo(BaseSyncRepo):
 
 class SeriesModelAsyncRepo(BaseAsyncRepo):
     model = SeriesModel
+
+    async def _lock_tournament(self, tournament_id: int) -> None:
+        """
+        Сериализует выдачу номеров серий внутри турнира.
+
+        Номера выдаются как MAX(number) + 1 под транзакционной блокировкой,
+        чтобы параллельные жеребьёвки не получили одинаковый номер.
+        """
+        await self.session.execute(
+            text(
+                "SELECT pg_advisory_xact_lock("
+                "hashtext('series_public_number'), :tournament_id)"
+            ),
+            {"tournament_id": int(tournament_id)},
+        )
+
+    async def _next_number(self, tournament_id: int) -> int:
+        result = await self.session.execute(
+            select(func.coalesce(func.max(SeriesModel.number), 0) + 1).where(
+                SeriesModel.tournament_id == tournament_id,
+            )
+        )
+        return int(result.scalar_one())
+
+    async def _fill_numbers(self, rows: list[dict]) -> None:
+        counters: dict[int, int] = {}
+        for data in rows:
+            if data.get("number") is not None:
+                continue
+            tournament_id = data.get("tournament_id")
+            if tournament_id is None:
+                continue
+            tournament_id = int(tournament_id)
+            if tournament_id not in counters:
+                await self._lock_tournament(tournament_id)
+                counters[tournament_id] = await self._next_number(
+                    tournament_id
+                )
+            data["number"] = counters[tournament_id]
+            counters[tournament_id] += 1
+
+    async def add_one(self, data: dict):
+        await self._fill_numbers([data])
+        return await super().add_one(data)
+
+    async def add_bulk(self, list_data: list[dict]):
+        await self._fill_numbers(list_data)
+        return await super().add_bulk(list_data)
 
     def get_full_series_query(self, *filters):
         return select(SeriesModel).filter(*filters).options(

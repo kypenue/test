@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export interface CommunityTabsProps {
-    slug: string;
+    id: string;
 }
 
 const tabs = [
@@ -23,7 +23,7 @@ const tabs = [
     },
 ];
 
-export const CommunityTabs = ({ slug }: CommunityTabsProps) => {
+export const CommunityTabs = ({ id }: CommunityTabsProps) => {
     const pathname = usePathname();
     const router = useRouter();
 
@@ -31,11 +31,11 @@ export const CommunityTabs = ({ slug }: CommunityTabsProps) => {
 
     const handleChange = (key: string) => {
         setActiveKey(key);
-        router.replace(`/s/${slug}/${key}`);
+        router.replace(`/space/${id}/${key}`);
     };
 
     useEffect(() => {
-        const regexp = new RegExp(`\/${slug}\\/([^\\/?#]+)`);
+        const regexp = new RegExp(`/${id}/([^/?#]+)`);
         const key = pathname.match(regexp);
         if (key) {
             setActiveKey(key[1]);

@@ -82,10 +82,10 @@ export const ProfileSeries = () => {
                         {seriesData?.payload?.map((data) => (
                             <Col xs={24} key={data.id}>
                                 <Link
-                                    href={`/tournaments/${data?.tournament_id}/series/${data?.id}`}
+                                    href={`/tournaments/${data?.tournament_id}/series/${data?.number ?? data?.id}`}
                                 >
                                     <SeriesCard
-                                        href={`/tournaments/${data?.tournament_id}/series/${data?.id}`}
+                                        href={`/tournaments/${data?.tournament_id}/series/${data?.number ?? data?.id}`}
                                         homePlayerAccount={data.gamer1}
                                         tournamentId={data?.tournament_id}
                                         guestPlayerAccount={data.gamer2}

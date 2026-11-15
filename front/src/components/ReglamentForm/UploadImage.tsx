@@ -1,21 +1,47 @@
 import type { UploadProps } from "antd";
-import { App, Form, Upload } from "antd";
+import { App, Button, Form, Upload } from "antd";
 import { Controller, useFormContext } from "react-hook-form";
-import { DiffOutlined } from "@ant-design/icons";
+import {
+    DeleteOutlined,
+    DiffOutlined,
+    UploadOutlined,
+} from "@ant-design/icons";
 import { useUploadTournamentFileMutation } from "@/services/Files/files";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
+import { useEffect, useState } from "react";
+import s from "./UploadImage.module.scss";
 
 const { Dragger } = Upload;
+
+const MAX_FILE_SIZE_MB = 10;
+
+const UNSUPPORTED_FORMAT_TEXT =
+    "Неподдерживаемый формат файла. Загрузите изображение: JPG, PNG, WebP или GIF.";
+const UPLOAD_ERROR_TEXT =
+    "Не удалось загрузить изображение. Попробуйте ещё раз.";
+const UPLOAD_SUCCESS_TEXT = "Изображение загружено";
 
 interface UploadImageProps {
     name: string;
     label: string;
+    /** Уже сохранённое изображение (например, при редактировании). */
+    initialPreviewUrl?: string;
 }
 
-const UploadImage = ({ name, label }: UploadImageProps) => {
+const UploadImage = ({ name, label, initialPreviewUrl }: UploadImageProps) => {
     const { message } = App.useApp();
     const { setValue, control } = useFormContext();
+    const [preview, setPreview] = useState<string | undefined>(
+        initialPreviewUrl,
+    );
 
     const [upload] = useUploadTournamentFileMutation();
+
+    useEffect(() => {
+        if (initialPreviewUrl) {
+            setPreview(initialPreviewUrl);
+        }
+    }, [initialPreviewUrl]);
 
     const handleCustomRequest: UploadProps["customRequest"] = (e) => {
         const { onSuccess, onError } = e;
@@ -25,53 +51,102 @@ const UploadImage = ({ name, label }: UploadImageProps) => {
 
         upload(formData)
             .then((res) => {
-                if ("data" in res) {
-                    setValue(name, res.data?.id, { shouldValidate: true });
+                if ("data" in res && res.data) {
+                    setValue(name, res.data.id, { shouldValidate: true });
+                    setPreview(
+                        res.data.object_key
+                            ? getStaticImage(res.data.object_key)
+                            : URL.createObjectURL(e.file as File),
+                    );
+                    message.success(UPLOAD_SUCCESS_TEXT);
                     onSuccess && onSuccess("Ok");
                 } else {
-                    onError && onError(new Error("Ошибка загрузки файла"));
+                    message.error(UPLOAD_ERROR_TEXT);
+                    onError && onError(new Error(UPLOAD_ERROR_TEXT));
                 }
             })
             .catch(() => {
-                onError && onError(new Error("Ошибка загрузки файла"));
+                message.error(UPLOAD_ERROR_TEXT);
+                onError && onError(new Error(UPLOAD_ERROR_TEXT));
             });
     };
 
-    const props: UploadProps = {
-        name: "file",
-        maxCount: 1,
-        customRequest: handleCustomRequest,
-        onChange(info) {
-            const { status } = info.file;
-            if (status !== "uploading") {
-                console.log(info.file, info.fileList);
-            }
-            if (status === "done") {
-                message.success(
-                    `${info.file.name} file uploaded successfully.`,
-                );
-            } else if (status === "error") {
-                message.error(`${info.file.name} file upload failed.`);
-            }
-        },
-        onDrop(e) {
-            console.log("Dropped files", e.dataTransfer.files);
-        },
+    const handleRemove = () => {
+        setValue(name, null, { shouldValidate: true, shouldDirty: true });
+        setPreview(undefined);
+        message.success("Изображение удалено");
     };
+
+    const beforeUpload: UploadProps["beforeUpload"] = (file) => {
+        if (!file.type.startsWith("image/")) {
+            message.error(UNSUPPORTED_FORMAT_TEXT);
+            return Upload.LIST_IGNORE;
+        }
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+            message.error(
+                `Файл слишком большой. Максимальный размер — ${MAX_FILE_SIZE_MB} МБ.`,
+            );
+            return Upload.LIST_IGNORE;
+        }
+        return true;
+    };
+
+    const uploadProps: UploadProps = {
+        name: "file",
+        accept: "image/*",
+        maxCount: 1,
+        showUploadList: false,
+        beforeUpload,
+        customRequest: handleCustomRequest,
+    };
+
     return (
         <Controller
             control={control}
             name={name}
             render={({ field }) => (
                 <Form.Item layout="vertical" label={label} {...field}>
-                    <Dragger {...props}>
-                        <p className="ant-upload-drag-icon">
-                            <DiffOutlined />
-                        </p>
-                        <p className="ant-upload-text">
-                            Добавьте или перетащите файлы сюда
-                        </p>
-                    </Dragger>
+                    {preview ? (
+                        <>
+                            <div className={s.previewWrapper}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={preview}
+                                    alt={label}
+                                    className={s.previewImage}
+                                />
+                                <div className={s.overlay}>
+                                    <Upload {...uploadProps}>
+                                        <Button
+                                            icon={<UploadOutlined />}
+                                            size={"small"}
+                                        >
+                                            Заменить изображение
+                                        </Button>
+                                    </Upload>
+                                </div>
+                            </div>
+                            <div className={s.removeRow}>
+                                <Button
+                                    danger
+                                    size={"small"}
+                                    icon={<DeleteOutlined />}
+                                    onClick={handleRemove}
+                                >
+                                    Удалить
+                                </Button>
+                            </div>
+                        </>
+                    ) : (
+                        <Dragger {...uploadProps} className={s.dragger}>
+                            <p className="ant-upload-drag-icon">
+                                <DiffOutlined />
+                            </p>
+                            <p className="ant-upload-text">
+                                Добавьте или перетащите изображение сюда
+                            </p>
+                        </Dragger>
+                    )}
                 </Form.Item>
             )}
         />

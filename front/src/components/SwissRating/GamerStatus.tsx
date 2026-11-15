@@ -18,7 +18,7 @@ export const GamerStatus = ({ series, tournamentId }: GamerStatusProps) => {
             overlayClassName={s.tooltip}
             title={
                 <SeriesCardSmall
-                    href={`/tournaments/${tournamentId}/series/${series?.id}`}
+                    href={`/tournaments/${tournamentId}/series/${series?.number ?? series?.id}`}
                     type={"series"}
                     homeTeam={null}
                     guestTeam={null}

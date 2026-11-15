@@ -59,7 +59,7 @@ class MatchModel(BaseOrmModel):
 
     match_number = Column(
         Integer,
-        nullable=True,
+        nullable=False,
         doc="Match Number",
     )
     status = Column(

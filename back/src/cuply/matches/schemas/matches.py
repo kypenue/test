@@ -27,6 +27,7 @@ class MatchFullReadSchema(BaseModel):
 
 class SeriesMatchShortReadSchema(BaseModel):
     id: UUID
+    match_number: int
     home_player_account: AccountReadWithUserShortSchema
     guest_player_account: AccountReadWithUserShortSchema
 
@@ -41,6 +42,7 @@ class SeriesMatchShortReadSchema(BaseModel):
 
 class SeriesMatchReadSchema(BaseModel):
     id: UUID
+    match_number: int
 
     home_player_account: AccountWithTgReadSchema
     home_player_match_result: Optional[MatchResultReadSchema] = Field(default=None, validate_default=True)

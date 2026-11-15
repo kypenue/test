@@ -38,7 +38,9 @@ export const PreviousOpponentMatches = ({
     const previousSeries = useMemo(
         () =>
             (previousMatches?.payload ?? []).filter(
-                (series) => series.id !== seriesId,
+                (series) =>
+                    series.id !== seriesId &&
+                    String(series.number) !== seriesId,
             ),
         [previousMatches?.payload, seriesId],
     );
@@ -59,7 +61,7 @@ export const PreviousOpponentMatches = ({
                                     guestTeam={null}
                                     href={`/tournaments/${
                                         series.tournament_id ?? tournamentId
-                                    }/series/${series.id}`}
+                                    }/series/${series.number ?? series.id}`}
                                     homePlayerAccount={series.gamer1}
                                     guestPlayerAccount={series.gamer2}
                                     homePlayerMatchResult={series.gamer1_score}

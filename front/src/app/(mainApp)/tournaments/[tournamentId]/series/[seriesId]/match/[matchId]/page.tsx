@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
     App,
     Button,
@@ -9,7 +9,7 @@ import {
     Input,
     notification,
     Row,
-    Skeleton,
+    Spin,
     Typography,
 } from "antd";
 import { ContentCard } from "@/components/ContentCard";
@@ -32,6 +32,7 @@ import { useGetComplaintsByMatchQuery } from "@/services/Complaints/complaints";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useRouter } from "next/navigation";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import s from "./style.module.scss";
 
 export interface MatchPageProps {
@@ -53,6 +54,10 @@ const MatchPage = ({ params }: MatchPageProps) => {
     const { control, handleSubmit } = form;
 
     const [setScore, { isLoading }] = useSetMatchResultMutation();
+
+    // Если запрос завис (например, пропала сеть), показываем подсказку,
+    // а не бесконечный скелетон.
+    const [isLoadingSlow, setIsLoadingSlow] = useState(false);
 
     const {
         currentData: match,
@@ -131,27 +136,81 @@ const MatchPage = ({ params }: MatchPageProps) => {
         }
     }, [isLoadingMatch, canWriteScore]);
 
+    useEffect(() => {
+        if (!isLoadingMatch) {
+            setIsLoadingSlow(false);
+            return;
+        }
+        const timer = window.setTimeout(() => setIsLoadingSlow(true), 8000);
+        return () => window.clearTimeout(timer);
+    }, [isLoadingMatch]);
+
     const handleScoreChange = (
         homeScore: number | undefined,
         guestScore: number | undefined,
     ) => form.setValue("score", [homeScore, guestScore], { shouldDirty: true });
 
-    if (isLoadingMatch) {
-        return <Skeleton active />;
-    }
-
     const handleBack = () => {
         router.back();
     };
+
+    const backButton = (
+        <Button
+            className={s.cornerBack}
+            size={"large"}
+            icon={<ArrowLeftOutlined />}
+            onClick={handleBack}
+        >
+            Назад
+        </Button>
+    );
 
     const pageHeader = (
         <Col span={24}>
             <TournamentPageHeader
                 title={tournament?.name}
-                onBack={handleBack}
+                showBackButton={false}
             />
         </Col>
     );
+
+    if (isLoadingMatch) {
+        return (
+            <div className={s.page}>
+                {backButton}
+                <div className={s.pageContent}>
+                    <Row gutter={[16, 16]} justify={"center"}>
+                        {pageHeader}
+                        <Col xs={24} md={16} style={{ width: "100%" }}>
+                            <ContentCard title={"Внесите результаты игры"}>
+                                <div className={s.loading}>
+                                    <Spin
+                                        size={"large"}
+                                        tip={"Загружаем данные игры…"}
+                                    >
+                                        <div className={s.loadingPlaceholder} />
+                                    </Spin>
+                                    {isLoadingSlow && (
+                                        <Typography.Paragraph
+                                            type={"secondary"}
+                                            style={{
+                                                textAlign: "center",
+                                                marginTop: 16,
+                                            }}
+                                        >
+                                            Загрузка занимает дольше обычного.
+                                            Проверьте соединение и обновите
+                                            страницу.
+                                        </Typography.Paragraph>
+                                    )}
+                                </div>
+                            </ContentCard>
+                        </Col>
+                    </Row>
+                </div>
+            </div>
+        );
+    }
 
     if (!match) {
         const isUnauthorized =
@@ -159,6 +218,7 @@ const MatchPage = ({ params }: MatchPageProps) => {
 
         return (
             <div className={s.page}>
+                {backButton}
                 <div className={s.pageContent}>
                     <Row gutter={[16, 16]}>
                         {pageHeader}
@@ -184,6 +244,7 @@ const MatchPage = ({ params }: MatchPageProps) => {
 
     return (
         <div className={s.page}>
+            {backButton}
             <div className={s.pageContent}>
                 <Row gutter={[16, 16]}>
                     {pageHeader}

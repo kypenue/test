@@ -315,6 +315,7 @@ export interface NewParticipant {
 }
 
 export interface LastSeries extends Series {
+    number: number;
     gamer1: Participant;
     gamer2?: Participant;
     gamer1_score: number;
@@ -528,6 +529,7 @@ export interface Series {
 
 export interface InnerSeries {
     id: string;
+    number: number;
     gamer1_score: number;
     gamer2_score: number;
     gamer1: Gamer;

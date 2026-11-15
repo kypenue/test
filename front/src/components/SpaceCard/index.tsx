@@ -4,12 +4,12 @@ import Link from "next/link";
 export interface SpaceCardProps {
     title: string;
     cover: string;
-    slug: string;
+    id: string | number;
 }
 
-export const SpaceCard = ({ title, cover, slug }: SpaceCardProps) => {
+export const SpaceCard = ({ title, cover, id }: SpaceCardProps) => {
     return (
-        <Link href={`/s/${slug}`}>
+        <Link href={`/space/${id}`}>
             <article className={s.card}>
                 <img className={s["card__background"]} src={cover} />
                 <div className={s["card__content"]}>

@@ -34,7 +34,7 @@ export const WildcardGroups = ({
                 <Row gutter={[16, 16]} style={{ padding: "0 16px" }}>
                     {currentData.series.map((item, index) => (
                         <Col xs={24} sm={24} md={24} lg={12} key={item.id}>
-                            <Link href={seriesPage(item.series.id)}>
+                            <Link href={seriesPage(String(item.series.number ?? item.series.id))}>
                                 <SeriesCard
                                     type={"series"}
                                     homeTeam={item.series.participant1?.team as unknown as MatchPlayerTeamModel}

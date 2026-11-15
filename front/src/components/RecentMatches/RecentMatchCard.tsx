@@ -25,7 +25,7 @@ export const RecentMatchCard = ({ series }: RecentMatchCardProps) => {
 
     return (
         <Link
-            href={`/tournaments/${series.tournament_id}/series/${series.id}`}
+            href={`/tournaments/${series.tournament_id}/series/${series.number ?? series.id}`}
             className={s.card}
         >
             <span className={s.tournamentName}>{series.tournament_name}</span>

@@ -71,13 +71,26 @@ class CommunityService:
     async def get(self, uow: AsyncUnitOfWork, community_id_or_slug: str, user: UserModel):
         try:
             community_id = UUID(community_id_or_slug)
+        except (ValueError, AttributeError, TypeError):
+            community_id = None
+
+        community = None
+        if community_id is not None:
             community = await uow.community_repo.get_full_community(
                 CommunityModel.id == community_id,
             )
-        except ValueError:
-            community = await uow.community_repo.get_full_community(
-                CommunityModel.slug == community_id_or_slug,
-            )
+        else:
+            # Публичный номер пространства (/space/1) приоритетнее slug:
+            # ссылки на пространства строятся по числовому номеру.
+            if str(community_id_or_slug).isdigit():
+                community = await uow.community_repo.get_full_community(
+                    CommunityModel.number == int(community_id_or_slug),
+                )
+            if community is None:
+                community = await uow.community_repo.get_full_community(
+                    CommunityModel.slug == community_id_or_slug,
+                )
+
         raise_not_found_if_none(community, community_id_or_slug)
         return await self._to_read_schema(community, user, uow)
 

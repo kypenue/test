@@ -2,7 +2,7 @@
 import uuid
 from enum import StrEnum
 
-from sqlalchemy import Column, Integer, Text, ForeignKey, JSON, UUID, Enum
+from sqlalchemy import Column, Integer, Text, ForeignKey, JSON, UUID, Enum, text
 from sqlalchemy.orm import relationship
 from backlib.databases import BaseOrmModel
 
@@ -19,6 +19,18 @@ class CommunityModel(BaseOrmModel):
         default=uuid.uuid4,
         doc="ID",
     )
+
+    # Короткий публичный номер пространства: он используется в ссылках
+    # вида /space/1 и не зависит от UUID. Значение выдаёт
+    # последовательность communities_number_seq (см. миграцию 0095).
+    number = Column(
+        Integer,
+        nullable=False,
+        unique=True,
+        server_default=text("nextval('communities_number_seq')"),
+        doc="Публичный номер",
+    )
+
     title = Column(Text, nullable=False, doc="Название")
     description = Column(Text, nullable=True, doc="Описание")
 

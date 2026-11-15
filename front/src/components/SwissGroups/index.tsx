@@ -101,7 +101,10 @@ export const SwissGroups = ({
                                         >
                                             <Link
                                                 href={seriesPage(
-                                                    item.series.id,
+                                                    String(
+                                                        item.series.number ??
+                                                            item.series.id,
+                                                    ),
                                                 )}
                                                 style={{
                                                     display: "flex",

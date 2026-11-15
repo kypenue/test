@@ -26,6 +26,7 @@ export interface CreateCommunityArgs {
 
 export interface Community {
     id: string;
+    number: number;
     title: string;
     description: string;
     created_at: string;
@@ -47,6 +48,7 @@ export type GetCommunitiesResponse = PaginatedResponse<
         Pick<
             Community,
             | "id"
+            | "number"
             | "title"
             | "creator"
             | "games"

@@ -2,12 +2,12 @@ import { useGetCommunityByIdQuery } from "@/services/Communities/community";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { useToken } from "@/shared/hooks/useToken";
 
-export const useIsSpaceOwner = (slug: string) => {
+export const useIsSpaceOwner = (spaceId: string) => {
     const { isTokenAvailable, isInitialized: isTokenInitialized } =
         useToken();
     const { currentData: community, isLoading: isCommunityLoading } =
         useGetCommunityByIdQuery({
-            communityId: slug,
+            communityId: spaceId,
         });
     const {
         currentData: user,
