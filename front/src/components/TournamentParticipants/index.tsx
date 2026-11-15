@@ -1,5 +1,5 @@
 "use client";
-import { Col, Flex, Input, Row, Table, Typography } from "antd";
+import { Col, Input, Row, Table, Typography } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import {
     useGetTournamentByIdQuery,
@@ -169,17 +169,15 @@ const TournamentParticipants = () => {
 
     return (
         <div style={{ height: "100%" }}>
-            <Flex justify={"flex-end"} style={{ marginBottom: 12 }}>
-                <Input
-                    allowClear
-                    size="large"
-                    prefix={<SearchOutlined />}
-                    placeholder="Поиск по нику или игровому аккаунту"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    style={{ width: 320, maxWidth: "100%" }}
-                />
-            </Flex>
+            <Input
+                allowClear
+                size="large"
+                prefix={<SearchOutlined />}
+                placeholder="Поиск по нику или игровому аккаунту"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ width: "100%", marginBottom: 12 }}
+            />
             {participantsWithTeam && (
                 <Table
                     loading={isLoadingParticipantsWithTeam}
