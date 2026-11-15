@@ -608,6 +608,69 @@ RESERVED_USERNAMES = frozenset(
     for word in (_USERNAME_BLOCKLIST + "\n" + _SITE_ROUTES).split()
 )
 
+# Транслитерация кириллицы для миграции старых никнеймов. Новые никнеймы
+# по-прежнему принимаются только латиницей; это нужно, чтобы старые ники
+# вроде «Серёга» не превращались в «______», а становились «Serega».
+CYRILLIC_TO_LATIN = {
+    "а": "a",
+    "б": "b",
+    "в": "v",
+    "г": "g",
+    "д": "d",
+    "е": "e",
+    "ё": "e",
+    "ж": "zh",
+    "з": "z",
+    "и": "i",
+    "й": "y",
+    "к": "k",
+    "л": "l",
+    "м": "m",
+    "н": "n",
+    "о": "o",
+    "п": "p",
+    "р": "r",
+    "с": "s",
+    "т": "t",
+    "у": "u",
+    "ф": "f",
+    "х": "kh",
+    "ц": "ts",
+    "ч": "ch",
+    "ш": "sh",
+    "щ": "shch",
+    "ъ": "",
+    "ы": "y",
+    "ь": "",
+    "э": "e",
+    "ю": "yu",
+    "я": "ya",
+    # Украинские и белорусские буквы, которые тоже встречаются в никах.
+    "і": "i",
+    "ї": "yi",
+    "є": "ye",
+    "ґ": "g",
+    "ў": "u",
+}
+
+
+def transliterate_cyrillic(value: str) -> str:
+    """Перевести кириллицу в латиницу, сохранив регистр.
+
+    Некириллические символы остаются как есть: дальнейшую замену на «_»
+    делает миграция/нормализация.
+    """
+    result: list[str] = []
+    for char in value or "":
+        replacement = CYRILLIC_TO_LATIN.get(char.lower())
+        if replacement is None:
+            result.append(char)
+            continue
+        if char.isupper() and replacement:
+            replacement = replacement[0].upper() + replacement[1:]
+        result.append(replacement)
+    return "".join(result)
+
 
 def normalize_username(value: str) -> str:
     """Убрать случайные пробелы по краям (пробелы внутри запрещены)."""
