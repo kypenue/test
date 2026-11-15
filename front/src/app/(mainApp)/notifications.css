@@ -21,12 +21,12 @@
 
 /* Появление снизу и уход вниз: сообщение «выпадает» из нижнего края
    экрана и туда же убирается. */
-.ant-message-notice.ant-message-move-up-appear,
-.ant-message-notice.ant-message-move-up-enter {
+.ant-message-notice-wrapper.ant-message-move-up-appear,
+.ant-message-notice-wrapper.ant-message-move-up-enter {
     animation-name: cuply-message-in !important;
 }
 
-.ant-message-notice.ant-message-move-up-leave {
+.ant-message-notice-wrapper.ant-message-move-up-leave {
     animation-name: cuply-message-out !important;
 }
 
