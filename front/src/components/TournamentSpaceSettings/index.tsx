@@ -12,17 +12,15 @@ import {
 } from "antd";
 import { ContentCard } from "@/components/ContentCard";
 import { useGetCurrentUserQuery } from "@/services/User/user";
-import {
-    useGetCommunitiesQuery,
-    useGetCommunityByIdQuery,
-} from "@/services/Communities/community";
+import { useGetCommunitiesQuery } from "@/services/Communities/community";
 import { useSetTournamentReglamentMutation } from "@/services/Tournament/tournament";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { TournamentModel } from "@/shared/types/models/Tournament";
 
 export interface TournamentSpaceSettingsProps {
     tournamentId: number;
-    community?: { id: string; title: string } | null;
+    community?: TournamentModel["community"];
 }
 
 /**
@@ -61,20 +59,21 @@ export const TournamentSpaceSettings = ({
     );
 
     // Текущее пространство может быть чужим (турнир создан в другом
-    // пространстве) — его нет в списке «моих». Подгружаем отдельно,
-    // чтобы в поле было читаемое название и аватар, а не UUID.
-    const { currentData: selectedCommunity } = useGetCommunityByIdQuery(
-        { communityId: communityId ?? "" },
-        { skip: !communityId || communitiesById.has(communityId) },
-    );
-
+    // пространстве) — его нет в списке «моих». Добавляем его в карту
+    // вручную, чтобы в поле было читаемое название и аватар, а не UUID.
     const resolvedCommunitiesById = useMemo(() => {
-        const map = new Map(communitiesById);
-        if (selectedCommunity) {
-            map.set(selectedCommunity.id, selectedCommunity);
+        const map = new Map<string, { title: string; avatar?: { object_key: string } | null }>();
+        communitiesById.forEach((item, id) => {
+            map.set(id, { title: item.title, avatar: item.avatar });
+        });
+        if (community) {
+            map.set(community.id, {
+                title: community.title,
+                avatar: community.avatar,
+            });
         }
         return map;
-    }, [communitiesById, selectedCommunity]);
+    }, [communitiesById, community]);
 
     const options = useMemo(() => {
         const items = (communities?.payload ?? []).map((item) => ({

@@ -109,7 +109,7 @@ export interface TournamentModel {
     teams_used: boolean;
     community: Pick<
         Community,
-        "id" | "title" | "creator" | "games" | "description" | "slug"
+        "id" | "title" | "creator" | "games" | "description" | "slug" | "avatar"
     > | null;
 }
 
