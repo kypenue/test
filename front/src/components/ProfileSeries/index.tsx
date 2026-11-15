@@ -1,6 +1,4 @@
 import { Col, Empty, Pagination, Row, Spin } from "antd";
-import { useGetCurrentUserQuery } from "@/services/User/user";
-import { useParams } from "next/navigation";
 import {
     useGetCurrentUserSeriesQuery,
     useGetUserSeriesQuery,
@@ -8,19 +6,18 @@ import {
 import { useState } from "react";
 import { SeriesCard } from "@/components/SeriesCard";
 import Link from "next/link";
+import {
+    useProfileContext,
+    useProfileParams,
+} from "@/components/ProfilePage/ProfileContext";
 
 export const ProfileSeries = () => {
-    const params = useParams<{ userId: string }>();
+    const { userId } = useProfileParams();
+    const profileContext = useProfileContext();
 
     // Для собственного профиля не ждём /users/current: серверный эндпоинт
     // /tournaments/series/my сам знает пользователя по cookie.
-    const isCurrentProfile = ["current", "me"].includes(
-        String(params?.userId),
-    );
-
-    const { currentData: currentUser } = useGetCurrentUserQuery(undefined, {
-        skip: isCurrentProfile,
-    });
+    const isCurrentProfile = Boolean(profileContext?.isCurrentUser);
 
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(10);
@@ -39,16 +36,16 @@ export const ProfileSeries = () => {
     const { currentData: userSeries, isLoading: isUserSeriesLoading } =
         useGetUserSeriesQuery(
             {
-                userId: currentUser?.id ?? "",
+                userId,
                 ...paginationData,
             },
-            { skip: isCurrentProfile || !currentUser?.id },
+            { skip: isCurrentProfile || !userId },
         );
 
     const seriesData = isCurrentProfile ? ownSeries : userSeries;
     const isLoading = isCurrentProfile
         ? isOwnSeriesLoading
-        : !currentUser?.id || isUserSeriesLoading;
+        : !userId || isUserSeriesLoading;
 
     const onPageChange = (page: number) => {
         setCurrentPage(page);

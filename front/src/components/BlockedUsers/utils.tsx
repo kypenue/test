@@ -13,7 +13,7 @@ export const generateColumns = (
         render: (item: ParticipantsModel["account"]["user"]) => {
             return (
                 <>
-                    <Link href={`/account/${item.id}`}>
+                    <Link href={`/${item.username}`}>
                         {item?.name}&nbsp;{item?.surname}
                     </Link>
                     <br />

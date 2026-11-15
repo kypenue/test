@@ -108,7 +108,7 @@ class TournamentRegistrationService:
             per_page=per_page,
             order_by=order_by,
             search=search,
-            search_by=[sn_exp, ns_exp, AccountModel.login],
+            search_by=[sn_exp, ns_exp, AccountModel.login, UserModel.username],
             query=query,
             filter_instance=filter_instance,
             check_fields=False,

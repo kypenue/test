@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from backlib.repos import BaseSyncRepo, BaseAsyncRepo
@@ -11,6 +11,19 @@ class UserSyncRepo(BaseSyncRepo):
 
 class UserAsyncRepo(BaseAsyncRepo):
     model = UserModel
+
+    async def find_by_username_ci(self, username: str):
+        """Найти пользователя по никнейму без учёта регистра.
+
+        Никнеймы уникальны без учёта регистра (uq_users_username_lower),
+        а адрес /{nickname} должен одинаково открываться в любом регистре.
+        """
+        result = await self.session.execute(
+            select(UserModel).where(
+                func.lower(UserModel.username) == username.strip().lower(),
+            )
+        )
+        return result.unique().scalar_one_or_none()
 
     def get_full_user_query(self, *filters, sn_exp=None, ns_exp=None):
         add_entities = []

@@ -14,6 +14,9 @@ export const StatusCell = ({ status }: StatusCellProps) => {
         <Tag
             color={COLOR_REG_STATUS[status]}
             icon={EMOJI_REG_STATUS[status]}
+            // Иконка-галочка — svg с собственной высотой. Flex-строка
+            // центрирует её по вертикали относительно текста плашки.
+            style={{ display: "inline-flex", alignItems: "center" }}
         >
             {STATUS_REG_TEXT[status]}
         </Tag>

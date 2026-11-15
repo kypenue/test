@@ -48,7 +48,7 @@ export const SeriesCardTeamRight = ({
                     <Col>
                         <Link
                             id={`user-${playerAccount.user.id?.toString()}`}
-                            href={`/account/${playerAccount.user.id}`}
+                            href={`/${playerAccount.user.username}`}
                         >
                             <Typography.Title
                                 level={4}

@@ -5,11 +5,16 @@ export const getHeaderProfileMenu = (
     // Выход без ухода со страницы: чистит токен, кэш и обновляет страницу.
     logout: () => void,
     userRole: number,
+    username?: string,
 ): MenuProps["items"] => {
     return [
         {
             key: "/account",
-            label: <Link href="/account/current">Аккаунт</Link>,
+            label: (
+                <Link href={username ? `/${username}` : "/account/current"}>
+                    Аккаунт
+                </Link>
+            ),
         },
         {
             key: "/panel",

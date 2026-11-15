@@ -6,6 +6,7 @@ from pydantic import EmailStr, ConfigDict, BaseModel, Field, field_validator
 from pydantic_core.core_schema import FieldValidationInfo
 
 from cuply.addresses.constants import is_known_country
+from cuply.auth.username import validate_username
 from cuply.users.models import SystemRoleTypes
 
 
@@ -127,6 +128,10 @@ class UserCreateSchema(schemas.BaseUserCreate):
     def validate_city(cls, value: Optional[str]) -> Optional[str]:
         return _normalize_location_value(value)
 
+    @field_validator("username")
+    def validate_nickname(cls, value: str) -> str:
+        return validate_username(value)
+
 
 class UserUpdateSchema(BaseModel):
     """ Schema for updating user information. """
@@ -143,6 +148,12 @@ class UserUpdateSchema(BaseModel):
     @field_validator("city")
     def validate_city(cls, value: Optional[str]) -> Optional[str]:
         return _normalize_location_value(value)
+
+    @field_validator("username")
+    def validate_nickname(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        return validate_username(value)
 
 
 class UserUpdateEmailSchema(BaseModel):

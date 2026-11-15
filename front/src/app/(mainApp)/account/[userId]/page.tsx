@@ -1,22 +1,50 @@
 "use client";
-import { Col, Row } from "antd";
-import { ContentCard } from "@/components/ContentCard";
-import { ProfileUserTop } from "@/components/ProfileUserTop";
-import { ProfileTabs } from "@/components/ProfileTabs";
-import { ProfileUnverifiedEmailAlert } from "@/components/ProfileUnverifiedEmailAlert";
 
-const AccountPage = ({ params }: { params: { userId: string } }) => {
-    return (
-        <Row gutter={[24, 24]}>
-            <Col span={24}>
-                <ProfileUserTop />
-            </Col>
-            {params.userId === "current" && <ProfileUnverifiedEmailAlert />}
-            <Col span={24}>
-                <ProfileTabs />
-            </Col>
-        </Row>
-    );
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Skeleton } from "antd";
+import { NotFoundView } from "@/components/NotFoundView";
+import { useGetCurrentUserQuery } from "@/services/User/user";
+import { useToken } from "@/shared/hooks/useToken";
+
+/**
+ * Старые адреса профиля.
+ *
+ * /account/current → /{никнейм} (канонический адрес своего профиля),
+ * /account/{id} → /user/{id} (профиль по статическому id).
+ * Сами маршруты оставлены, чтобы ранее скопированные ссылки не ломались.
+ */
+const AccountRedirectPage = ({ params }: { params: { userId: string } }) => {
+    const router = useRouter();
+    const isCurrent = ["current", "me"].includes(params.userId);
+    const { isInitialized, isTokenAvailable } = useToken();
+
+    const { currentData: currentUser } =
+        useGetCurrentUserQuery(undefined, { skip: !isCurrent });
+
+    useEffect(() => {
+        if (isCurrent) {
+            if (currentUser?.username) {
+                router.replace(`/${currentUser.username}`);
+            }
+            return;
+        }
+        router.replace(`/user/${params.userId}`);
+    }, [isCurrent, currentUser?.username, params.userId, router]);
+
+    if (!isCurrent) {
+        return <Skeleton active paragraph={{ rows: 6 }} />;
+    }
+
+    if (!isInitialized) {
+        return <Skeleton active paragraph={{ rows: 6 }} />;
+    }
+
+    if (!isTokenAvailable) {
+        return <NotFoundView />;
+    }
+
+    return <Skeleton active paragraph={{ rows: 6 }} />;
 };
 
-export default AccountPage;
+export default AccountRedirectPage;

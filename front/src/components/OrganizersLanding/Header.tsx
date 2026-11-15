@@ -27,7 +27,7 @@ const Header = () => {
         },
         {
             key: "spaces",
-            label: <Link href="/s">Пространства</Link>,
+            label: <Link href="/spaces">Пространства</Link>,
         },
     ];
 

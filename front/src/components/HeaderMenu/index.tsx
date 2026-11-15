@@ -102,7 +102,11 @@ export const HeaderMenu = () => {
     const photo = user?.photo_url ?? undefined;
 
     const profileMenu = useMemo(() => {
-        return getHeaderProfileMenu(logout, user?.role ?? 0);
+        return getHeaderProfileMenu(
+            logout,
+            user?.role ?? 0,
+            user?.username,
+        );
     }, [user, logout]);
 
     const tournamentMenuItems: MenuProps["items"] = useMemo(
@@ -113,7 +117,7 @@ export const HeaderMenu = () => {
             },
             {
                 key: "spaces",
-                label: <Link href="/s">Пространства</Link>,
+                label: <Link href="/spaces">Пространства</Link>,
             },
         ],
         [],

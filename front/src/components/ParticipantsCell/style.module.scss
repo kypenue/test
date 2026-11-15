@@ -1,0 +1,16 @@
+.nickname {
+    color: #ffffff;
+    font-weight: 600;
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+
+    &:hover {
+        color: #b9beec;
+        text-shadow: 0 0 8px rgba(185, 190, 236, 0.35);
+    }
+}
+
+.realName {
+    color: rgba(255, 255, 255, 0.55);
+}

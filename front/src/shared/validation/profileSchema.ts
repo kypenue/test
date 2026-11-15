@@ -1,6 +1,7 @@
 import * as yup from "yup";
 import { InferType } from "yup";
 import { findCountry } from "@/shared/constants/countries";
+import { getUsernameError } from "@/shared/constants/username";
 
 export const profileSchema = yup
     .object({
@@ -25,9 +26,20 @@ export const profileSchema = yup
         birth_date: yup.string().required("Введите дату рождения"),
         username: yup
             .string()
-            .min(5, "Минимум 5 символов")
-            .max(20, "Не больше 20 символов")
-            .required("Введите ник"),
+            .trim()
+            .required("Введите ник")
+            .test("username", "", function (value) {
+                // Проверка длины/символов/зарезервированных слов — в одном
+                // месте, чтобы совпадать с сервером (username.py).
+                if (!value) {
+                    return true;
+                }
+                const error = getUsernameError(value);
+                if (error) {
+                    return this.createError({ message: error });
+                }
+                return true;
+            }),
     })
     .required();
 

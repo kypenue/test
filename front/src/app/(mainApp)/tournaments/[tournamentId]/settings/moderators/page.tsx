@@ -245,7 +245,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                     </Typography.Title>
                     {tournament?.creator?.id ? (
                         <Link
-                            href={`/account/${tournament.creator.id}`}
+                            href={`/${tournament.creator.username}`}
                             className={s.creatorRow}
                         >
                             <UserAvatar

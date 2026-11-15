@@ -16,6 +16,7 @@ from cuply.auth.email_helpers import send_email_async
 from cuply.auth.exceptions import UserWithThatEmailAlreadyExists
 from cuply.auth.managers import UserManager
 from cuply.auth.models import UserModel
+from cuply.auth.username import USERNAME_TAKEN_MESSAGE, validate_username
 from cuply.auth.schemas import (
     UserReadSchema,
     UserShortReadSchema,
@@ -44,9 +45,20 @@ async def fill_photo_urls(uow: AsyncUnitOfWork, payload):
 
 class UserService:
     """ Service to interact with users. """
-    async def get(self, uow: AsyncUnitOfWork, user_id: int, user: UserModel) -> UserReadSchema | UserShortReadSchema:
-        """ Get user by id. """
-        requested_user = await uow.user_repo.find_one(id=user_id)
+    async def _find_by_identifier(self, uow: AsyncUnitOfWork, identifier: str):
+        """Найти пользователя по числовому id или по никнейму.
+
+        /users/{identifier} обслуживает оба публичных адреса профиля:
+        /user/{id} и /{nickname}.
+        """
+        identifier = str(identifier).strip()
+        if identifier.isdigit():
+            return await uow.user_repo.find_one(id=int(identifier))
+        return await uow.user_repo.find_by_username_ci(identifier)
+
+    async def get(self, uow: AsyncUnitOfWork, user_id: str | int, user: UserModel) -> UserReadSchema | UserShortReadSchema:
+        """ Get user by id or nickname. """
+        requested_user = await self._find_by_identifier(uow, user_id)
         raise_not_found_if_none(requested_user, user_id)
         if not user or not user.is_verified or not user.tg_login:
             schema = UserShortReadSchema.model_validate(requested_user)
@@ -120,7 +132,25 @@ class UserService:
         raise_not_found_if_none(user, user_id)
 
         new_username = data.get("username")
+        if new_username is not None:
+            try:
+                new_username = validate_username(new_username)
+            except ValueError as error:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=str(error),
+                )
+            data["username"] = new_username
+
         if new_username is not None and new_username != user.username:
+            # Уникальность без учёта регистра: Test и test — один никнейм.
+            existing_user = await uow.user_repo.find_by_username_ci(new_username)
+            if existing_user is not None and existing_user.id != user_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=USERNAME_TAKEN_MESSAGE,
+                )
+
             changed_at = user.username_changed_at
             if changed_at is not None:
                 if changed_at.tzinfo is None:
@@ -142,7 +172,7 @@ class UserService:
             await uow.rollback()
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Этот никнейм уже занят",
+                detail=USERNAME_TAKEN_MESSAGE,
             )
 
         user = await uow.user_repo.find_one(id=user_id)

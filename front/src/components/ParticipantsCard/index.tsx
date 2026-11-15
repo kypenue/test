@@ -102,6 +102,7 @@ export const ParticipantsCard = ({
                         label: (
                             <Participant
                                 userId={participants?.home?.user.id}
+                                username={participants?.home?.user?.username}
                                 photo={photoHome}
                                 login={participants?.home?.login}
                                 onSupport={() => handleBet(participants?.home?.id)}
@@ -154,6 +155,7 @@ export const ParticipantsCard = ({
                         label: (
                             <Participant
                                 userId={participants?.guest?.user.id}
+                                username={participants?.guest?.user?.username}
                                 photo={photoGuest}
                                 login={participants?.guest?.login}
                                 onSupport={() =>

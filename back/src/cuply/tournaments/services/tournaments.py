@@ -35,7 +35,10 @@ from cuply.tournaments.services.permissions import TournamentPermissionService
 
 class TournamentService:
     """ Service to interact with tournaments. """
-    AVAILABLE_UNFINISHED_TOURNAMENTS_IN_COMMUNITY_NUMBER = 5
+    # Лимиты активных (незавершённых) турниров по тарифам:
+    # бесплатный — 1, персональный — 3, организатор — 10.
+    # Для пространства организатора лимит считается на пространство.
+    AVAILABLE_UNFINISHED_TOURNAMENTS_IN_COMMUNITY_NUMBER = 10
     AVAILABLE_UNFINISHED_PAYED_TOURNAMENTS_NUMBER = 3
     AVAILABLE_UNFINISHED_FREE_TOURNAMENTS_NUMBER = 1
 

@@ -12,6 +12,7 @@ from sqlalchemy import (
     Date, Integer,
     Index,
     ForeignKey,
+    func,
 )
 from sqlalchemy.orm import relationship
 
@@ -83,6 +84,13 @@ class UserModel(SQLAlchemyBaseUserTable[int], BaseOrmModel):
     )
 
     __table_args__ = (
+        # Никнейм — это адрес профиля /{nickname}; Test и test должны
+        # считаться одним никнеймом (миграция 0097 добавляет тот же индекс).
+        Index(
+            "uq_users_username_lower",
+            func.lower(username),
+            unique=True,
+        ),
         # Имя LAN-гостя не может повторяться в рамках одного турнира.
         # Частичный индекс: обычных пользователей (guest_tournament_id IS NULL) не затрагивает.
         Index(

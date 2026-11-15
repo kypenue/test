@@ -1,7 +1,6 @@
 import { Button, Col, Flex, Row, Skeleton, Typography } from "antd";
 import { Avatar } from "@/components/Avatar";
 import { ContentCard } from "@/components/ContentCard";
-import { useParams } from "next/navigation";
 import {
     useDeletePhotoMutation,
     useGetUserByIdQuery,
@@ -11,9 +10,10 @@ import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsCurrentUserState } from "@/shared/hooks/useIsCurrentUser";
 import { userMock } from "@/shared/constants/userMock";
 import React, { useMemo } from "react";
+import { useProfileParams } from "@/components/ProfilePage/ProfileContext";
 import s from "./style.module.scss";
 export const ProfileUserTop = () => {
-    const { userId } = useParams<{ userId: string }>();
+    const { userId } = useProfileParams();
     const { xs } = useBreakpoint();
     const { isCurrentUser, isResolved: isCurrentUserResolved } =
         useIsCurrentUserState(userId);

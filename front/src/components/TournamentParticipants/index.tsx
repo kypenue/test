@@ -1,5 +1,6 @@
 "use client";
-import { Col, Row, Table, Typography } from "antd";
+import { Col, Input, Row, Table, Typography } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 import {
     useGetTournamentByIdQuery,
     useGetTournamentParticipantsQuery,
@@ -8,7 +9,7 @@ import { useParams } from "next/navigation";
 import { ParticipantsModel } from "@/shared/types/models/Tournament";
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AlignType } from "rc-table/es/interface";
 import { TeamLogo } from "../TournamentPlaying/TeamLogo";
 import { useMemo } from "react";
@@ -16,6 +17,9 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { useToken } from "@/shared/hooks/useToken";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { rememberRequestedTab } from "@/shared/lib/pendingTab";
+import { PlatformIcon } from "@/components/PlatformIcon";
+import { useDebounceValue } from "usehooks-ts";
+import s from "./style.module.scss";
 
 const columns = [
     {
@@ -25,16 +29,23 @@ const columns = [
 
         render: (item: ParticipantsModel["account"]) => {
             return (
-                <>
-                    <Link href={`/account/${item.user.id}`}>{item?.login}</Link>
-                    <br />
-                    <Typography.Text
-                        style={{ fontSize: 10 }}
-                        type={"secondary"}
+                <div>
+                    {/* Сверху — никнейм на сайте (он же адрес профиля),
+                        снизу — игровой аккаунт и иконка платформы. */}
+                    <Link
+                        href={`/${item.user.username}`}
+                        className={s.nickname}
                     >
-                        {item?.platform.name}
-                    </Typography.Text>
-                </>
+                        {item.user.username}
+                    </Link>
+                    <div className={s.gameRow}>
+                        <span className={s.gameLogin}>{item.login}</span>
+                        <PlatformIcon
+                            platformName={item.platform.name}
+                            size={16}
+                        />
+                    </div>
+                </div>
             );
         },
     },
@@ -87,7 +98,13 @@ const TournamentParticipants = () => {
     const { isTokenAvailable } = useToken();
     const [pageSize, setPageSize] = useState(10);
     const [currentPage, setCurrentPage] = useState(1);
+    const [search, setSearch] = useState("");
+    const [debouncedSearch] = useDebounceValue(search, 400);
     const { tournamentId } = useParams<{ tournamentId: string }>();
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [debouncedSearch]);
 
     const {
         data: participantsWithTeam,
@@ -102,6 +119,9 @@ const TournamentParticipants = () => {
                   order_by: "updated_at",
                   page: currentPage,
                   status: 3,
+                  ...(debouncedSearch.trim() && {
+                      search: debouncedSearch.trim(),
+                  }),
               }
             : skipToken,
     );
@@ -149,6 +169,15 @@ const TournamentParticipants = () => {
 
     return (
         <div style={{ height: "100%" }}>
+            <Input
+                allowClear
+                size="large"
+                prefix={<SearchOutlined />}
+                placeholder="Поиск по нику или игровому аккаунту"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ width: "100%", marginBottom: 12 }}
+            />
             {participantsWithTeam && (
                 <Table
                     loading={isLoadingParticipantsWithTeam}

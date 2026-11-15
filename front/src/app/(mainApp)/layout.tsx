@@ -7,6 +7,7 @@
 // };
 
 import "./globals.css";
+import "./notifications.css";
 import React, { useEffect } from "react";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { App, Button, ConfigProvider, Layout, notification, Space } from "antd";
@@ -102,7 +103,11 @@ export default function RootLayout({
                                     theme={THEME_CONFIG}
                                     locale={locale}
                                 >
-                                    <App>
+                                    <App
+                                        notification={{
+                                            placement: "bottomRight",
+                                        }}
+                                    >
                                         <Layout>
                                             <HeaderMenu />
                                             <Layout

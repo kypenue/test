@@ -1,8 +1,8 @@
 "use client";
 
-import { App, Button, Col, Form, Row, Typography } from "antd";
+import { App, Button, Col, Form, Row } from "antd";
 import { FormProvider, useForm } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ContentCard } from "@/components/ContentCard";
 import { UploadImage } from "@/components/ReglamentForm/UploadImage";
 import { useSetTournamentReglamentMutation } from "@/services/Tournament/tournament";
@@ -33,6 +33,15 @@ export const TournamentImagesSettings = ({
     const { message } = App.useApp();
     const [update, { isLoading }] = useSetTournamentReglamentMutation();
 
+    // Превью управляются снаружи: при загрузке обложки её же сразу
+    // подставляем в шапку (и в поле формы, и в превью) до сохранения.
+    const [coverPreviewUrl, setCoverPreviewUrl] = useState<
+        string | null | undefined
+    >(undefined);
+    const [headerPreviewUrl, setHeaderPreviewUrl] = useState<
+        string | null | undefined
+    >(undefined);
+
     const form = useForm<TournamentImagesValues>({
         defaultValues: {
             cover_image_id: coverImage?.id ?? null,
@@ -40,7 +49,7 @@ export const TournamentImagesSettings = ({
         },
     });
 
-    const { handleSubmit, reset } = form;
+    const { handleSubmit, reset, setValue } = form;
 
     useEffect(() => {
         reset({
@@ -48,6 +57,24 @@ export const TournamentImagesSettings = ({
             header_image_id: headerImage?.id ?? null,
         });
     }, [coverImage?.id, headerImage?.id, reset]);
+
+    const handleCoverUploaded = (id: number | null, url?: string) => {
+        if (id === null) {
+            // Удаление обложки не трогает шапку: в ней может быть тот же
+            // файл, но это отдельное поле.
+            setCoverPreviewUrl(null);
+            return;
+        }
+        setCoverPreviewUrl(url);
+        // Та же картинка становится шапкой, пока пользователь не выбрал
+        // отдельную шапку.
+        setValue("header_image_id", id, { shouldDirty: true });
+        setHeaderPreviewUrl(url ?? null);
+    };
+
+    const handleHeaderUploaded = (id: number | null, url?: string) => {
+        setHeaderPreviewUrl(id === null ? null : (url ?? null));
+    };
 
     const onSubmit = (values: TournamentImagesValues) => {
         const cover = values.cover_image_id ?? null;
@@ -82,6 +109,8 @@ export const TournamentImagesSettings = ({
                                         ? getStaticImage(coverImage.object_key)
                                         : undefined
                                 }
+                                previewUrl={coverPreviewUrl}
+                                onUploaded={handleCoverUploaded}
                             />
                         </Col>
                         <Col xs={24} md={12}>
@@ -93,13 +122,11 @@ export const TournamentImagesSettings = ({
                                         ? getStaticImage(headerImage.object_key)
                                         : undefined
                                 }
+                                previewUrl={headerPreviewUrl}
+                                onUploaded={handleHeaderUploaded}
                             />
                         </Col>
                     </Row>
-                    <Typography.Paragraph type="secondary">
-                        Если шапка не загружена, на странице турнира будет
-                        показана обложка.
-                    </Typography.Paragraph>
                     <Form.Item>
                         <Button
                             type="primary"

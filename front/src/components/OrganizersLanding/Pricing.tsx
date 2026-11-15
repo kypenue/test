@@ -98,7 +98,7 @@ const Pricing = () => {
                     text: "Два формата: Single и Double Elimination",
                     included: true,
                 },
-                { text: "До 3 активных турниров", included: true },
+                { text: "До 1 активного турнира", included: true },
                 { text: "Автоматическая генерация сетки", included: true },
                 { text: "Мульти-этапные турниры", included: false },
                 { text: "Кастомизация дизайна", included: false },
@@ -140,7 +140,7 @@ const Pricing = () => {
                 },
                 { text: "Все форматы турниров", included: true },
                 {
-                    text: "До 5 активных турниров",
+                    text: "До 10 активных турниров",
                     included: true,
                 },
                 { text: "Автоматическая генерация сетки", included: true },
@@ -237,7 +237,7 @@ const Pricing = () => {
             feature: "Активные турниры",
             free: "До 1",
             personal: "До 3",
-            org: "До 5",
+            org: "До 10",
         },
         {
             key: "4",

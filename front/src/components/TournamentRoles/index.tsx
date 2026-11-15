@@ -69,12 +69,12 @@ export const TournamentRoles = ({
                 >
                     <List.Item.Meta
                         avatar={
-                            <Link href={`/account/${role.user.id}`}>
+                            <Link href={`/${role.user.username}`}>
                                 <UserAvatar photo={role.user.photo_url} />
                             </Link>
                         }
                         title={
-                            <Link href={`/account/${role.user.id}`}>
+                            <Link href={`/${role.user.username}`}>
                                 {role.user.username}
                             </Link>
                         }
