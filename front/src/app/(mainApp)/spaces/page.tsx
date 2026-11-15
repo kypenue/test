@@ -119,7 +119,13 @@ const SpacesPage = () => {
                 </Col>
                 <Row gutter={[16, 16]}>
                     {currentData?.payload?.map((item) => (
-                        <Col key={item.id}>
+                        <Col
+                            key={item.id}
+                            xs={24}
+                            sm={12}
+                            md={8}
+                            lg={6}
+                        >
                             <SpaceCard
                                 id={item.number ?? item.slug ?? item.id}
                                 title={item.title}

@@ -4,7 +4,7 @@
 
 .toolbar {
     position: sticky;
-    top: calc(var(--cuply-header-height, 64px) + 8px);
+    top: var(--cuply-editor-toolbar-top, calc(var(--cuply-header-height, 64px) + 8px));
     z-index: 20;
     padding: 8px 0;
     background: #1c173a;

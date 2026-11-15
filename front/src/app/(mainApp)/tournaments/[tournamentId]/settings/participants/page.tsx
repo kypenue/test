@@ -1,6 +1,7 @@
 "use client";
 
-import { Table, Row, Col } from "antd";
+import { Input, Table, Row, Col } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import {
     useGetTournamentParticipantsQuery,
@@ -8,10 +9,12 @@ import {
     useSetParticipantStatusMutation,
 } from "@/services/Tournament/tournament";
 import { ParticipantsModel } from "@/shared/types/models/Tournament";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ColumnsType } from "antd/es/table";
 import { ParticipantsFilter } from "@/components/ParticipantsFilter";
 import { AccountCell, ActionCell, StatusCell, UserCell } from "@/components/ParticipantsCell";
+import { useDebounceValue } from "usehooks-ts";
+import s from "./style.module.scss";
 
 const generateColumns = (
     changeStatus: (
@@ -125,6 +128,14 @@ const ParticipantsPage = ({ params }: { params: { tournamentId: string } }) => {
     const breakpoints = useBreakpoint();
     const [statusFilter, setStatusFilter] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
+    const [search, setSearch] = useState("");
+    const [debouncedSearch] = useDebounceValue(search, 400);
+
+    // Новый фильтр или поиск всегда начинают список с первой страницы.
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [statusFilter, debouncedSearch]);
+
     const { data, isFetching } = useGetTournamentParticipantsQuery(
         {
             id: params.tournamentId,
@@ -132,6 +143,9 @@ const ParticipantsPage = ({ params }: { params: { tournamentId: string } }) => {
             order_by: "-updated_at",
             page: currentPage,
             ...(statusFilter && { status: statusFilter }),
+            ...(debouncedSearch.trim() && {
+                search: debouncedSearch.trim(),
+            }),
         },
         { refetchOnMountOrArgChange: true },
     );
@@ -158,28 +172,40 @@ const ParticipantsPage = ({ params }: { params: { tournamentId: string } }) => {
     }, [breakpoints]);
 
     return (
-        <div>
-            <ParticipantsFilter
-                id={params.tournamentId}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                style={{ marginBottom: 16 }}
-            />
+        <div className={s.page}>
+            <div className={s.toolbar}>
+                <ParticipantsFilter
+                    id={params.tournamentId}
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                />
+                <Input
+                    className={s.search}
+                    size="large"
+                    allowClear
+                    prefix={<SearchOutlined />}
+                    placeholder="Поиск по нику или игровому аккаунту"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+            </div>
 
-            <Table
-                dataSource={data?.payload}
-                loading={isFetching}
-                columns={columns}
-                pagination={{
-                    defaultPageSize: pageSize,
-                    total: data?.total_count,
-                    current: data?.page,
-                    showSizeChanger: false,
-                }}
-                onChange={(pagination) =>
-                    setCurrentPage(pagination.current ?? 0)
-                }
-            />
+            <div className={s.tableWrap}>
+                <Table
+                    dataSource={data?.payload}
+                    loading={isFetching}
+                    columns={columns}
+                    pagination={{
+                        defaultPageSize: pageSize,
+                        total: data?.total_count,
+                        current: data?.page,
+                        showSizeChanger: false,
+                    }}
+                    onChange={(pagination) =>
+                        setCurrentPage(pagination.current ?? 0)
+                    }
+                />
+            </div>
         </div>
     );
 };

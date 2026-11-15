@@ -1,7 +1,7 @@
 .card {
     display: grid;
     place-items: center; /* Modern browsers including Safari */
-    width: 250px !important;
+    width: 100% !important;
     height: 300px !important;
     overflow: hidden;
     border-radius: 0.625rem;

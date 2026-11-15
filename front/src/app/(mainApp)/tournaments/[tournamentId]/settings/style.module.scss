@@ -29,6 +29,27 @@
     border-radius: 12px;
     overflow-x: hidden;
     overflow-y: auto;
+    /* Скролбар в стиле сайта. */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
 }
 
 .sider :global(.ant-layout-sider-children) {
@@ -62,6 +83,60 @@
     margin: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    /* Редактор регламента внутри настроек скроллится в этом контейнере,
+       а не в окне: панель инструментов должна прилипать к его верхней
+       границе, иначе она «уезжает» вниз и оставляет пустоту над собой. */
+    --cuply-editor-toolbar-top: 0px;
+    /* Скролбар в стиле сайта (как в списке выбора роли). */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
+
+    /* Внутренние скроллы таблиц (жалобы, участники) — тоже в стиле сайта. */
+    :global(.ant-table-body),
+    :global(.ant-table-content) {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+    }
+
+    :global(.ant-table-body)::-webkit-scrollbar,
+    :global(.ant-table-content)::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    :global(.ant-table-body)::-webkit-scrollbar-track,
+    :global(.ant-table-content)::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    :global(.ant-table-body)::-webkit-scrollbar-thumb,
+    :global(.ant-table-content)::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    :global(.ant-table-body)::-webkit-scrollbar-thumb:hover,
+    :global(.ant-table-content)::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
 }
 
 .fill .content {

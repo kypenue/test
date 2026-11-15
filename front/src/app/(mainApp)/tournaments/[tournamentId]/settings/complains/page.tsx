@@ -78,24 +78,26 @@ const generateColumns = (
     {
         title: "Действия",
         dataIndex: "actions",
-        align: "end",
         key: "actions",
         render: (item: ComplaintModel["status"], record: ComplaintModel) => {
             return (
                 <div
                     style={{
                         display: "flex",
-                        gap: "16px",
-                        justifyContent: "end",
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                        gap: "6px",
                     }}
                 >
                     <Button
+                        size="small"
                         type="primary"
                         href={`/tournaments/${record.tournament_id}/series/${record.series_id}/match/${record.match.id}`}
                     >
                         Перейти к жалобе
                     </Button>
                     <Button
+                        size="small"
                         onClick={(e) => {
                             e.stopPropagation();
                             changeStatus(

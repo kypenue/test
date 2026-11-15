@@ -41,8 +41,6 @@ export const TournamentImagesSettings = ({
     const [headerPreviewUrl, setHeaderPreviewUrl] = useState<
         string | null | undefined
     >(undefined);
-    // true, пока шапка повторяет обложку (пользователь не выбрал свою).
-    const [headerMirrored, setHeaderMirrored] = useState(false);
 
     const form = useForm<TournamentImagesValues>({
         defaultValues: {
@@ -62,12 +60,9 @@ export const TournamentImagesSettings = ({
 
     const handleCoverUploaded = (id: number | null, url?: string) => {
         if (id === null) {
+            // Удаление обложки не трогает шапку: в ней может быть тот же
+            // файл, но это отдельное поле.
             setCoverPreviewUrl(null);
-            if (headerMirrored) {
-                setValue("header_image_id", null, { shouldDirty: true });
-                setHeaderPreviewUrl(null);
-                setHeaderMirrored(false);
-            }
             return;
         }
         setCoverPreviewUrl(url);
@@ -75,12 +70,10 @@ export const TournamentImagesSettings = ({
         // отдельную шапку.
         setValue("header_image_id", id, { shouldDirty: true });
         setHeaderPreviewUrl(url ?? null);
-        setHeaderMirrored(true);
     };
 
     const handleHeaderUploaded = (id: number | null, url?: string) => {
         setHeaderPreviewUrl(id === null ? null : (url ?? null));
-        setHeaderMirrored(false);
     };
 
     const onSubmit = (values: TournamentImagesValues) => {

@@ -19,6 +19,39 @@
     text-align: right;
 }
 
+/* Появление снизу и уход вниз: сообщение «выпадает» из нижнего края
+   экрана и туда же убирается. */
+.ant-message-notice.ant-message-move-up-appear,
+.ant-message-notice.ant-message-move-up-enter {
+    animation-name: cuply-message-in !important;
+}
+
+.ant-message-notice.ant-message-move-up-leave {
+    animation-name: cuply-message-out !important;
+}
+
+@keyframes cuply-message-in {
+    from {
+        transform: translateY(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes cuply-message-out {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(120%);
+        opacity: 0;
+    }
+}
+
 @media (max-width: 575px) {
     .ant-message {
         bottom: 16px !important;
