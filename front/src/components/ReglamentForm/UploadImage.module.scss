@@ -46,18 +46,22 @@
 
 /* Компактная зона загрузки, пока картинки ещё нет. */
 .dragger :global(.ant-upload-drag) {
-    padding: 10px 12px;
+    padding: 8px 12px;
+}
+
+.dragger :global(.ant-upload-btn) {
+    padding: 8px 12px !important;
 }
 
 .dragger :global(.ant-upload-drag-icon) {
-    margin-bottom: 4px;
+    margin-bottom: 4px !important;
 }
 
 .dragger :global(.ant-upload-drag-icon .anticon) {
-    font-size: 26px;
+    font-size: 26px !important;
 }
 
 .dragger :global(.ant-upload-text) {
     margin: 0;
-    font-size: 12px;
+    font-size: 12px !important;
 }
