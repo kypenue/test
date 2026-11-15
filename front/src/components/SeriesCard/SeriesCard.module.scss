@@ -87,8 +87,9 @@
 
 
     .playerLeft {
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
     }
 
     &.disabled {
@@ -97,8 +98,10 @@
 
 
     .playerRight {
-        flex-direction: column-reverse;
-        align-items: flex-end;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
     }
 }
 
@@ -162,6 +165,45 @@ a:has(.small.disabled) {
     align-items: center;
     gap: 12px;
     min-width: 0;
+    max-width: 100%;
+}
+
+/*
+ * Строка матча: игроки по краям, счёт по центру. Flex вместо сетки,
+ * чтобы на любой ширине счёт оставался между никами, а не уезжал
+ * на отдельную строку под ними.
+ */
+.matchRow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.teamSide {
+    flex: 1 1 0;
+    min-width: 0;
+
+    & > * {
+        max-width: 100%;
+    }
+}
+
+.teamSideRight {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.scoreSide {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+}
+
+@media (max-width: 575px) {
+    .matchRow {
+        gap: 4px;
+    }
 }
 
 /* Правый игрок зеркалится: блок прижат к правому краю карточки. */
@@ -193,15 +235,39 @@ a:has(.small.disabled) {
 
 .playerInfo {
     display: flex;
+    flex: 0 1 auto;
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
     min-width: 0;
+    max-width: 100%;
 }
 
 .playerInfoRight {
     align-items: flex-end;
     text-align: right;
+}
+
+/* Строка с аватаром и ником: у правого игрока аватар зеркально справа. */
+.nickRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nickRow .siteNick {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.playerInfoRight .nickRow {
+    flex-direction: row-reverse;
+}
+
+.playerAvatar {
+    flex: 0 0 auto;
 }
 
 /* Верхняя строка — ник на сайте. */

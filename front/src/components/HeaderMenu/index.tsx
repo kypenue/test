@@ -34,6 +34,7 @@ import { IoGameControllerOutline } from "react-icons/io5";
 import { FaTelegramPlane } from "react-icons/fa";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { useAuthHref } from "@/shared/hooks/useAuthHref";
+import { usePathname } from "next/navigation";
 
 const { Header } = Layout;
 
@@ -96,6 +97,13 @@ export const HeaderMenu = () => {
 
     const { user, isProfileLoading, hasProfile, logout } = useHeaderProfile();
     const authHref = useAuthHref();
+    const pathname = usePathname();
+
+    // На странице турниров кнопка создания живёт рядом с поиском, а не
+    // в шапке: там она перекрывала пункт «Поддержка».
+    const isTournamentsPage =
+        pathname?.replace(/\/+$/, "") === "/tournaments";
+    const canCreateTournament = isActive && isVerified && !isTournamentsPage;
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
@@ -178,41 +186,42 @@ export const HeaderMenu = () => {
                     <Logo alt="CUPLY" height={32} />
                 </Link>
 
-                {isDesktop && (
-                    <nav className={s.nav} aria-label="Основное меню">
-                        {PUBLIC_NAV_LEAD.map(({ href, label }) => (
-                            <Link key={href} href={href} className={s.navLink}>
-                                {label}
-                            </Link>
-                        ))}
-                        <Dropdown
-                            menu={{ items: tournamentMenuItems }}
-                            trigger={["click"]}
-                            placement="bottomLeft"
+                {/* Навигация всегда в разметке: видимость переключает CSS.
+                    Так на первом кадре (до гидрации) шапка не прыгает из
+                    мобильного варианта в десктопный. */}
+                <nav className={s.nav} aria-label="Основное меню">
+                    {PUBLIC_NAV_LEAD.map(({ href, label }) => (
+                        <Link key={href} href={href} className={s.navLink}>
+                            {label}
+                        </Link>
+                    ))}
+                    <Dropdown
+                        menu={{ items: tournamentMenuItems }}
+                        trigger={["click"]}
+                        placement="bottomLeft"
+                    >
+                        <button
+                            type="button"
+                            className={s.navDropdownTrigger}
+                            aria-haspopup="menu"
                         >
-                            <button
-                                type="button"
-                                className={s.navDropdownTrigger}
-                                aria-haspopup="menu"
-                            >
-                                Турниры{" "}
-                                <DownOutlined style={{ fontSize: 10 }} />
-                            </button>
-                        </Dropdown>
-                        {PUBLIC_NAV_TRAIL.map(({ href, label }) => (
-                            <Link key={href} href={href} className={s.navLink}>
-                                {label}
-                            </Link>
-                        ))}
-                    </nav>
-                )}
+                            Турниры{" "}
+                            <DownOutlined style={{ fontSize: 10 }} />
+                        </button>
+                    </Dropdown>
+                    {PUBLIC_NAV_TRAIL.map(({ href, label }) => (
+                        <Link key={href} href={href} className={s.navLink}>
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
 
                 <div className={s.actions}>
                     {!isProfileLoading &&
                         (isDesktop ? (
                             hasProfile ? (
                                 <Flex align="center" gap={16}>
-                                    {isActive && isVerified && (
+                                    {canCreateTournament && (
                                         <Button
                                             size="large"
                                             type="dashed"
@@ -220,7 +229,13 @@ export const HeaderMenu = () => {
                                             icon={<PlusOutlined />}
                                             href="/tournaments/create"
                                         >
-                                            Создать турнир
+                                            <span
+                                                className={
+                                                    s.tournamentButtonLabel
+                                                }
+                                            >
+                                                Создать турнир
+                                            </span>
                                         </Button>
                                     )}
                                     <Dropdown
@@ -316,10 +331,10 @@ export const HeaderMenu = () => {
                     <div
                         className={clsx(
                             s.drawerFooter,
-                            !(isActive && isVerified) && s.drawerFooterTelegramOnly,
+                            !canCreateTournament && s.drawerFooterTelegramOnly,
                         )}
                     >
-                        {isActive && isVerified && (
+                        {canCreateTournament && (
                             <Button
                                 type="primary"
                                 className={s.drawerCta}

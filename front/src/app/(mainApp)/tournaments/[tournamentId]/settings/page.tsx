@@ -5,6 +5,7 @@ import React from "react";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { Spin } from "antd";
 import { TournamentImagesSettings } from "@/components/TournamentImagesSettings";
+import { TournamentSpaceSettings } from "@/components/TournamentSpaceSettings";
 
 const TournamentSettingsPage = ({
     params: { tournamentId },
@@ -25,6 +26,10 @@ const TournamentSettingsPage = ({
                     <ActiveItem
                         isStagesStepperVisible={true}
                         tournament={tournament}
+                    />
+                    <TournamentSpaceSettings
+                        tournamentId={tournament.id}
+                        community={tournament.community}
                     />
                     <TournamentImagesSettings
                         tournamentId={tournament.id}

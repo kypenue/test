@@ -41,6 +41,10 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
     const GRADIENT =
         "linear-gradient(90deg, rgba(9,0,25,0) 10%, rgba(9,0,25,1)), linear-gradient(180deg, rgba(9,0,25,0) 10%, rgba(9,0,25,1))";
 
+    const coverKey =
+        currentData?.cover_image?.object_key ??
+        currentData?.header_image?.object_key;
+
     return (
         <Row
             style={{
@@ -74,8 +78,17 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                             }")`,
                         }}
                     />
-                    <Col md={10} xs={0}>
-                        <div />
+                    <Col md={10} xs={0} className={s.coverCol}>
+                        {coverKey && (
+                            <div
+                                className={s.cover}
+                                style={{
+                                    backgroundImage: `url("${API.baseUrl}/uploads/files/static/${coverKey}")`,
+                                }}
+                                role="img"
+                                aria-label={`Обложка турнира ${currentData.name}`}
+                            />
+                        )}
                     </Col>
                     <Col xs={24} md={12} className={s.heroTitle}>
                         <Typography.Title>

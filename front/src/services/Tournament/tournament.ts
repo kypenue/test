@@ -289,7 +289,7 @@ const tournamentApi = api
                     method: "PATCH",
                     body,
                 }),
-                invalidatesTags: ["TOURNAMENT"],
+                invalidatesTags: ["TOURNAMENT", "TOURNAMENTS"],
             }),
             countSwissTable: build.mutation<any, SwissCalculatorArgs>({
                 query: ({ tournamentId, ...body }) => ({

@@ -1,6 +1,6 @@
 .heroTitle {
     @media (max-width: 768px) {
-        padding: 24px
+        padding: 24px;
     }
 }
 
@@ -12,4 +12,26 @@
     background-size: cover !important;
     z-index: 0;
     background-repeat: no-repeat;
+}
+
+/* Обложка турнира слева от названия в hero. */
+.coverCol {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.cover {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
 }

@@ -7,6 +7,7 @@ from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.matches.models import MatchResultModel, MatchModel
 from cuply.matches.schemas.matches import SeriesMatchReadSchema
 from cuply.tournaments.models import TournamentRegisteredUserModel
+from cuply.users.services.users import fill_photo_urls
 
 
 class MatchService:
@@ -43,7 +44,7 @@ class MatchService:
             elif result.player_id == match.guest_player_account.user_id:
                 guest_player_match_result = result
 
-        return SeriesMatchReadSchema.model_validate(
+        schema = SeriesMatchReadSchema.model_validate(
             match,
             context={
                 "home_player_team": home_participant.team,
@@ -52,6 +53,8 @@ class MatchService:
                 "guest_player_match_result": guest_player_match_result,
             },
         )
+        await fill_photo_urls(uow, schema)
+        return schema
 
     async def get_matches(
         self,
@@ -130,4 +133,6 @@ class MatchService:
             query=query,
             context_function=get_teams,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result

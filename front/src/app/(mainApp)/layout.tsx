@@ -124,6 +124,13 @@ export default function RootLayout({
                                                 <div
                                                     style={{
                                                         flex: 1,
+                                                        /* Контент занимает
+                                                           минимум экран:
+                                                           футер остаётся
+                                                           ниже сгиба, и до
+                                                           него нужно
+                                                           прокрутить. */
+                                                        minHeight: "100dvh",
                                                         display: "flex",
                                                         flexDirection: "column",
                                                     }}

@@ -1,0 +1,108 @@
+.root {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 320px;
+    margin-top: 16px;
+    padding: 40px 20px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+
+    @media (min-width: 768px) {
+        min-height: 360px;
+        padding: 48px 40px;
+    }
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: #0b0b2a;
+}
+
+.backgroundImage {
+    object-fit: cover;
+    object-position: center top;
+
+    @media (min-width: 768px) {
+        object-position: center;
+    }
+}
+
+/* Затемнение снизу: баннер не обрывается резкой линией. */
+.root::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(6, 12, 25, 0.35) 0%,
+            rgba(6, 12, 25, 0) 45%,
+            rgba(6, 12, 25, 0.35) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(6, 12, 25, 0) 35%,
+            rgba(6, 12, 25, 0.88) 100%
+        );
+}
+
+.content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 840px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.title {
+    margin: 0 !important;
+    color: #fff !important;
+    font-weight: 800 !important;
+    font-size: clamp(30px, 5vw, 46px) !important;
+    line-height: 1.1 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+}
+
+.subtitle {
+    max-width: 620px;
+    margin: 14px auto 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.controls {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.controls > :global(.ant-input-affix-wrapper) {
+    max-width: 560px;
+}
+
+.controls > :global(.ant-row) {
+    max-width: 560px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}

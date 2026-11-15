@@ -9,6 +9,7 @@ import Cropper from "react-easy-crop";
 import type { Area, Point } from "react-easy-crop";
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useToggle } from "usehooks-ts";
+import { clsx } from "clsx";
 import s from "./style.module.scss";
 import { PhotoModel } from "@/shared/types/models/Photo";
 import { getFilelist } from "@/shared/lib/getFilelist";
@@ -46,6 +47,12 @@ export interface AvatarProps {
     className?: string;
     style?: object;
     disabled?: boolean;
+    /**
+     * Показывается заглушка вместо загруженного фото (например, обложка
+     * пространства по умолчанию). У такой заглушки нет предпросмотра и
+     * удаления: при наведении видна только кнопка «+» для загрузки.
+     */
+    isPlaceholder?: boolean;
 }
 
 const loadImage = (url: string): Promise<HTMLImageElement> =>
@@ -102,6 +109,7 @@ export const Avatar = ({
     className,
     style,
     disabled,
+    isPlaceholder = false,
 }: AvatarProps) => {
     const { message, modal } = App.useApp();
     const [isOpen, toggle] = useToggle();
@@ -374,7 +382,7 @@ export const Avatar = ({
     };
 
     return (
-        <div className={className} style={style}>
+        <div className={clsx(s.root, className)} style={style}>
             <Upload
                 fileList={filelist}
                 accept=".png, .jpg, .jpeg"
@@ -388,12 +396,38 @@ export const Avatar = ({
                 disabled={disabled}
                 openFileDialogOnClick={!!uploadPhoto && !disabled}
                 listType="picture-circle"
-                showUploadList={{
-                    showRemoveIcon: !!deletePhoto && !disabled,
-                    showPreviewIcon: true,
-                }}
+                showUploadList={
+                    isPlaceholder
+                        ? false
+                        : {
+                              showRemoveIcon: !!deletePhoto && !disabled,
+                              showPreviewIcon: true,
+                          }
+                }
             >
-                {!filelist?.length && uploadPhoto && uploadText}
+                {isPlaceholder
+                    ? (
+                          <div className={s.placeholder}>
+                              {typeof url === "string" && url && (
+                                  <img
+                                      src={url}
+                                      alt=""
+                                      className={s.placeholderImage}
+                                  />
+                              )}
+                              {!!uploadPhoto && !disabled && (
+                                  <span
+                                      className={s.placeholderOverlay}
+                                      aria-hidden
+                                  >
+                                      <PlusOutlined
+                                          className={s.placeholderPlus}
+                                      />
+                                  </span>
+                              )}
+                          </div>
+                      )
+                    : !filelist?.length && uploadPhoto && uploadText}
             </Upload>
 
             <Modal

@@ -1,4 +1,16 @@
+.root {
+    /* Фиксированная площадка аватара: при добавлении/удалении фото
+       контейнер не меняет ширину и не сдвигает заголовок и вкладки. */
+    width: 100px;
+    height: 100px;
+    flex: 0 0 100px;
+}
+
 .upload {
+    display: block;
+    width: 100%;
+    height: 100%;
+
     :global {
         .ant-upload-list-item-error {
             border: 2px solid var(--color-error) !important;
@@ -7,6 +19,9 @@
         /* Круглая кнопка загрузки: сплошная обводка на 1px толще. */
         .ant-upload-select {
             position: relative;
+            width: 100px !important;
+            height: 100px !important;
+            margin: 0 !important;
             border: 2px solid #6122e0 !important;
             border-radius: 50%;
             overflow: hidden;
@@ -150,6 +165,46 @@
 .upload:hover :global(.ant-upload-select) .uploadPlusIcon {
     color: #fff;
     transform: scale(1.08);
+}
+
+/*
+ * Заглушка аватара (обложка пространства по умолчанию и т.п.):
+ * картинка видна всегда, а при наведении поверх появляется только «+».
+ * Предпросмотра и удаления у заглушки нет.
+ */
+.placeholder {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.placeholderImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.placeholderOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 12, 25, 0.55);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.placeholder:hover .placeholderOverlay {
+    opacity: 1;
+}
+
+.placeholderPlus {
+    color: #fff;
+    font-size: 28px;
 }
 
 .cropArea {

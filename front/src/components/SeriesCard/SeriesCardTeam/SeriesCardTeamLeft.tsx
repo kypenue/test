@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import s from "@/components/SeriesCard/SeriesCard.module.scss";
 import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { UserAvatar } from "@/components/UserAvatar";
 import Link from "next/link";
 import { FaTelegramPlane } from "react-icons/fa";
 import { PlayCircleOutlined } from "@ant-design/icons";
@@ -78,9 +79,16 @@ export const SeriesCardTeamLeft = ({
                     [s.playerInfoRight]: isRight,
                 })}
             >
-                <Link href={`/${user.username}`} className={s.siteNick}>
-                    {user.username}
-                </Link>
+                <div className={s.nickRow}>
+                    <UserAvatar
+                        photo={user.photo_url}
+                        size={isMobile ? 26 : 32}
+                        className={s.playerAvatar}
+                    />
+                    <Link href={`/${user.username}`} className={s.siteNick}>
+                        {user.username}
+                    </Link>
+                </div>
 
                 <div className={s.gameAccount}>
                     <PlatformIcon

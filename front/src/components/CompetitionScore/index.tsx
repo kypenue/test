@@ -21,6 +21,8 @@ export interface CompetitionScoreProps {
     ) => void;
     isAllowedToWriteScore: boolean;
     status?: number;
+    /** Компактный счёт для узких экранов: остаётся между никами. */
+    compact?: boolean;
 }
 
 export const CompetitionScore = ({
@@ -31,6 +33,7 @@ export const CompetitionScore = ({
     onChange,
     isAllowedToWriteScore,
     status,
+    compact = false,
 }: CompetitionScoreProps) => {
     const router = useRouter();
     const [homeScore, setHomeScore] = useState<number>();
@@ -55,7 +58,9 @@ export const CompetitionScore = ({
 
     return (
         <Row
-            className={clsx(s.competitionScore, myFont.variable)}
+            className={clsx(s.competitionScore, myFont.variable, {
+                [s.compact]: compact,
+            })}
             gutter={[8, 8]}
         >
             <Col>

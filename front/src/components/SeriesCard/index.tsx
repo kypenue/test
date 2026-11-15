@@ -204,12 +204,8 @@ export const SeriesCard = ({
                     </Row>
                 </Col>
             </Row>
-            <Row
-                gutter={[16, 16]}
-                justify={"space-between"}
-                align={"middle"}
-            >
-                <Col xs={{ order: 1 }} md={{ span: 8 }}>
+            <div className={s.matchRow}>
+                <div className={s.teamSide}>
                     {homePlayerAccount && (
                         <SeriesCardTeamLeft
                             team={homeTeam}
@@ -225,14 +221,11 @@ export const SeriesCard = ({
                             showInitials={showInitials}
                         />
                     )}
-                </Col>
-                <Col
-                    style={{ display: "flex", justifyContent: "center" }}
-                    xs={{ order: 3, span: 24 }}
-                    md={{ order: 2, span: 8 }}
-                >
+                </div>
+                <div className={s.scoreSide}>
                     <div className={s.scoreColumn}>
                         <CompetitionScore
+                            compact={!!xs}
                             defaultGuestScore={getScore ? getScore[1] : undefined}
                             defaultHomeScore={getScore ? getScore[0] : undefined}
                             href={href}
@@ -262,9 +255,9 @@ export const SeriesCard = ({
                             </div>
                         )}
                     </div>
-                </Col>
+                </div>
 
-                <Col xs={{ order: 2 }} md={{ order: 3, span: 8 }}>
+                <div className={clsx(s.teamSide, s.teamSideRight)}>
                     {guestPlayerAccount && (
                         <SeriesCardTeamLeft
                             team={guestTeam}
@@ -280,20 +273,9 @@ export const SeriesCard = ({
                             shiftTowardsScore={shiftPlayers}
                             showInitials={showInitials}
                         />
-                        // <SeriesCardTeamRight
-                        //     team={guestTeam}
-                        //     playerAccount={guestPlayerAccount}
-                        //     isMobile={isMobile}
-                        //     isFullView={isFullView}
-                        //     videoLink={
-                        //         _.isObject(guestPlayerMatchResult)
-                        //             ? guestPlayerMatchResult?.video_link
-                        //             : ""
-                        //     }
-                        // />
                     )}
-                </Col>
-            </Row>
+                </div>
+            </div>
             </div>
             {videoFooter && (homeVideoLink || guestVideoLink) && (
                 <div className={s.videoFooter}>

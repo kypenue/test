@@ -476,6 +476,8 @@ export interface TournamentSetReglamentArgs {
     contacts_info?: string | null;
     cover_image_id?: number | null;
     header_image_id?: number | null;
+    /** Привязка турнира к пространству; null — отвязать. */
+    community_id?: string | null;
 }
 
 export interface SeriesPlayersWithGroups {
@@ -580,6 +582,7 @@ export interface User {
     city: string;
     country: string;
     tg_login: string;
+    photo_url?: string | null;
 }
 
 export type ParticipantModelDraw = Pick<ParticipantsModel, "account" | "team">;

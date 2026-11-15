@@ -10,6 +10,7 @@ import { SYSTEM_ROLES_MAP } from "@/shared/types/models/User";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PageHero } from "@/components/PageHero";
 
 const SpacesPage = () => {
     const { currentData } = useGetCommunitiesQuery({});
@@ -86,22 +87,10 @@ const SpacesPage = () => {
 
     return (
         <Layout.Content className={s.body}>
-            <Row
-                style={{ width: "100%", paddingTop: "20vh" }}
-                justify="center"
-                gutter={[0, 16]}
-            >
-                <Col span={24}>
-                    <Typography.Title className={s.title}>
-                        Пространства
-                    </Typography.Title>
-                    <Typography.Text className={s.subTitle}>
-                        Объединяйте участников турниров в сообщества, проводите
-                        закрытые турниры и оставайтесь на связи со своей
-                        аудиторией
-                    </Typography.Text>
-                </Col>
-                <Col>
+            <PageHero
+                title="Пространства"
+                subtitle="Объединяйте участников турниров в сообщества, проводите закрытые турниры и оставайтесь на связи со своей аудиторией"
+                actions={
                     <Button
                         type={"primary"}
                         onClick={handleCreateSpaceClick}
@@ -109,9 +98,9 @@ const SpacesPage = () => {
                     >
                         Создать пространство
                     </Button>
-                </Col>
-            </Row>
-            <Row style={{ width: "100%", paddingTop: "5vh" }} gutter={[0, 16]}>
+                }
+            />
+            <Row style={{ width: "100%", paddingTop: "3vh" }} gutter={[0, 16]}>
                 <Col span={24}>
                     <Typography.Title level={4}>
                         Активные пространства

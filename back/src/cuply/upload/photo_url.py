@@ -30,25 +30,27 @@ def photo_owner_ids(items, attr: str = "id") -> set:
     Уникальные owner_id из разнородной коллекции схем.
 
     Принимает и сами схемы пользователя, и схемы, в которых пользователь
-    вложен на один или два уровня (аккаунт игрока -> user, участник ->
-    account -> user). Так вызывающий код не пишет обход вложенности на
-    каждой странице.
+    вложен на произвольную глубину (серия -> gamer1 -> user). Обходит все
+    поля pydantic-моделей и берёт id только у схем с полем photo_url,
+    чтобы id игрового аккаунта не совпал с id другого пользователя.
     """
     ids = set()
 
     def visit(obj, depth: int):
-        if obj is None or depth > 3:
+        if obj is None or depth > 5:
             return
         if isinstance(obj, (list, tuple)):
             for item in obj:
                 visit(item, depth)
             return
-        value = getattr(obj, attr, None)
-        if isinstance(value, int):
-            ids.add(value)
+        fields = getattr(type(obj), "model_fields", {})
+        if "photo_url" in fields:
+            value = getattr(obj, attr, None)
+            if isinstance(value, int):
+                ids.add(value)
             return
-        for nested in ("user", "account", "participants"):
-            visit(getattr(obj, nested, None), depth + 1)
+        for name in fields:
+            visit(getattr(obj, name, None), depth + 1)
 
     visit(items, 0)
     return ids

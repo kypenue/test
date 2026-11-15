@@ -1,6 +1,5 @@
 "use client";
 import {
-    App,
     Button,
     Col,
     Empty,
@@ -15,21 +14,21 @@ import {
 } from "antd";
 import s from "@/app/(mainApp)/s/style.module.scss";
 import { useGetTournamentsQuery } from "@/services/Tournament/tournament";
-import { TournamentMiniCard } from "@/components/TournamentMiniCard";
 import { useState } from "react";
 import { tournamentTabs } from "@/app/(mainApp)/tournaments/utils";
-import { useDebounceCallback, useDebounceValue } from "usehooks-ts";
-import { SearchOutlined } from "@ant-design/icons";
-import { TODAY } from "@/shared/lib/dayjs";
+import { useDebounceCallback } from "usehooks-ts";
+import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { TournamentCard } from "@/components/TournamentCard";
 import { PaginationConfig } from "antd/es/pagination";
-import { EmptyPairs } from "@/components/TournamentPlayingSwiss/EmptyPairs";
+import { PageHero } from "@/components/PageHero";
+import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
 
 const TournamentsPage = () => {
     const [activeTab, setActiveTab] = useState("rating");
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
+    const { isActive, isVerified } = useIsVerifiedUser();
 
     const setDebouncedSearch = useDebounceCallback(setSearch, 500);
 
@@ -53,32 +52,32 @@ const TournamentsPage = () => {
 
     return (
         <Layout.Content className={s.body}>
-            <Row
-                style={{ width: "100%", paddingTop: "10vh" }}
-                justify="center"
-                gutter={[0, 16]}
+            <PageHero
+                title="Турниры"
+                subtitle="Соревнуйтесь с тысячами игроков по всему миру и создавайте свои турниры"
+                actions={
+                    isActive && isVerified ? (
+                        <Button
+                            type="primary"
+                            size="large"
+                            icon={<PlusOutlined />}
+                            href="/tournaments/create"
+                        >
+                            Создать турнир
+                        </Button>
+                    ) : undefined
+                }
             >
-                <Col span={24}>
-                    <Typography.Title className={s.title}>
-                        Турниры
-                    </Typography.Title>
-                    <Typography.Text className={s.subTitle}>
-                        Соревнуйтесь с тысячами игроков по всему миру и
-                        создавайте свои турниры
-                    </Typography.Text>
-                </Col>
-            </Row>
-            <Row style={{ width: "100%", paddingTop: "5vh" }}>
                 <Input
                     placeholder="Название турнира"
-                    size={"large"}
+                    size="large"
                     variant="filled"
                     suffix={<SearchOutlined />}
                     onChange={(e) => {
                         setDebouncedSearch(e.target.value);
                     }}
                 />
-            </Row>
+            </PageHero>
             <Row style={{ width: "100%", paddingTop: "2vh" }} gutter={[0, 16]}>
                 <Col span={24}>
                     <Tabs

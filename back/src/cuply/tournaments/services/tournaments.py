@@ -430,6 +430,17 @@ class TournamentService:
 
         await self.permission_service.check_update_tournament(uow, user, tournament=tournament)
 
+        # Привязка к пространству — отдельная проверка: управлять турниром
+        # может и его создатель, но добавлять турнир в чужое пространство
+        # нельзя. При null турнир просто отвязывается.
+        if "community_id" in data and data["community_id"] is not None:
+            community_id = data["community_id"]
+            community = await uow.community_repo.find_one(id=community_id)
+            raise_not_found_if_none(community, community_id)
+            await self.permission_service.check_create_community_tournament(
+                uow, user, community=community, raise_exc=True,
+            )
+
         await uow.tournament_repo.edit_one(tournament_id, data)
         await uow.commit()
 
