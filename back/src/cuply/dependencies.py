@@ -33,20 +33,23 @@ async def resolve_series_id(
             detail="Series not found",
         )
 
+    series_uuid = None
     uow = AsyncUnitOfWork()
     async with uow:
         series = await uow.series.find_one(
             tournament_id=tournament_id,
             number=int(series_id),
         )
+        if series:
+            series_uuid = series.id
 
-    if not series:
+    if not series_uuid:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Series not found",
         )
 
-    return series.id
+    return series_uuid
 
 
 SeriesIdDep = Annotated[UUID, Depends(resolve_series_id)]
@@ -71,20 +74,23 @@ async def resolve_match_id(
             detail="Match not found",
         )
 
+    match_uuid = None
     uow = AsyncUnitOfWork()
     async with uow:
         match = await uow.match_repo.find_one(
             series_id=series_id,
             match_number=int(match_id),
         )
+        if match:
+            match_uuid = match.id
 
-    if not match:
+    if not match_uuid:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Match not found",
         )
 
-    return match.id
+    return match_uuid
 
 
 MatchIdDep = Annotated[UUID, Depends(resolve_match_id)]
