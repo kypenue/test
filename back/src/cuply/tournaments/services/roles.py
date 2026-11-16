@@ -16,6 +16,7 @@ from cuply.tournaments.schemas.roles import (
     TournamentUserRoleCreateSchema,
 )
 from cuply.tournaments.services.permissions import TournamentPermissionService
+from cuply.users.services.users import fill_photo_urls
 
 
 class TournamentUserRoleService:
@@ -53,7 +54,9 @@ class TournamentUserRoleService:
                 TournamentUserRoleModel.tournament_id == tournament_id,
             ),
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_user_role(
         self,
@@ -73,7 +76,9 @@ class TournamentUserRoleService:
         )
         raise_not_found_if_none(user_role, user_role_id)
 
-        return TournamentUserRoleReadSchema.model_validate(user_role)
+        schema = TournamentUserRoleReadSchema.model_validate(user_role)
+        await fill_photo_urls(uow, schema)
+        return schema
 
     async def create_user_role(
         self,
@@ -113,7 +118,9 @@ class TournamentUserRoleService:
 
         await uow.commit()
 
-        return TournamentUserRoleReadSchema.model_validate(user_role)
+        schema = TournamentUserRoleReadSchema.model_validate(user_role)
+        await fill_photo_urls(uow, schema)
+        return schema
 
     async def delete_user_role(
         self,

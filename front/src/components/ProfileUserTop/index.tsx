@@ -41,11 +41,12 @@ export const ProfileUserTop = () => {
             {currentData && (
                 <Row
                     align={"middle"}
-                    justify={xs ? "center" : "start"}
-                    gutter={[24, 24]}
+                    justify={"start"}
+                    gutter={[24, 16]}
                 >
                     <Col>
                         <Avatar
+                            className={s.avatar}
                             uploadPhoto={upload}
                             deletePhoto={deletePhoto}
                             url={photoUrl}
@@ -58,11 +59,15 @@ export const ProfileUserTop = () => {
                             <Typography.Title
                                 className={s.username}
                                 level={xs ? 3 : 2}
+                                style={{ marginBottom: 0 }}
                             >
                                 {currentData.username}
                             </Typography.Title>
                         </Flex>
-                        <Typography.Paragraph type={"secondary"}>
+                        <Typography.Paragraph
+                            type={"secondary"}
+                            style={{ margin: "4px 0 0" }}
+                        >
                             {currentData.name} {currentData?.surname}
                         </Typography.Paragraph>
                         {isCurrentUser && (
@@ -70,6 +75,7 @@ export const ProfileUserTop = () => {
                                 className={s.panelButton}
                                 href={"/panel"}
                                 size={"middle"}
+                                style={{ marginTop: 8 }}
                             >
                                 Панель управления
                             </Button>

@@ -93,15 +93,20 @@ body {
  */
 html {
     overflow-x: hidden;
-    /* Окно всегда скроллится, но системный скроллбар скрыт: он обрезал
-       шапку справа и оставлял светлую полосу. Контент не сдвигается,
-       потому что полоса не резервируется и не появляется/исчезает. */
+    /* Резервируем место под вертикальный скроллбар на обычных страницах,
+       чтобы контент не сдвигался. На служебных страницах (настройки,
+       панель) полоса скрывается отдельным классом. */
+    scrollbar-gutter: stable;
+}
+
+html.cuply-hide-scrollbar {
     overflow-y: scroll;
+    scrollbar-gutter: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar {
+html.cuply-hide-scrollbar::-webkit-scrollbar {
     width: 0;
     height: 0;
     display: none;

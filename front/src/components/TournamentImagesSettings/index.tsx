@@ -103,7 +103,7 @@ export const TournamentImagesSettings = ({
                         <Col xs={24} md={12}>
                             <UploadImage
                                 name="cover_image_id"
-                                label="Обложка турнира"
+                                label="Аватар турнира"
                                 initialPreviewUrl={
                                     coverImage?.object_key
                                         ? getStaticImage(coverImage.object_key)
@@ -116,7 +116,7 @@ export const TournamentImagesSettings = ({
                         <Col xs={24} md={12}>
                             <UploadImage
                                 name="header_image_id"
-                                label="Шапка турнира"
+                                label="Обложка турнира"
                                 initialPreviewUrl={
                                     headerImage?.object_key
                                         ? getStaticImage(headerImage.object_key)

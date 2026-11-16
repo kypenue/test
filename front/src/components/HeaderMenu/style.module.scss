@@ -270,20 +270,49 @@
 }
 
 .drawerFooter {
+    position: sticky;
+    bottom: 0;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 12px;
     margin-top: auto;
-    padding-top: 24px;
+    padding: 16px 0 24px;
+    background: var(--cuply-header-bg);
+    z-index: 2;
 }
 
 .drawerFooterTelegramOnly {
-    justify-content: flex-end;
+    align-items: stretch;
+}
+
+.drawerSocials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.drawerSocial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+    }
 }
 
 .drawerCta {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     height: 48px !important;
     font-weight: 600 !important;
     border-radius: 10px !important;

@@ -52,6 +52,14 @@ export default function RootLayout({
     const isServiceSection =
         isTournamentSettings || isPanel || isSpaceSettings;
 
+    // На служебных страницах шапка должна доходить до правого края —
+    // скрываем полосу, зарезервированную под системный скроллбар.
+    useEffect(() => {
+        const root = document.documentElement;
+        root.classList.toggle("cuply-hide-scrollbar", isServiceSection);
+        return () => root.classList.remove("cuply-hide-scrollbar");
+    }, [isServiceSection]);
+
     const isDev = process.env.NEXT_PUBLIC_APP_URL === "https://stage.cuply.pro";
 
     const openNotification = () => {

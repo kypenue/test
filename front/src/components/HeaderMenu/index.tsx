@@ -1,15 +1,11 @@
 import {
     Avatar,
     Button,
-    Col,
-    Divider,
     Drawer,
     Dropdown,
     Flex,
     Layout,
-    Menu,
     MenuProps,
-    Row,
 } from "antd";
 import React, { useMemo } from "react";
 import Link from "next/link";
@@ -31,7 +27,7 @@ import { userMock } from "@/shared/constants/userMock";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
 import { IoGameControllerOutline } from "react-icons/io5";
-import { FaTelegramPlane } from "react-icons/fa";
+import { FaTelegramPlane, FaTwitch } from "react-icons/fa";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { useAuthHref } from "@/shared/hooks/useAuthHref";
 import { usePathname } from "next/navigation";
@@ -308,41 +304,32 @@ export const HeaderMenu = () => {
             >
                 <>
                     {drawerPublicNav}
-                    {!isProfileLoading && hasProfile && (
-                        <>
-                            <Divider />
-                            <Row
-                                style={{ marginBottom: 16 }}
-                                align="middle"
-                                gutter={8}
-                            >
-                                <Col>
-                                    <Avatar
-                                        shape="square"
-                                        size="large"
-                                        icon={
-                                            <img src={avatarSrc} alt="" />
-                                        }
-                                    />
-                                </Col>
-                                <Col>
-                                    <strong>{user?.username}</strong>
-                                </Col>
-                            </Row>
-                            <Menu
-                                mode="inline"
-                                className={s.menu}
-                                items={profileMenu}
-                                onClick={closeDrawer}
-                            />
-                        </>
-                    )}
                     <div
                         className={clsx(
                             s.drawerFooter,
                             !canCreateTournament && s.drawerFooterTelegramOnly,
                         )}
                     >
+                        <div className={s.drawerSocials}>
+                            <a
+                                className={s.drawerSocial}
+                                href="https://t.me/cuply_bot"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Telegram поддержка"
+                            >
+                                <FaTelegramPlane size={22} />
+                            </a>
+                            <a
+                                className={s.drawerSocial}
+                                href="https://www.twitch.tv/cuply"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Twitch"
+                            >
+                                <FaTwitch size={20} />
+                            </a>
+                        </div>
                         {canCreateTournament && (
                             <Button
                                 type="primary"
@@ -354,15 +341,6 @@ export const HeaderMenu = () => {
                                 Создать турнир
                             </Button>
                         )}
-                        <a
-                            className={s.drawerTelegram}
-                            href="https://t.me/cuply_bot"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Telegram поддержка"
-                        >
-                            <FaTelegramPlane size={22} />
-                        </a>
                     </div>
                 </>
             </Drawer>

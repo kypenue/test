@@ -81,6 +81,13 @@ class RecentSeriesReadSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class SeriesTournamentReadSchema(BaseModel):
+    id: int
+    name: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class SeriesReadSchema(BaseModel):
     id: UUID
     number: int
@@ -97,6 +104,7 @@ class SeriesReadSchema(BaseModel):
     participant2: Optional[TournamentRegisteredUserReadSchema]
 
     tournament_id: Optional[int]
+    tournament: Optional[SeriesTournamentReadSchema] = None
 
     matches: List[MatchFullReadSchema]
     created_at: datetime.datetime

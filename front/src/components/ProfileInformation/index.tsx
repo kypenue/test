@@ -22,7 +22,8 @@ import { ProfileGameAccounts } from "@/components/ProfileGameAccountsWrapper/Pro
 import s from "./style.module.scss";
 import { ProfileSectionTitle } from "@/components/ProfileSectionTitle";
 import { useGetUserSeriesQuery } from "@/services/Tournament/tournament";
-import { SeriesCard } from "@/components/SeriesCard";
+import { RecentMatchCard } from "@/components/RecentMatches/RecentMatchCard";
+import { RecentSeriesModel } from "@/shared/types/models/Series";
 import { EmptyList } from "@/components/TournamentsList/EmptyList";
 import { calculateAge } from "@/shared/lib/calculateAge";
 import { normalizeCountryName } from "@/shared/constants/countries";
@@ -88,34 +89,25 @@ export const ProfileInformation = () => {
                     )}
                     <Row gutter={[16, 16]}>
                         {userSeries?.payload?.map((data) => (
-                            <Col xs={24} lg={12} key={data.id}>
-                                <Link
-                                    href={`/tournaments/${data?.tournament_id}/series/${data?.number ?? data?.id}`}
-                                >
-                                    <SeriesCard
-                                        href={`/tournaments/${data?.tournament_id}/series/${data?.number ?? data?.id}`}
-                                        homePlayerAccount={data.gamer1}
-                                        tournamentId={data?.tournament_id}
-                                        guestPlayerAccount={data.gamer2}
-                                        homeTeam={null}
-                                        guestTeam={null}
-                                        homePlayerMatchResult={
-                                            data.gamer1_score
-                                        }
-                                        guestPlayerMatchResult={
-                                            data.gamer2_score
-                                        }
-                                        matches={data.matches}
-                                        type={"series"}
-                                    />
-                                </Link>
+                            <Col xs={24} sm={12} lg={8} key={data.id}>
+                                <RecentMatchCard
+                                    series={
+                                        {
+                                            ...data,
+                                            tournament_name:
+                                                data.tournament?.name ?? "",
+                                            team1: null,
+                                            team2: null,
+                                        } as unknown as RecentSeriesModel
+                                    }
+                                />
                             </Col>
                         ))}
                     </Row>
                 </section>
             </Col>
             <Col sm={24} md={7}>
-                <ContentCard>
+                <ContentCard color="#22195A">
                     {!currentData && isLoading && <Skeleton active />}
                     {currentData && (
                         <Flex vertical={true} gap={12}>

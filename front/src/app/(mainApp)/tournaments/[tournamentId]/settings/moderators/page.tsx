@@ -279,7 +279,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                         <Input
                             prefix={<SearchOutlined />}
                             size={"large"}
-                            placeholder={"Никнейм или имя и фамилия"}
+                            placeholder={"Сменить создателя..."}
                             value={creatorSearchInput}
                             onChange={(event) => {
                                 setCreatorSearchInput(event.target.value);

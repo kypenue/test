@@ -31,6 +31,7 @@ from cuply.tournaments.models import (
     TournamentPaymentType,
 )
 from cuply.tournaments.services.permissions import TournamentPermissionService
+from cuply.users.services.users import fill_photo_urls
 
 
 class TournamentService:
@@ -90,7 +91,7 @@ class TournamentService:
             raise_not_found_if_none(tournament, tournament_id)
 
         registration_status = await self._get_registration_status(uow, user, tournament)
-        return TournamentReadSchema.model_validate(
+        schema = TournamentReadSchema.model_validate(
             tournament,
             context={
                 "registration_status": registration_status,
@@ -100,6 +101,8 @@ class TournamentService:
                 "can_manage": is_moderator,
             },
         )
+        await fill_photo_urls(uow, schema)
+        return schema
 
     async def get_all_paginated(
         self,

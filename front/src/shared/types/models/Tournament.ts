@@ -540,6 +540,7 @@ export interface InnerSeries {
     status: keyof typeof SERIES_STATUSES;
     result_status?: keyof typeof SERIES_RESULT_STATUSES;
     tournament_id: string;
+    tournament?: { id: number; name: string } | null;
     participant1?: NewParticipant;
     participant2?: NewParticipant;
 }
