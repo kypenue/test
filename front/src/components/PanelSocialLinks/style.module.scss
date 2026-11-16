@@ -84,5 +84,52 @@
 }
 
 .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 8px;
     margin-top: 16px;
+}
+
+.addWrap {
+    display: inline-flex;
+}
+
+.addButton {
+    min-width: 140px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* На телефоне кнопки идут в колонку на всю ширину, иначе они
+   переносятся внутри общего блока и наезжают друг на друга. */
+@media (max-width: 575px) {
+    .footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .addWrap {
+        display: flex;
+        width: 100%;
+    }
+
+    .addWrap :global(.ant-btn) {
+        width: 100%;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions :global(.ant-btn) {
+        width: 100%;
+    }
 }

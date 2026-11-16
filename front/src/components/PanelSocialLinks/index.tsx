@@ -304,13 +304,7 @@ export const PanelSocialLinks = () => {
                     ))}
                 </Reorder.Group>
 
-                <Flex
-                    justify="space-between"
-                    align="center"
-                    gap={8}
-                    wrap="wrap"
-                    className={s.footer}
-                >
+                <div className={s.footer}>
                     <Tooltip
                         title={
                             limitReached
@@ -318,19 +312,19 @@ export const PanelSocialLinks = () => {
                                 : undefined
                         }
                     >
-                        <span>
+                        <span className={s.addWrap}>
                             <Button
                                 type="dashed"
                                 icon={<PlusOutlined />}
                                 disabled={limitReached}
                                 onClick={addEntry}
-                                style={{ minWidth: 140 }}
+                                className={s.addButton}
                             >
                                 Добавить
                             </Button>
                         </span>
                     </Tooltip>
-                    <span>
+                    <div className={s.actions}>
                         <Button
                             type="primary"
                             htmlType="submit"
@@ -341,12 +335,11 @@ export const PanelSocialLinks = () => {
                         <Button
                             onClick={handleReset}
                             disabled={isSaving}
-                            style={{ marginLeft: 8 }}
                         >
                             Отменить изменения
                         </Button>
-                    </span>
-                </Flex>
+                    </div>
+                </div>
             </form>
         </div>
     );

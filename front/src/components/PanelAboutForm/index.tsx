@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Button, Form, Input, Skeleton } from "antd";
+import { App, Button, Col, Form, Input, Row, Skeleton } from "antd";
 import React, { useEffect, useState } from "react";
 import {
     useGetCurrentUserQuery,
@@ -73,21 +73,27 @@ export const PanelAboutForm = () => {
                 />
             </Form.Item>
             <Form.Item style={{ marginBottom: 0 }}>
-                <Button
-                    type="primary"
-                    htmlType="submit"
-                    loading={isSaving}
-                    style={{ minWidth: 180 }}
-                >
-                    Сохранить изменения
-                </Button>
-                <Button
-                    style={{ marginLeft: 8, minWidth: 180 }}
-                    onClick={handleReset}
-                    disabled={isSaving}
-                >
-                    Отменить изменения
-                </Button>
+                <Row gutter={[8, 8]}>
+                    <Col xs={24} sm={12}>
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={isSaving}
+                            block
+                        >
+                            Сохранить изменения
+                        </Button>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                        <Button
+                            onClick={handleReset}
+                            disabled={isSaving}
+                            block
+                        >
+                            Отменить изменения
+                        </Button>
+                    </Col>
+                </Row>
             </Form.Item>
         </form>
     );
