@@ -16,7 +16,7 @@
 
 /* «Назад» в левом верхнем углу hero — как на страницах матча и серии. */
 .backButton {
-    position: absolute;
+    position: absolute !important;
     top: 24px;
     left: clamp(16px, 3vw, 40px);
     z-index: 2;
