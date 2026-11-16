@@ -147,8 +147,10 @@ def normalize_social_link(value: str) -> str:
         )
 
     path = re.sub(r"/+$", "", parts.path)
-    _validate_twitch(host, path)
-    _validate_youtube(host, path, parts.query)
+    if _is_twitch(host):
+        _validate_twitch(host, path)
+    if _is_youtube(host):
+        _validate_youtube(host, path, parts.query)
 
     try:
         port = parts.port
