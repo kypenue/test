@@ -53,7 +53,7 @@ export const ProfileInformation = () => {
 
     return (
         <Row gutter={[16, 16]}>
-            <Col sm={24} md={18}>
+            <Col sm={24} md={17}>
                 <section>
                     <ProfileSectionTitle
                         link={`${profileHref}?account_tab=game_accounts`}
@@ -88,7 +88,7 @@ export const ProfileInformation = () => {
                     )}
                     <Row gutter={[16, 16]}>
                         {userSeries?.payload?.map((data) => (
-                            <Col xs={24} key={data.id}>
+                            <Col xs={24} lg={12} key={data.id}>
                                 <Link
                                     href={`/tournaments/${data?.tournament_id}/series/${data?.number ?? data?.id}`}
                                 >
@@ -114,7 +114,7 @@ export const ProfileInformation = () => {
                     </Row>
                 </section>
             </Col>
-            <Col sm={24} md={6}>
+            <Col sm={24} md={7}>
                 <ContentCard>
                     {!currentData && isLoading && <Skeleton active />}
                     {currentData && (

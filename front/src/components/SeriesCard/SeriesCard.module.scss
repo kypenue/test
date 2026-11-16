@@ -284,10 +284,10 @@ a:has(.small.disabled) {
 }
 
 .siteNick:hover {
-    /* Ant Design красит a:hover в синий — на тёмной карточке это почти
-       сливается с фоном. У ссылки на аккаунт оставляем белый цвет. */
-    color: #fff !important;
-    text-decoration: underline;
+    /* Как во вкладке «Участники»: без подчёркивания, с мягкой подсветкой. */
+    color: #b9beec !important;
+    text-shadow: 0 0 8px rgba(185, 190, 236, 0.35);
+    text-decoration: none;
 }
 
 /* Средняя строка — аккаунт, под которым сыгран матч. */

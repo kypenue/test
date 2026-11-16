@@ -122,6 +122,7 @@ export const TournamentSpaceSettings = ({
                 >
                     <Flex gap={12} align="center" wrap>
                         <Select
+                            className="cuply-space-select"
                             style={{ flex: "1 1 320px", minWidth: 240 }}
                             size="large"
                             showSearch

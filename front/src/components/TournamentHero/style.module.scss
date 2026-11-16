@@ -18,8 +18,15 @@
 .backButton {
     position: absolute !important;
     top: 24px;
-    left: clamp(16px, 3vw, 40px);
+    left: 24px;
     z-index: 2;
+}
+
+@media (max-width: 768px) {
+    .backButton {
+        top: 16px;
+        left: 16px;
+    }
 }
 
 /* Обложка турнира слева от названия в hero. Прижата к тексту справа,

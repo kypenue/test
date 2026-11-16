@@ -93,9 +93,18 @@ body {
  */
 html {
     overflow-x: hidden;
-    /* Резервируем место под вертикальный скролбар: при появлении/исчезновении
-       (загрузка фото, сообщения, раскрытие блоков) контент не сдвигается. */
-    scrollbar-gutter: stable;
+    /* Окно всегда скроллится, но системный скроллбар скрыт: он обрезал
+       шапку справа и оставлял светлую полосу. Контент не сдвигается,
+       потому что полоса не резервируется и не появляется/исчезает. */
+    overflow-y: scroll;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
 }
 
 body {
@@ -145,6 +154,15 @@ a {
 .ant-select-dropdown .rc-virtual-list-holder::-webkit-scrollbar-thumb:hover,
 .ant-dropdown-menu::-webkit-scrollbar-thumb:hover {
     background: rgba(185, 190, 236, 0.6);
+}
+
+/*
+ * Ant Design прячет стрелку при наведении, если у Select есть место под
+ * clear-иконку. В выборе пространства крестик и стрелка — наш suffix,
+ * поэтому возвращаем ему видимость.
+ */
+.cuply-space-select:hover .ant-select-arrow {
+    opacity: 1 !important;
 }
 
 @media (prefers-color-scheme: dark) {
