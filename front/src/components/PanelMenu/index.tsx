@@ -99,11 +99,16 @@ const PanelMenu = () => {
                     open={isDrawerOpen}
                     onClose={closeDrawer}
                     title="Меню"
+                    rootClassName={s.drawerRoot}
                     styles={{ body: { padding: "8px 12px 16px" } }}
                 >
                     {menuContent}
                     <div className={s.drawerFooter}>
-                        <Button block onClick={logout}>
+                        <Button
+                            block
+                            className={s.logoutButton}
+                            onClick={logout}
+                        >
                             Выйти из аккаунта
                         </Button>
                     </div>
@@ -127,7 +132,11 @@ const PanelMenu = () => {
                     {menuContent}
                 </div>
                 <div style={{ padding: 12 }}>
-                    <Button block onClick={logout}>
+                    <Button
+                        block
+                        className={s.logoutButton}
+                        onClick={logout}
+                    >
                         Выйти из аккаунта
                     </Button>
                 </div>

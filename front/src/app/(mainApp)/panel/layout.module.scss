@@ -5,6 +5,11 @@
     padding: clamp(16px, 2vw, 24px);
     gap: clamp(16px, 2vw, 24px);
     background: var(--cuply-main-bg);
+    /* Как в настройках турнира: рабочая область целиком центрируется,
+       поэтому боковое меню стоит вплотную к контенту, а не у края окна. */
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
 }
 
 .contentLayout {
@@ -14,8 +19,7 @@
 
 .content {
     width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
+    margin: 0;
     padding: 0;
 }
 

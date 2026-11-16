@@ -76,31 +76,26 @@ const LinkRow = ({
             }}
             transition={{ layout: { duration: 0.22, ease: "easeOut" } }}
         >
-            <Tooltip
-                title="Перетащите, чтобы изменить порядок"
-                placement="topLeft"
+            <button
+                type="button"
+                className={s.handle}
+                aria-label="Переместить ссылку"
+                onPointerDown={(event) => {
+                    dragControls.start(event);
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        onMove(index, index - 1);
+                    }
+                    if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        onMove(index, index + 1);
+                    }
+                }}
             >
-                <button
-                    type="button"
-                    className={s.handle}
-                    aria-label="Переместить ссылку"
-                    onPointerDown={(event) => {
-                        dragControls.start(event);
-                    }}
-                    onKeyDown={(event) => {
-                        if (event.key === "ArrowUp") {
-                            event.preventDefault();
-                            onMove(index, index - 1);
-                        }
-                        if (event.key === "ArrowDown") {
-                            event.preventDefault();
-                            onMove(index, index + 1);
-                        }
-                    }}
-                >
-                    <HolderOutlined />
-                </button>
-            </Tooltip>
+                <HolderOutlined />
+            </button>
             <div className={s.field}>
                 <div className={s.fieldLabel}>URL ссылки</div>
                 <Input
