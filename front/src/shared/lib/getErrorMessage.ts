@@ -40,6 +40,22 @@ export const getErrorMessage = (
         });
     }
 
+    // Сетевые ошибки не приходят с телом ответа, поэтому раньше форма
+    // молчала. Показываем понятный текст: чаще всего это недоступный API
+    // (например, на телефоне не проброшен порт бэкенда).
+    if (
+        "status" in error &&
+        (error.status === "FETCH_ERROR" || error.status === "TIMEOUT_ERROR")
+    ) {
+        return message.error({
+            content:
+                content ??
+                (error.status === "TIMEOUT_ERROR"
+                    ? "Сервер не ответил вовремя. Попробуйте ещё раз."
+                    : "Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз."),
+        });
+    }
+
     if ("data" in error && error.data) {
         if (
             // @ts-ignore ts mistake
