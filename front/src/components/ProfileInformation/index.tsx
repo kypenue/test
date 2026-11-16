@@ -111,9 +111,6 @@ export const ProfileInformation = () => {
                     {!currentData && isLoading && <Skeleton active />}
                     {currentData && (
                         <Flex vertical={true} gap={12}>
-                            {/* Верхняя черта отделяет «Информацию о себе» от
-                                шапки профиля — как нижняя отделяет соцсети. */}
-                            <Divider className={s.divider} />
                             <Typography.Paragraph
                                 className={s.about}
                                 type={
@@ -125,6 +122,9 @@ export const ProfileInformation = () => {
                                 {currentData.about?.trim() ||
                                     "Информация отсутствует."}
                             </Typography.Paragraph>
+                            {/* Черта отделяет «Информацию о себе» от данных
+                                профиля — как нижняя отделяет соцсети. */}
+                            <Divider className={s.divider} />
                             {/* Имя и фамилия уже видны под ником в шапке. */}
                             <Descriptions layout={"vertical"}>
                                 <Descriptions.Item

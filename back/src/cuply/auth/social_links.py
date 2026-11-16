@@ -70,10 +70,10 @@ _YOUTUBE_RESERVED = {
 }
 
 TWITCH_CHANNEL_ERROR = (
-    "Укажите ссылку на Twitch-канал, а не на видео или клип"
+    "Twitch и YouTube принимаются только как ссылки на канал."
 )
 YOUTUBE_CHANNEL_ERROR = (
-    "Укажите ссылку на YouTube-канал, а не на видео"
+    "Twitch и YouTube принимаются только как ссылки на канал."
 )
 
 

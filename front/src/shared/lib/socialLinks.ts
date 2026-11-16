@@ -69,9 +69,9 @@ const YOUTUBE_RESERVED = new Set([
 ]);
 
 export const TWITCH_CHANNEL_ERROR =
-    "Укажите ссылку на Twitch-канал, а не на видео или клип";
+    "Twitch и YouTube принимаются только как ссылки на канал.";
 export const YOUTUBE_CHANNEL_ERROR =
-    "Укажите ссылку на YouTube-канал, а не на видео";
+    "Twitch и YouTube принимаются только как ссылки на канал.";
 
 /** Добавить https://, если пользователь ввёл адрес без схемы. */
 export function normalizeSocialUrl(raw: string): string {

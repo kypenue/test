@@ -6,7 +6,7 @@
 
 .row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 8px;
     padding: 8px;
     border: 1px solid rgba(227, 233, 245, 0.12);
@@ -16,6 +16,8 @@
         border-color 0.2s ease,
         background-color 0.2s ease,
         opacity 0.2s ease;
+    cursor: default;
+    will-change: transform;
 }
 
 .rowDragging {
@@ -29,14 +31,15 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    width: 32px;
+    width: 36px;
     height: 40px;
     padding: 0;
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: rgba(227, 233, 245, 0.55);
-    font-size: 16px;
+    color: rgba(227, 233, 245, 0.6);
+    /* Шесть точек заметно крупнее и по центру плашки. */
+    font-size: 21px;
     cursor: grab;
     /* На тач-экранах жест должен вести список, а не скроллить страницу. */
     touch-action: none;
@@ -78,7 +81,6 @@
 
 .deleteButton {
     flex: 0 0 auto;
-    margin-top: 20px;
 }
 
 .footer {

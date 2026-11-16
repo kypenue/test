@@ -16,8 +16,8 @@ import {
     LinkOutlined,
     PlusOutlined,
 } from "@ant-design/icons";
-import React, { useEffect, useRef, useState } from "react";
-import clsx from "clsx";
+import React, { useEffect, useState } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import {
     useGetCurrentUserQuery,
     useUpdateUserMutation,
@@ -40,6 +40,100 @@ type LinkEntry = {
 let idCounter = 0;
 const makeId = () => `social-${Date.now().toString(36)}-${idCounter++}`;
 
+type LinkRowProps = {
+    entry: LinkEntry;
+    index: number;
+    error?: string;
+    autoFocus: boolean;
+    onChange: (id: string, url: string) => void;
+    onRemove: (id: string) => void;
+    onMove: (from: number, to: number) => void;
+};
+
+/** Одна плашка ссылки. Перетаскивание начинается только за ручку. */
+const LinkRow = ({
+    entry,
+    index,
+    error,
+    autoFocus,
+    onChange,
+    onRemove,
+    onMove,
+}: LinkRowProps) => {
+    const dragControls = useDragControls();
+
+    return (
+        <Reorder.Item
+            value={entry}
+            as="div"
+            className={s.row}
+            dragListener={false}
+            dragControls={dragControls}
+            whileDrag={{
+                scale: 1.015,
+                boxShadow: "0 14px 28px rgba(0, 0, 0, 0.38)",
+                cursor: "grabbing",
+            }}
+            transition={{ layout: { duration: 0.22, ease: "easeOut" } }}
+        >
+            <Tooltip
+                title="Перетащите, чтобы изменить порядок"
+                placement="topLeft"
+            >
+                <button
+                    type="button"
+                    className={s.handle}
+                    aria-label="Переместить ссылку"
+                    onPointerDown={(event) => {
+                        dragControls.start(event);
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === "ArrowUp") {
+                            event.preventDefault();
+                            onMove(index, index - 1);
+                        }
+                        if (event.key === "ArrowDown") {
+                            event.preventDefault();
+                            onMove(index, index + 1);
+                        }
+                    }}
+                >
+                    <HolderOutlined />
+                </button>
+            </Tooltip>
+            <div className={s.field}>
+                <div className={s.fieldLabel}>URL ссылки</div>
+                <Input
+                    size="large"
+                    prefix={<LinkOutlined />}
+                    placeholder="https://twitch.tv/nickname"
+                    value={entry.url}
+                    autoFocus={autoFocus}
+                    status={error ? "error" : undefined}
+                    aria-label={`Ссылка ${index + 1}`}
+                    title={
+                        entry.url
+                            ? getSocialNetworkLabel(entry.url)
+                            : undefined
+                    }
+                    onChange={(event) => onChange(entry.id, event.target.value)}
+                />
+                {error && <div className={s.fieldError}>{error}</div>}
+            </div>
+            <Tooltip title="Удалить ссылку" placement="topRight">
+                <Button
+                    type="text"
+                    danger
+                    className={s.deleteButton}
+                    icon={<DeleteOutlined />}
+                    aria-label="Удалить ссылку"
+                    onClick={() => onRemove(entry.id)}
+                />
+            </Tooltip>
+        </Reorder.Item>
+    );
+};
+
 /**
  * «Добавлятор» ссылок на соцсети: Telegram остаётся верифицируемым полем,
  * а остальные ссылки можно добавлять, удалять и менять местами.
@@ -52,10 +146,7 @@ export const PanelSocialLinks = () => {
     const [entries, setEntries] = useState<LinkEntry[]>([]);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [isInitialized, setIsInitialized] = useState(false);
-    const [draggingId, setDraggingId] = useState<string | null>(null);
     const [focusId, setFocusId] = useState<string | null>(null);
-    const listRef = useRef<HTMLDivElement>(null);
-    const dragIndexRef = useRef<number | null>(null);
 
     useEffect(() => {
         if (!isInitialized && user) {
@@ -111,49 +202,6 @@ export const PanelSocialLinks = () => {
             next.splice(to, 0, moved);
             return next;
         });
-    };
-
-    const handlePointerDown = (
-        event: React.PointerEvent<HTMLButtonElement>,
-        index: number,
-    ) => {
-        event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
-        dragIndexRef.current = index;
-        setDraggingId(entries[index]?.id ?? null);
-    };
-
-    const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
-        if (dragIndexRef.current === null) return;
-        const element = document.elementFromPoint(
-            event.clientX,
-            event.clientY,
-        );
-        const row = element?.closest<HTMLElement>("[data-social-row]");
-        if (!row) return;
-        const to = Number(row.dataset.socialRow);
-        if (!Number.isInteger(to) || to === dragIndexRef.current) return;
-
-        const movedId = entries[dragIndexRef.current]?.id ?? null;
-        const from = dragIndexRef.current;
-        setEntries((previous) => {
-            const next = [...previous];
-            const [moved] = next.splice(from, 1);
-            next.splice(to, 0, moved);
-            return next;
-        });
-        dragIndexRef.current = to;
-        setDraggingId(movedId);
-    };
-
-    const handlePointerUp = (
-        event: React.PointerEvent<HTMLButtonElement>,
-    ) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-            event.currentTarget.releasePointerCapture(event.pointerId);
-        }
-        dragIndexRef.current = null;
-        setDraggingId(null);
     };
 
     const handleSubmit = (event: React.FormEvent) => {
@@ -217,142 +265,93 @@ export const PanelSocialLinks = () => {
             <ConnectTelegram />
             <Divider />
             <form onSubmit={handleSubmit}>
-            <Flex align="center" justify="space-between" gap={8} wrap="wrap">
-                <Typography.Text strong>Добавленные ссылки</Typography.Text>
-                <Typography.Text type="secondary">
-                    {entries.length} / {SOCIAL_LINKS_LIMIT}
-                </Typography.Text>
-            </Flex>
-            <Typography.Paragraph type="secondary" style={{ margin: "4px 0 12px" }}>
-                Twitch и YouTube принимаются только как ссылки на канал.
-            </Typography.Paragraph>
-
-            {entries.length === 0 && (
-                <Typography.Paragraph type="secondary">
-                    Пока нет добавленных ссылок.
-                </Typography.Paragraph>
-            )}
-
-            <div className={s.list} ref={listRef}>
-                {entries.map((entry, index) => (
-                    <div
-                        key={entry.id}
-                        data-social-row={index}
-                        className={clsx(
-                            s.row,
-                            draggingId === entry.id && s.rowDragging,
-                        )}
-                    >
-                        <Tooltip
-                            title="Перетащите, чтобы изменить порядок"
-                            placement="topLeft"
-                        >
-                            <button
-                                type="button"
-                                className={s.handle}
-                                aria-label="Переместить ссылку"
-                                onPointerDown={(event) =>
-                                    handlePointerDown(event, index)
-                                }
-                                onPointerMove={handlePointerMove}
-                                onPointerUp={handlePointerUp}
-                                onPointerCancel={handlePointerUp}
-                                onKeyDown={(event) => {
-                                    if (event.key === "ArrowUp") {
-                                        event.preventDefault();
-                                        moveEntry(index, index - 1);
-                                    }
-                                    if (event.key === "ArrowDown") {
-                                        event.preventDefault();
-                                        moveEntry(index, index + 1);
-                                    }
-                                }}
-                            >
-                                <HolderOutlined />
-                            </button>
-                        </Tooltip>
-                        <div className={s.field}>
-                            <div className={s.fieldLabel}>URL ссылки</div>
-                            <Input
-                                size="large"
-                                prefix={<LinkOutlined />}
-                                placeholder="https://twitch.tv/nickname"
-                                value={entry.url}
-                                autoFocus={focusId === entry.id}
-                                status={errors[entry.id] ? "error" : undefined}
-                                aria-label={`Ссылка ${index + 1}`}
-                                title={
-                                    entry.url
-                                        ? getSocialNetworkLabel(entry.url)
-                                        : undefined
-                                }
-                                onChange={(event) =>
-                                    changeEntry(entry.id, event.target.value)
-                                }
-                            />
-                            {errors[entry.id] && (
-                                <div className={s.fieldError}>
-                                    {errors[entry.id]}
-                                </div>
-                            )}
-                        </div>
-                        <Tooltip title="Удалить ссылку" placement="topRight">
-                            <Button
-                                type="text"
-                                danger
-                                className={s.deleteButton}
-                                icon={<DeleteOutlined />}
-                                aria-label="Удалить ссылку"
-                                onClick={() => removeEntry(entry.id)}
-                            />
-                        </Tooltip>
-                    </div>
-                ))}
-            </div>
-
-            <Flex
-                justify="space-between"
-                align="center"
-                gap={8}
-                wrap="wrap"
-                className={s.footer}
-            >
-                <Tooltip
-                    title={
-                        limitReached
-                            ? "Можно добавить до 5 ссылок."
-                            : undefined
-                    }
+                <Flex
+                    align="center"
+                    justify="space-between"
+                    gap={8}
+                    wrap="wrap"
                 >
+                    <Typography.Text strong>
+                        Добавленные ссылки
+                    </Typography.Text>
+                    <Typography.Text type="secondary">
+                        {entries.length} / {SOCIAL_LINKS_LIMIT}
+                    </Typography.Text>
+                </Flex>
+
+                {entries.length === 0 && (
+                    <Typography.Paragraph
+                        type="secondary"
+                        style={{ margin: "12px 0" }}
+                    >
+                        Пока нет добавленных ссылок.
+                    </Typography.Paragraph>
+                )}
+
+                <Reorder.Group
+                    axis="y"
+                    as="div"
+                    className={s.list}
+                    values={entries}
+                    onReorder={(next) => setEntries(next)}
+                >
+                    {entries.map((entry, index) => (
+                        <LinkRow
+                            key={entry.id}
+                            entry={entry}
+                            index={index}
+                            error={errors[entry.id]}
+                            autoFocus={focusId === entry.id}
+                            onChange={changeEntry}
+                            onRemove={removeEntry}
+                            onMove={moveEntry}
+                        />
+                    ))}
+                </Reorder.Group>
+
+                <Flex
+                    justify="space-between"
+                    align="center"
+                    gap={8}
+                    wrap="wrap"
+                    className={s.footer}
+                >
+                    <Tooltip
+                        title={
+                            limitReached
+                                ? "Можно добавить до 5 ссылок."
+                                : undefined
+                        }
+                    >
+                        <span>
+                            <Button
+                                type="dashed"
+                                icon={<PlusOutlined />}
+                                disabled={limitReached}
+                                onClick={addEntry}
+                                style={{ minWidth: 140 }}
+                            >
+                                Добавить
+                            </Button>
+                        </span>
+                    </Tooltip>
                     <span>
                         <Button
-                            type="dashed"
-                            icon={<PlusOutlined />}
-                            disabled={limitReached}
-                            onClick={addEntry}
-                            style={{ minWidth: 140 }}
+                            type="primary"
+                            htmlType="submit"
+                            loading={isSaving}
                         >
-                            Добавить
+                            Сохранить изменения
+                        </Button>
+                        <Button
+                            onClick={handleReset}
+                            disabled={isSaving}
+                            style={{ marginLeft: 8 }}
+                        >
+                            Отменить изменения
                         </Button>
                     </span>
-                </Tooltip>
-                <span>
-                    <Button
-                        type="primary"
-                        htmlType="submit"
-                        loading={isSaving}
-                    >
-                        Сохранить изменения
-                    </Button>
-                    <Button
-                        onClick={handleReset}
-                        disabled={isSaving}
-                        style={{ marginLeft: 8 }}
-                    >
-                        Отменить изменения
-                    </Button>
-                </span>
-            </Flex>
+                </Flex>
             </form>
         </div>
     );
