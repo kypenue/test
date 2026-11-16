@@ -54,7 +54,8 @@ export const Participant = ({
                     event.stopPropagation();
                 }}
             >
-                <UserAvatar photo={photo} size={24} /> {login}
+                <UserAvatar photo={photo} size={24} />{" "}
+                {username ?? login}
             </Link>
             {isBetAllowed && <Tooltip title={!isSupported && !isButtonDisabled ? '💪 Поддержать' : ''}>
                 <motion.div

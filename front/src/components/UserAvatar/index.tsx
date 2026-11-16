@@ -1,5 +1,5 @@
 import { Avatar } from "antd";
-import { UserOutlined } from "@ant-design/icons";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import s from "./style.module.scss";
 
 export interface UserAvatarProps {
@@ -10,15 +10,16 @@ export interface UserAvatarProps {
 }
 
 /**
- * Единый аватар пользователя: круглый, с фото или одинаковым
- * плейсхолдером (светлая иконка на полупрозрачном фоне). Используется
- * в меню профиля, выдаче ролей и выборе создателя турнира.
+ * Единый аватар пользователя.
+ *
+ * Если фото нет, показываем общую заглушку проекта (tournament_bg.jpg) —
+ * ту же, что используется для пространств без аватара. Так все списки
+ * выглядят одинаково и не отличаются пустыми серыми кружками.
  */
 export const UserAvatar = ({ photo, size = 32, className }: UserAvatarProps) => (
     <Avatar
         size={size}
         className={`${s.avatar} ${className ?? ""}`.trim()}
-        src={photo || undefined}
-        icon={!photo ? <UserOutlined /> : undefined}
+        src={photo || getStaticImage()}
     />
 );

@@ -7,8 +7,8 @@ import { getSeriesScore } from "@/components/SeriesCard/getSeriesScore";
 import localFont from "next/font/local";
 import { djs } from "@/shared/lib/dayjs";
 import { isNumber } from "lodash";
-import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 
+import { UserAvatar } from "@/components/UserAvatar";
 import s from "@/components/SeriesCard/SeriesCard.module.scss";
 import ss from "./SeriesCardSmall.module.css";
 
@@ -22,8 +22,6 @@ export interface SeriesCardSmallProps extends SeriesCardProps {
     isDisabled?: boolean;
     updatedAt?: string;
 }
-
-const LOGO_SIZE = 30;
 
 export const SeriesCardSmall = ({
     disabled,
@@ -65,24 +63,32 @@ export const SeriesCardSmall = ({
                             className={s.playerLeft}
                             gutter={8}
                             align={"middle"}
+                            wrap={false}
                         >
-                            <Col>
+                            <Col flex={"none"}>
+                                <UserAvatar
+                                    photo={homePlayerAccount?.user?.photo_url}
+                                    size={26}
+                                />
+                            </Col>
+                            <Col flex={"auto"} style={{ minWidth: 0 }}>
                                 <Link
                                     href={`/${homePlayerAccount?.user?.username}`}
                                     className={ss.link}
                                 >
-                                    {homePlayerAccount?.team && (
-                                        <TeamLogo
-                                            size={LOGO_SIZE}
-                                            team={homePlayerAccount.team}
-                                        />
-                                    )}
                                     <Typography.Title
                                         level={4}
                                         className={s.loginTitle}
                                     >
-                                        {homePlayerAccount?.login}
+                                        {homePlayerAccount?.user?.username ??
+                                            homePlayerAccount?.login}
                                     </Typography.Title>
+                                    {homePlayerAccount?.user?.username &&
+                                        homePlayerAccount?.login && (
+                                            <span className={ss.gameLogin}>
+                                                {homePlayerAccount.login}
+                                            </span>
+                                        )}
                                 </Link>
                             </Col>
                         </Row>
@@ -130,26 +136,44 @@ export const SeriesCardSmall = ({
                                 className={s.playerRight}
                                 gutter={8}
                                 align={"middle"}
+                                wrap={false}
+                                justify={"end"}
                             >
-                                <Col>
+                                <Col
+                                    flex={"auto"}
+                                    style={{ minWidth: 0 }}
+                                    className={ss.playerTextRight}
+                                >
                                     <Link
                                         href={`/${guestPlayerAccount?.user?.username}`}
                                         className={ss.link}
                                     >
-                                        {guestPlayerAccount?.team && (
-                                            <TeamLogo
-                                                size={LOGO_SIZE}
-                                                team={guestPlayerAccount.team}
-                                                className={ss.rightCommand}
-                                            />
-                                        )}
                                         <Typography.Title
                                             level={4}
                                             className={s.loginTitle}
                                         >
-                                            {guestPlayerAccount.login}
+                                            {guestPlayerAccount?.user
+                                                ?.username ??
+                                                guestPlayerAccount.login}
                                         </Typography.Title>
+                                        {guestPlayerAccount?.user
+                                            ?.username &&
+                                            guestPlayerAccount.login && (
+                                                <span className={ss.gameLogin}>
+                                                    {
+                                                        guestPlayerAccount.login
+                                                    }
+                                                </span>
+                                            )}
                                     </Link>
+                                </Col>
+                                <Col flex={"none"}>
+                                    <UserAvatar
+                                        photo={
+                                            guestPlayerAccount?.user?.photo_url
+                                        }
+                                        size={26}
+                                    />
                                 </Col>
                             </Row>
                         )}

@@ -10,9 +10,16 @@ import { SYSTEM_ROLES_MAP } from "@/shared/types/models/User";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useDebounceValue } from "usehooks-ts";
+import { SearchOutlined } from "@ant-design/icons";
+import { PageHero } from "@/components/PageHero";
 
 const SpacesPage = () => {
-    const { currentData } = useGetCommunitiesQuery({});
+    const [search, setSearch] = useState("");
+    const [debouncedSearch] = useDebounceValue(search, 400);
+    const { currentData } = useGetCommunitiesQuery({
+        search: debouncedSearch.trim() || undefined,
+    });
     const { currentData: currentUser } = useGetCurrentUserQuery();
     const { data: games } = useGetGamesQuery();
     const { modal, message } = App.useApp();
@@ -86,22 +93,10 @@ const SpacesPage = () => {
 
     return (
         <Layout.Content className={s.body}>
-            <Row
-                style={{ width: "100%", paddingTop: "20vh" }}
-                justify="center"
-                gutter={[0, 16]}
-            >
-                <Col span={24}>
-                    <Typography.Title className={s.title}>
-                        Пространства
-                    </Typography.Title>
-                    <Typography.Text className={s.subTitle}>
-                        Объединяйте участников турниров в сообщества, проводите
-                        закрытые турниры и оставайтесь на связи со своей
-                        аудиторией
-                    </Typography.Text>
-                </Col>
-                <Col>
+            <PageHero
+                title="Пространства"
+                subtitle="Объединяйте участников турниров в сообщества, проводите закрытые турниры и оставайтесь на связи со своей аудиторией"
+                actions={
                     <Button
                         type={"primary"}
                         onClick={handleCreateSpaceClick}
@@ -109,9 +104,19 @@ const SpacesPage = () => {
                     >
                         Создать пространство
                     </Button>
-                </Col>
-            </Row>
-            <Row style={{ width: "100%", paddingTop: "5vh" }} gutter={[0, 16]}>
+                }
+            >
+                <Input
+                    allowClear
+                    placeholder="Название пространства"
+                    size="large"
+                    variant="filled"
+                    suffix={<SearchOutlined />}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+            </PageHero>
+            <Row style={{ width: "100%", paddingTop: "3vh" }} gutter={[0, 16]}>
                 <Col span={24}>
                     <Typography.Title level={4}>
                         Активные пространства

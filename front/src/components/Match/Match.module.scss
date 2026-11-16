@@ -49,6 +49,38 @@
     }
 }
 
+.participantInfo {
+    min-width: 0;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.participantAvatar {
+    flex: 0 0 auto;
+}
+
+/* Ссылка на профиль как во вкладке «Участники»: без подчёркивания,
+ * с мягкой подсветкой при наведении. */
+.participantLink {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+
+    &:hover {
+        color: #b9beec;
+        text-shadow: 0 0 8px rgba(185, 190, 236, 0.35);
+        text-decoration: none;
+    }
+}
+
 .info {
     display: flex;
     gap: 4px;

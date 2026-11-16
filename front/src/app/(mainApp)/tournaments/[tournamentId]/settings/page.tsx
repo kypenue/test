@@ -5,6 +5,7 @@ import React from "react";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { Spin } from "antd";
 import { TournamentImagesSettings } from "@/components/TournamentImagesSettings";
+import { TournamentSpaceSettings } from "@/components/TournamentSpaceSettings";
 
 const TournamentSettingsPage = ({
     params: { tournamentId },
@@ -30,6 +31,10 @@ const TournamentSettingsPage = ({
                         tournamentId={tournament.id}
                         coverImage={tournament.cover_image}
                         headerImage={tournament.header_image}
+                    />
+                    <TournamentSpaceSettings
+                        tournamentId={tournament.id}
+                        community={tournament.community}
                     />
                 </>
             ) : (

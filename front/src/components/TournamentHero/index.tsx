@@ -1,4 +1,5 @@
 import { Button, Col, Flex, Row, Spin, Typography } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import bg from "../../../public/tournament_bg.jpg";
 import { useToken } from "@/shared/hooks/useToken";
@@ -41,6 +42,10 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
     const GRADIENT =
         "linear-gradient(90deg, rgba(9,0,25,0) 10%, rgba(9,0,25,1)), linear-gradient(180deg, rgba(9,0,25,0) 10%, rgba(9,0,25,1))";
 
+    const coverKey =
+        currentData?.cover_image?.object_key ??
+        currentData?.header_image?.object_key;
+
     return (
         <Row
             style={{
@@ -60,6 +65,14 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
             )}
             {currentData && (
                 <>
+                    <Button
+                        className={s.backButton}
+                        href="/tournaments"
+                        icon={<ArrowLeftOutlined />}
+                        size="large"
+                    >
+                        Назад
+                    </Button>
                     <div
                         className={s.hero}
                         style={{
@@ -74,8 +87,23 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                             }")`,
                         }}
                     />
-                    <Col md={10} xs={0}>
-                        <div />
+                    <Col md={10} xs={0} className={s.coverCol}>
+                        <div
+                            className={s.cover}
+                            style={{
+                                backgroundImage: `url("${
+                                    coverKey
+                                        ? `${API.baseUrl}/uploads/files/static/${coverKey}`
+                                        : bg.src
+                                }")`,
+                            }}
+                            role="img"
+                            aria-label={
+                                coverKey
+                                    ? `Обложка турнира ${currentData.name}`
+                                    : "Заглушка обложки турнира"
+                            }
+                        />
                     </Col>
                     <Col xs={24} md={12} className={s.heroTitle}>
                         <Typography.Title>

@@ -80,11 +80,9 @@ export const TournamentBaseSettings = () => {
                         src={
                             option.avatar
                                 ? getStaticImage(option.avatar.object_key)
-                                : undefined
+                                : getStaticImage()
                         }
-                    >
-                        {!option.avatar ? "🤝" : null}
-                    </Avatar>
+                    />
                     <span className={s.selectedSpaceTitle}>
                         {option.title}
                     </span>
@@ -298,13 +296,9 @@ export const TournamentBaseSettings = () => {
                                                                                   .avatar
                                                                                   .object_key,
                                                                           )
-                                                                        : undefined
+                                                                        : getStaticImage()
                                                                 }
-                                                            >
-                                                                {!community.avatar
-                                                                    ? "🤝"
-                                                                    : null}
-                                                            </Avatar>
+                                                            />
                                                         }
                                                         title={
                                                             community.title

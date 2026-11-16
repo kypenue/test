@@ -1,6 +1,5 @@
 import { Button, Col, Flex, Row, Skeleton, Typography } from "antd";
 import { Avatar } from "@/components/Avatar";
-import { ContentCard } from "@/components/ContentCard";
 import {
     useDeletePhotoMutation,
     useGetUserByIdQuery,
@@ -8,37 +7,24 @@ import {
 import { useUploadFileMutation } from "@/services/Files/files";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsCurrentUserState } from "@/shared/hooks/useIsCurrentUser";
-import { userMock } from "@/shared/constants/userMock";
-import React, { useMemo } from "react";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { useProfileParams } from "@/components/ProfilePage/ProfileContext";
 import s from "./style.module.scss";
 export const ProfileUserTop = () => {
     const { userId } = useProfileParams();
     const { xs } = useBreakpoint();
-    const { isCurrentUser, isResolved: isCurrentUserResolved } =
-        useIsCurrentUserState(userId);
+    const { isCurrentUser } = useIsCurrentUserState(userId);
 
     const { currentData, isLoading } = useGetUserByIdQuery(userId);
     const [upload] = useUploadFileMutation();
     const [deletePhoto] = useDeletePhotoMutation();
 
-    // Аватар приходит вместе с пользователем, отдельного запроса и его
-    // состояния загрузки больше нет. Неавторизованному посетителю
-    // /users/{id} отдаёт краткую схему без photo_url — для чужого
-    // профиля остаётся заглушка, для своего — «загрузить фото».
-    const photoUrl = useMemo(() => {
-        if (currentData?.photo_url) {
-            return currentData.photo_url;
-        }
-        if (isCurrentUser) {
-            return "";
-        }
-        if (!isCurrentUserResolved) {
-            // Свой аккаунт ещё грузится: не подставляем чужую заглушку.
-            return "";
-        }
-        return userMock.avatar;
-    }, [currentData?.photo_url, isCurrentUser, isCurrentUserResolved]);
+    // Аватар приходит вместе с пользователем. Если фото нет, показываем
+    // общую заглушку проекта; своему профилю поверх неё доступна загрузка.
+    const hasPhoto = !!currentData?.photo_url;
+    const photoUrl = hasPhoto
+        ? (currentData?.photo_url as string)
+        : getStaticImage();
 
     return (
         <>
@@ -55,14 +41,16 @@ export const ProfileUserTop = () => {
             {currentData && (
                 <Row
                     align={"middle"}
-                    justify={xs ? "center" : "start"}
-                    gutter={[24, 24]}
+                    justify={"start"}
+                    gutter={[24, 16]}
                 >
                     <Col>
                         <Avatar
+                            className={s.avatar}
                             uploadPhoto={upload}
                             deletePhoto={deletePhoto}
                             url={photoUrl}
+                            isPlaceholder={!hasPhoto}
                             disabled={!isCurrentUser}
                         />
                     </Col>
@@ -71,11 +59,15 @@ export const ProfileUserTop = () => {
                             <Typography.Title
                                 className={s.username}
                                 level={xs ? 3 : 2}
+                                style={{ marginBottom: 0 }}
                             >
                                 {currentData.username}
                             </Typography.Title>
                         </Flex>
-                        <Typography.Paragraph type={"secondary"}>
+                        <Typography.Paragraph
+                            type={"secondary"}
+                            style={{ margin: "4px 0 0" }}
+                        >
                             {currentData.name} {currentData?.surname}
                         </Typography.Paragraph>
                         {isCurrentUser && (
@@ -83,6 +75,7 @@ export const ProfileUserTop = () => {
                                 className={s.panelButton}
                                 href={"/panel"}
                                 size={"middle"}
+                                style={{ marginTop: 8 }}
                             >
                                 Панель управления
                             </Button>

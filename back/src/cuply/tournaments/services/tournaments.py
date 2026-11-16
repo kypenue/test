@@ -31,6 +31,7 @@ from cuply.tournaments.models import (
     TournamentPaymentType,
 )
 from cuply.tournaments.services.permissions import TournamentPermissionService
+from cuply.users.services.users import fill_photo_urls
 
 
 class TournamentService:
@@ -90,7 +91,7 @@ class TournamentService:
             raise_not_found_if_none(tournament, tournament_id)
 
         registration_status = await self._get_registration_status(uow, user, tournament)
-        return TournamentReadSchema.model_validate(
+        schema = TournamentReadSchema.model_validate(
             tournament,
             context={
                 "registration_status": registration_status,
@@ -100,6 +101,8 @@ class TournamentService:
                 "can_manage": is_moderator,
             },
         )
+        await fill_photo_urls(uow, schema)
+        return schema
 
     async def get_all_paginated(
         self,
@@ -429,6 +432,17 @@ class TournamentService:
         raise_not_found_if_none(tournament, tournament_id)
 
         await self.permission_service.check_update_tournament(uow, user, tournament=tournament)
+
+        # Привязка к пространству — отдельная проверка: управлять турниром
+        # может и его создатель, но добавлять турнир в чужое пространство
+        # нельзя. При null турнир просто отвязывается.
+        if "community_id" in data and data["community_id"] is not None:
+            community_id = data["community_id"]
+            community = await uow.community_repo.find_one(id=community_id)
+            raise_not_found_if_none(community, community_id)
+            await self.permission_service.check_create_community_tournament(
+                uow, user, community=community, raise_exc=True,
+            )
 
         await uow.tournament_repo.edit_one(tournament_id, data)
         await uow.commit()

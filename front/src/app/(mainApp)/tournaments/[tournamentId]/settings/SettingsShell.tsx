@@ -1,9 +1,13 @@
 "use client";
 
-import { Layout, Menu, MenuProps, Spin } from "antd";
+import { Button, Layout, Menu, MenuProps, Spin } from "antd";
 import React, { useMemo, useState } from "react";
 import Sider from "antd/es/layout/Sider";
-import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import {
+    ArrowLeftOutlined,
+    MenuFoldOutlined,
+    MenuUnfoldOutlined,
+} from "@ant-design/icons";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { useToken } from "@/shared/hooks/useToken";
@@ -121,6 +125,17 @@ const TournamentSettingsShell = ({
                         ]}
                         onClick={handleMenuSelect}
                     />
+                    <div className={s.siderFooter}>
+                        <Button
+                            href={`/tournaments/${tournamentId}`}
+                            icon={<ArrowLeftOutlined />}
+                            size="large"
+                            block={!collapsed}
+                            className={s.backToTournament}
+                        >
+                            {!collapsed && "К турниру"}
+                        </Button>
+                    </div>
                 </div>
             </Sider>
             <Layout className={s.content}>{children}</Layout>

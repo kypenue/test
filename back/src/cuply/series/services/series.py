@@ -6,6 +6,7 @@ from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.series.filters.series import SeriesModelFilter
 from cuply.series.models import SeriesModel, SeriesStatus
 from cuply.series.schemas.series import SeriesReadSchema, RecentSeriesReadSchema
+from cuply.users.services.users import fill_photo_urls
 
 
 class SeriesService:
@@ -30,7 +31,10 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        # Аватары игроков: одним запросом к uploads на всю страницу.
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_playing_series_for_user(
             self,
@@ -62,7 +66,9 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_my_series_paginated(
         self,
@@ -84,7 +90,9 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_recent_played_series(
         self,
@@ -94,7 +102,7 @@ class SeriesService:
         """Последние N сыгранных матчей across всех турниров, для блока
         "Последние матчи" на главной странице."""
         series_list = await uow.series.get_recent_played_series(limit=limit)
-        return [
+        result = [
             RecentSeriesReadSchema.model_validate({
                 "id": series.id,
                 "number": series.number,
@@ -112,6 +120,8 @@ class SeriesService:
             })
             for series in series_list
         ]
+        await fill_photo_urls(uow, result)
+        return result
 
     async def get_all_series_paginated(
         self,
@@ -135,7 +145,9 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_user_series_paginated(
         self,
@@ -158,7 +170,9 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_series_by_two_users_paginated(
         self,
@@ -185,7 +199,9 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result
 
     async def get_series_in_tournament_paginated(
             self,
@@ -208,4 +224,6 @@ class SeriesService:
             search=search,
             query=query,
         )
-        return await paginator.get_result()
+        result = await paginator.get_result()
+        await fill_photo_urls(uow, result["payload"])
+        return result

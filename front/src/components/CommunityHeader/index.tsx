@@ -51,7 +51,8 @@ export const CommunityHeader = ({
         <div>
             <Flex align={"center"} gap={16}>
                 <Avatar
-                    url={isOwner && !hasAvatar ? "" : avatar}
+                    url={avatar}
+                    isPlaceholder={!hasAvatar}
                     uploadPhoto={isOwner ? uploadPhoto : undefined}
                     disabled={!isOwner}
                     deletePhoto={
@@ -73,7 +74,7 @@ export const CommunityHeader = ({
                     </Typography.Title>
                     {isOwner && (
                         <SettingsButton
-                            href={`/space/settings/${id}/description`}
+                            href={`/space/${id}/settings`}
                         />
                     )}
                 </div>

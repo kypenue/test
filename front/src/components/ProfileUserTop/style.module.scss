@@ -1,7 +1,40 @@
 .username {
-    margin-bottom: 4px !important;
+    margin-bottom: 0 !important;
+    line-height: 1.15 !important;
 }
 
 .panelButton {
-    margin-top: 4px;
+    margin-top: 8px;
+}
+
+/* Аватар крупнее и по высоте сопоставим с блоком «ник + имя + кнопка»,
+ * чтобы текст был оптически по центру круга. */
+.avatar {
+    width: 140px !important;
+    height: 140px !important;
+    flex: 0 0 140px !important;
+}
+
+.avatar :global(.ant-upload-select),
+.avatar :global(.ant-upload-list),
+.avatar :global(.ant-upload-list-item-container),
+.avatar :global(.ant-upload-list-item) {
+    width: 140px !important;
+    height: 140px !important;
+}
+
+@media (max-width: 767px) {
+    .avatar {
+        width: 120px !important;
+        height: 120px !important;
+        flex: 0 0 120px !important;
+    }
+
+    .avatar :global(.ant-upload-select),
+    .avatar :global(.ant-upload-list),
+    .avatar :global(.ant-upload-list-item-container),
+    .avatar :global(.ant-upload-list-item) {
+        width: 120px !important;
+        height: 120px !important;
+    }
 }

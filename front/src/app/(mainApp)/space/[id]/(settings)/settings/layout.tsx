@@ -53,7 +53,7 @@ const SpaceSettingsLayout = ({
             setCollapsed((value) => !value);
             return;
         }
-        router.push(`/space/settings/${id}/${key}`);
+        router.push(`/space/${id}/settings`);
     };
 
     useEffect(() => {

@@ -17,7 +17,6 @@ import {
     useGetTournamentRegulationsQuery,
 } from "@/services/Tournament/tournament";
 import { TabsProps } from "antd/es/tabs";
-import { createQueryString } from "@/shared/lib/createQueryString";
 import { ForecastBetRating } from "@/components/ForecastBetRating";
 import { useRoutedTabs } from "@/shared/hooks/useRoutedTabs";
 
@@ -101,11 +100,29 @@ export const TournamentBody = () => {
         searchParamName: "tournament_tab",
     });
 
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+
+    // При уходе с «Турнирной сетки» чистим параметры выбранного раунда,
+    // иначе &round=... остаётся в адресе других вкладок.
+    const handleTabChangeWithCleanup = (key: string) => {
+        if (key === "brackets") {
+            handleTabChange(key);
+            return;
+        }
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("tournament_tab", key);
+        params.delete("round");
+        params.delete("tab");
+        router.push(`${pathname}?${params.toString()}`);
+    };
+
     return (
         <ContentCard>
             {availableTabs && !isLoading && (
                 <Tabs
-                    onChange={handleTabChange}
+                    onChange={handleTabChangeWithCleanup}
                     activeKey={activeKey}
                     items={availableTabs}
                 />

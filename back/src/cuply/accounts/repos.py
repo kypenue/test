@@ -88,7 +88,8 @@ class AccountAsyncRepo(BaseAsyncRepo):
     def get_full_account_query(self, *filters):
         return select(AccountModel).filter(*filters).options(
             joinedload(AccountModel.game).options(
-                joinedload(GameModel.image)
+                joinedload(GameModel.image),
+                joinedload(GameModel.cover_image),
             ),
             joinedload(AccountModel.platform),
             joinedload(AccountModel.user),
@@ -124,7 +125,8 @@ class AccountAsyncRepo(BaseAsyncRepo):
             .filter(*filters)
             .options(
                 joinedload(AccountModel.game).options(
-                    joinedload(GameModel.image)
+                    joinedload(GameModel.image),
+                    joinedload(GameModel.cover_image),
                 ),
                 joinedload(AccountModel.platform),
                 joinedload(AccountModel.user),

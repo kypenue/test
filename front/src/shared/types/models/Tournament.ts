@@ -109,7 +109,7 @@ export interface TournamentModel {
     teams_used: boolean;
     community: Pick<
         Community,
-        "id" | "title" | "creator" | "games" | "description" | "slug"
+        "id" | "title" | "creator" | "games" | "description" | "slug" | "avatar"
     > | null;
 }
 
@@ -476,6 +476,8 @@ export interface TournamentSetReglamentArgs {
     contacts_info?: string | null;
     cover_image_id?: number | null;
     header_image_id?: number | null;
+    /** Привязка турнира к пространству; null — отвязать. */
+    community_id?: string | null;
 }
 
 export interface SeriesPlayersWithGroups {
@@ -538,6 +540,7 @@ export interface InnerSeries {
     status: keyof typeof SERIES_STATUSES;
     result_status?: keyof typeof SERIES_RESULT_STATUSES;
     tournament_id: string;
+    tournament?: { id: number; name: string } | null;
     participant1?: NewParticipant;
     participant2?: NewParticipant;
 }
@@ -580,6 +583,7 @@ export interface User {
     city: string;
     country: string;
     tg_login: string;
+    photo_url?: string | null;
 }
 
 export type ParticipantModelDraw = Pick<ParticipantsModel, "account" | "team">;

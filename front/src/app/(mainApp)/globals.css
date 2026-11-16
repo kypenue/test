@@ -93,6 +93,23 @@ body {
  */
 html {
     overflow-x: hidden;
+    /* Резервируем место под вертикальный скроллбар на обычных страницах,
+       чтобы контент не сдвигался. На служебных страницах (настройки,
+       панель) полоса скрывается отдельным классом. */
+    scrollbar-gutter: stable;
+}
+
+html.cuply-hide-scrollbar {
+    overflow-y: scroll;
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html.cuply-hide-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
 }
 
 body {
@@ -142,6 +159,15 @@ a {
 .ant-select-dropdown .rc-virtual-list-holder::-webkit-scrollbar-thumb:hover,
 .ant-dropdown-menu::-webkit-scrollbar-thumb:hover {
     background: rgba(185, 190, 236, 0.6);
+}
+
+/*
+ * Ant Design прячет стрелку при наведении, если у Select есть место под
+ * clear-иконку. В выборе пространства крестик и стрелка — наш suffix,
+ * поэтому возвращаем ему видимость.
+ */
+.cuply-space-select:hover .ant-select-arrow {
+    opacity: 1 !important;
 }
 
 @media (prefers-color-scheme: dark) {

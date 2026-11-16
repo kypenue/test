@@ -9,6 +9,12 @@ export interface TournamentPageHeaderProps {
     title?: ReactNode;
     /** Свой обработчик «Назад». По умолчанию — history.back(). */
     onBack?: () => void;
+    /**
+     * Запасная ссылка для кнопки «Назад». Нужна, чтобы кнопка работала
+     * даже до гидрации (и при открытии страницы в новой вкладке, где
+     * history.back() некуда возвращаться).
+     */
+    backHref?: string;
     /** Скрыть кнопку «Назад» (например, если она стоит в углу страницы). */
     showBackButton?: boolean;
 }
@@ -24,11 +30,23 @@ export interface TournamentPageHeaderProps {
 export const TournamentPageHeader = ({
     title,
     onBack,
+    backHref,
     showBackButton = true,
 }: TournamentPageHeaderProps) => {
     const router = useRouter();
 
-    const handleBack = onBack ?? (() => router.back());
+    const handleBack = (event: React.MouseEvent) => {
+        if (onBack) {
+            event.preventDefault();
+            onBack();
+            return;
+        }
+        // Без запасной ссылки оставляем history.back().
+        if (!backHref) {
+            event.preventDefault();
+            router.back();
+        }
+    };
 
     return (
         <Row align={"middle"} wrap={false}>
@@ -36,6 +54,7 @@ export const TournamentPageHeader = ({
                 {showBackButton && (
                     <Button
                         size={"large"}
+                        href={backHref}
                         onClick={handleBack}
                         icon={<ArrowLeftOutlined />}
                     >

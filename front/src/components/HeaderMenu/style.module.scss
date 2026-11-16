@@ -56,16 +56,55 @@
 .innerMobile {
     display: grid;
     /* minmax(0, 1fr) не даёт центральной колонке раздуться и вытолкнуть
-       кнопку «Войти» за край на узких экранах (320–360px). */
-    grid-template-columns: 44px minmax(0, 1fr) auto;
+       кнопку «Войти» за край на узких экранах (320–360px).
+       Боковые колонки одинаковой ширины: логотип стоит ровно по центру,
+       а правый блок не «прыгает», когда профиль догружается. */
+    grid-template-columns: 84px minmax(0, 1fr) 84px;
     gap: 8px;
     align-items: center;
+
+    .actions {
+        justify-content: flex-end;
+        min-width: 84px;
+    }
+
+    /* Планшет и десктоп: та же flex-раскладка, что и после гидрации.
+       Мобильная grid-сетка тут не нужна. */
+    @media (min-width: 768px) {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--cuply-layout-gutter);
+    }
+
+    @media (min-width: 768px) and (max-width: 991px) {
+        .actions {
+            min-width: 44px;
+        }
+    }
+
+    @media (min-width: 992px) and (max-width: 1399px) {
+        .actions {
+            min-width: 92px;
+        }
+    }
+
+    @media (min-width: 1400px) {
+        .actions {
+            min-width: 236px;
+        }
+    }
 }
 
 .mobileLeading {
     display: flex;
     align-items: center;
     justify-content: flex-start;
+
+    /* Бургер не должен мелькать на планшете/десктопе до гидрации:
+       на первом кадре JS ещё считает экран мобильным. */
+    @media (min-width: 768px) {
+        display: none;
+    }
 }
 
 .mobileMenuToggle {
@@ -89,13 +128,21 @@
 .nav {
     display: none;
     align-items: center;
-    justify-content: flex-start;
-    flex: 0 1 auto;
+    justify-content: center;
+    /* Меню занимает всё свободное место между логотипом и действиями,
+       поэтому появление аватара/кнопки не сдвигает остальную шапку. */
+    flex: 1 1 auto;
     gap: var(--cuply-layout-gutter);
     min-width: 0;
 
     @media (min-width: 992px) {
         display: flex;
+    }
+
+    /* На средних ширинах пункты стоят плотнее, чтобы «Поддержка»
+       не уезжала под кнопку создания турнира. */
+    @media (min-width: 992px) and (max-width: 1399px) {
+        gap: 12px;
     }
 }
 
@@ -130,8 +177,28 @@
 .actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 12px;
     flex-shrink: 0;
+
+    /* Резервируем место под кнопку создания и аватар, пока профиль
+       грузится. Иначе правая часть шапки пустая, и логотип с меню
+       на мгновение съезжают вправо. */
+    .innerDesktop & {
+        min-width: 236px;
+    }
+
+    .innerTablet & {
+        min-width: 44px;
+    }
+
+    /* На средних ширинах кнопка создания схлопывается в «+»,
+       поэтому и резерв меньше. */
+    @media (min-width: 992px) and (max-width: 1399px) {
+        .innerDesktop & {
+            min-width: 92px;
+        }
+    }
 }
 
 .tabletMenuBtn {
@@ -203,20 +270,48 @@
 }
 
 .drawerFooter {
+    position: sticky;
+    bottom: 0;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 12px;
     margin-top: auto;
-    padding-top: 24px;
+    padding: 16px 0 24px;
+    z-index: 2;
 }
 
 .drawerFooterTelegramOnly {
-    justify-content: flex-end;
+    align-items: stretch;
+}
+
+.drawerSocials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.drawerSocial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+    }
 }
 
 .drawerCta {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     height: 48px !important;
     font-weight: 600 !important;
     border-radius: 10px !important;
@@ -261,5 +356,17 @@
     &:hover {
         color: unset !important;
 
+    }
+}
+
+/* На 992–1399px в шапке остаётся только «+», чтобы кнопка не наезжала
+   на пункт «Поддержка». Полный текст возвращается на широких экранах. */
+@media (min-width: 992px) and (max-width: 1399px) {
+    .tournamentButton {
+        padding-inline: 12px !important;
+    }
+
+    .tournamentButtonLabel {
+        display: none;
     }
 }

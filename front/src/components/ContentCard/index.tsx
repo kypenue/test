@@ -15,6 +15,8 @@ interface ContentCardProps {
     style?: React.CSSProperties;
     /** Размер заголовка в px. По умолчанию 19 — общий стиль страниц. */
     titleFontSize?: number;
+    /** Отступ под заголовком карточки. */
+    titlePaddingBottom?: number;
 }
 
 export const ContentCard: FC<ContentCardProps> = ({
@@ -25,6 +27,7 @@ export const ContentCard: FC<ContentCardProps> = ({
     isBackButtonEnabled,
     style,
     titleFontSize = 19,
+    titlePaddingBottom = 24,
 }) => {
     const router = useRouter();
 
@@ -48,7 +51,7 @@ export const ContentCard: FC<ContentCardProps> = ({
                 <Flex
                     justify={"space-between"}
                     align={"center"}
-                    style={{ paddingBottom: 24 }}
+                    style={{ paddingBottom: titlePaddingBottom }}
                 >
                     {isBackButtonEnabled ? (
                         <Button

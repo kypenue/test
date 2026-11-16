@@ -14,7 +14,7 @@ import {
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { userMock } from "@/shared/constants/userMock";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { UserModel } from "@/shared/types/models/User";
 import { TOURNAMENT_ROLES } from "@/shared/types/models/Tournament";
 import { TOURNAMENT_ROLES_VALUE } from "@/shared/constants/roles";
@@ -206,7 +206,7 @@ export const TournamentRolesSelect = ({
                                     }}
                                 >
                                     <Avatar
-                                        src={user.photo_url ?? userMock.avatar}
+                                        src={user.photo_url ?? getStaticImage()}
                                     />
                                     <div className={s.resultInfo}>
                                         <div className={s.resultName}>
@@ -234,7 +234,7 @@ export const TournamentRolesSelect = ({
                             key={member.user_id}
                         >
                             <Avatar
-                                src={member.photo_url ?? userMock.avatar}
+                                src={member.photo_url ?? getStaticImage()}
                             />
                             <div className={s.memberInfo}>
                                 <div className={s.memberName}>

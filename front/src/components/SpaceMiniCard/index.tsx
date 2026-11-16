@@ -39,6 +39,9 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
     const creatorPhoto = space.creator?.photo_url ?? undefined;
 
     const creatorUsername = space.creator?.username ?? space.creator?.name ?? "";
+    // Старые ники содержали пробелы; миграция заменила их подчёркиваниями.
+    // В интерфейсе возвращаем пробелы (ссылка у пространства числовая).
+    const creatorDisplayName = creatorUsername.replace(/_/g, " ");
 
     // Не дублируем название пространства в описании, если оно совпадает
     // с именем создателя или заголовком пространства.
@@ -91,15 +94,13 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
                     aria-label={cardLabel}
                 />
 
-                <h3 className={s.nickname} title={creatorUsername}>
-                    {creatorUsername}
+                <h3 className={s.nickname} title={creatorDisplayName}>
+                    {creatorDisplayName}
                 </h3>
                 <p className={s.role}>Стример</p>
-                {showDescription && (
-                    <p className={s.desc} title={space.description}>
-                        {space.description}
-                    </p>
-                )}
+                <p className={s.desc} title={showDescription ? space.description : undefined}>
+                    {showDescription ? space.description : ""}
+                </p>
             </NewCard>
         </div>
     );

@@ -1,15 +1,11 @@
 import {
     Avatar,
     Button,
-    Col,
-    Divider,
     Drawer,
     Dropdown,
     Flex,
     Layout,
-    Menu,
     MenuProps,
-    Row,
 } from "antd";
 import React, { useMemo } from "react";
 import Link from "next/link";
@@ -31,9 +27,11 @@ import { userMock } from "@/shared/constants/userMock";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
 import { IoGameControllerOutline } from "react-icons/io5";
-import { FaTelegramPlane } from "react-icons/fa";
+import { FaTelegramPlane, FaTwitch } from "react-icons/fa";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { useAuthHref } from "@/shared/hooks/useAuthHref";
+import { usePathname } from "next/navigation";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 
 const { Header } = Layout;
 
@@ -96,10 +94,19 @@ export const HeaderMenu = () => {
 
     const { user, isProfileLoading, hasProfile, logout } = useHeaderProfile();
     const authHref = useAuthHref();
+    const pathname = usePathname();
+
+    // На странице турниров кнопка создания живёт рядом с поиском, а не
+    // в шапке: там она перекрывала пункт «Поддержка».
+    const isTournamentsPage =
+        pathname?.replace(/\/+$/, "") === "/tournaments";
+    const canCreateTournament = isActive && isVerified && !isTournamentsPage;
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
+    // Без загруженного фото используем общую заглушку проекта.
     const photo = user?.photo_url ?? undefined;
+    const avatarSrc = photo || getStaticImage();
 
     const profileMenu = useMemo(() => {
         return getHeaderProfileMenu(
@@ -143,10 +150,8 @@ export const HeaderMenu = () => {
     const menuToggleIcon = isDrawerOpen ? <CloseOutlined /> : <MenuOutlined />;
     const menuToggleLabel = isDrawerOpen ? "Закрыть меню" : "Меню";
 
-    const profileTrigger = photo ? (
-        <Avatar src={<img src={photo} alt="avatar" />} />
-    ) : (
-        <Avatar icon={<UserOutlined />} />
+    const profileTrigger = (
+        <Avatar src={<img src={avatarSrc} alt="avatar" />} />
     );
 
     return (
@@ -178,41 +183,46 @@ export const HeaderMenu = () => {
                     <Logo alt="CUPLY" height={32} />
                 </Link>
 
-                {isDesktop && (
-                    <nav className={s.nav} aria-label="Основное меню">
-                        {PUBLIC_NAV_LEAD.map(({ href, label }) => (
-                            <Link key={href} href={href} className={s.navLink}>
-                                {label}
-                            </Link>
-                        ))}
-                        <Dropdown
-                            menu={{ items: tournamentMenuItems }}
-                            trigger={["click"]}
-                            placement="bottomLeft"
+                {/* Навигация всегда в разметке: видимость переключает CSS.
+                    Так на первом кадре (до гидрации) шапка не прыгает из
+                    мобильного варианта в десктопный. */}
+                <nav className={s.nav} aria-label="Основное меню">
+                    {PUBLIC_NAV_LEAD.map(({ href, label }) => (
+                        <Link key={href} href={href} className={s.navLink}>
+                            {label}
+                        </Link>
+                    ))}
+                    <Dropdown
+                        menu={{ items: tournamentMenuItems }}
+                        trigger={["click"]}
+                        placement="bottomLeft"
+                        getPopupContainer={(trigger) =>
+                            (trigger.parentElement as HTMLElement) ??
+                            document.body
+                        }
+                    >
+                        <button
+                            type="button"
+                            className={s.navDropdownTrigger}
+                            aria-haspopup="menu"
                         >
-                            <button
-                                type="button"
-                                className={s.navDropdownTrigger}
-                                aria-haspopup="menu"
-                            >
-                                Турниры{" "}
-                                <DownOutlined style={{ fontSize: 10 }} />
-                            </button>
-                        </Dropdown>
-                        {PUBLIC_NAV_TRAIL.map(({ href, label }) => (
-                            <Link key={href} href={href} className={s.navLink}>
-                                {label}
-                            </Link>
-                        ))}
-                    </nav>
-                )}
+                            Турниры{" "}
+                            <DownOutlined style={{ fontSize: 10 }} />
+                        </button>
+                    </Dropdown>
+                    {PUBLIC_NAV_TRAIL.map(({ href, label }) => (
+                        <Link key={href} href={href} className={s.navLink}>
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
 
                 <div className={s.actions}>
                     {!isProfileLoading &&
                         (isDesktop ? (
                             hasProfile ? (
                                 <Flex align="center" gap={16}>
-                                    {isActive && isVerified && (
+                                    {canCreateTournament && (
                                         <Button
                                             size="large"
                                             type="dashed"
@@ -220,13 +230,23 @@ export const HeaderMenu = () => {
                                             icon={<PlusOutlined />}
                                             href="/tournaments/create"
                                         >
-                                            Создать турнир
+                                            <span
+                                                className={
+                                                    s.tournamentButtonLabel
+                                                }
+                                            >
+                                                Создать турнир
+                                            </span>
                                         </Button>
                                     )}
                                     <Dropdown
                                         menu={{ items: profileMenu }}
                                         className={s.profile}
                                         placement="bottomLeft"
+                                        getPopupContainer={(trigger) =>
+                                            (trigger.parentElement as HTMLElement) ??
+                                            document.body
+                                        }
                                     >
                                         {profileTrigger}
                                     </Dropdown>
@@ -244,6 +264,10 @@ export const HeaderMenu = () => {
                                 menu={{ items: profileMenu }}
                                 className={s.profile}
                                 placement="bottomLeft"
+                                getPopupContainer={(trigger) =>
+                                    (trigger.parentElement as HTMLElement) ??
+                                    document.body
+                                }
                             >
                                 {profileTrigger}
                             </Dropdown>
@@ -280,65 +304,41 @@ export const HeaderMenu = () => {
             >
                 <>
                     {drawerPublicNav}
-                    {!isProfileLoading && hasProfile && (
-                        <>
-                            <Divider />
-                            <Row
-                                style={{ marginBottom: 16 }}
-                                align="middle"
-                                gutter={8}
-                            >
-                                <Col>
-                                    <Avatar
-                                        shape="square"
-                                        size="large"
-                                        icon={
-                                            photo ? (
-                                                <img src={photo} alt="" />
-                                            ) : (
-                                                <UserOutlined />
-                                            )
-                                        }
-                                    />
-                                </Col>
-                                <Col>
-                                    <strong>{user?.username}</strong>
-                                </Col>
-                            </Row>
-                            <Menu
-                                mode="inline"
-                                className={s.menu}
-                                items={profileMenu}
-                                onClick={closeDrawer}
-                            />
-                        </>
-                    )}
                     <div
                         className={clsx(
                             s.drawerFooter,
-                            !(isActive && isVerified) && s.drawerFooterTelegramOnly,
+                            !canCreateTournament && s.drawerFooterTelegramOnly,
                         )}
                     >
-                        {isActive && isVerified && (
-                            <Button
-                                type="primary"
-                                className={s.drawerCta}
-                                icon={<PlusOutlined />}
-                                href="/tournaments/create"
-                                onClick={closeDrawer}
+                        <div className={s.drawerSocials}>
+                            <a
+                                className={s.drawerSocial}
+                                href="https://t.me/cuply_bot"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Telegram поддержка"
                             >
-                                Создать турнир
-                            </Button>
-                        )}
-                        <a
-                            className={s.drawerTelegram}
-                            href="https://t.me/cuply_bot"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Telegram поддержка"
+                                <FaTelegramPlane size={22} />
+                            </a>
+                            <a
+                                className={s.drawerSocial}
+                                href="https://www.twitch.tv/cuply"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Twitch"
+                            >
+                                <FaTwitch size={20} />
+                            </a>
+                        </div>
+                        <Button
+                            type="primary"
+                            className={s.drawerCta}
+                            icon={<PlusOutlined />}
+                            href="/tournaments/create"
+                            onClick={closeDrawer}
                         >
-                            <FaTelegramPlane size={22} />
-                        </a>
+                            Создать турнир
+                        </Button>
                     </div>
                 </>
             </Drawer>

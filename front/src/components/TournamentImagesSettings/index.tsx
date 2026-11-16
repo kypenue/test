@@ -96,14 +96,14 @@ export const TournamentImagesSettings = ({
     };
 
     return (
-        <ContentCard title="Шапка турнира">
+        <ContentCard title="Оформление" style={{ paddingBottom: 16 }}>
             <FormProvider {...form}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <Row gutter={[16, 0]}>
                         <Col xs={24} md={12}>
                             <UploadImage
                                 name="cover_image_id"
-                                label="Обложка турнира"
+                                label="Аватар турнира"
                                 initialPreviewUrl={
                                     coverImage?.object_key
                                         ? getStaticImage(coverImage.object_key)
@@ -116,7 +116,7 @@ export const TournamentImagesSettings = ({
                         <Col xs={24} md={12}>
                             <UploadImage
                                 name="header_image_id"
-                                label="Шапка турнира"
+                                label="Обложка турнира"
                                 initialPreviewUrl={
                                     headerImage?.object_key
                                         ? getStaticImage(headerImage.object_key)
@@ -127,11 +127,12 @@ export const TournamentImagesSettings = ({
                             />
                         </Col>
                     </Row>
-                    <Form.Item>
+                    <Form.Item style={{ marginBottom: 0 }}>
                         <Button
                             type="primary"
                             htmlType="submit"
                             loading={isLoading}
+                            style={{ width: 150 }}
                         >
                             Сохранить
                         </Button>

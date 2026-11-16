@@ -62,6 +62,7 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
                                     <TournamentPageHeader
                                         title={currentData?.name}
                                         onBack={handleBack}
+                                        backHref={`/tournaments/${params.tournamentId}`}
                                     />
                                     <SeriesList />
                                 </div>

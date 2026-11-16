@@ -59,3 +59,32 @@ $inputHeight: 70px;
         cursor: auto !important;
     }
 }
+
+/* Узкие экраны: уменьшаем счёт, чтобы он помещался между никами. */
+.compact {
+    width: 122px;
+
+    .scoreWrapper {
+        width: 122px;
+        height: 48px;
+    }
+
+    .scoreText {
+        padding-top: 0;
+        font-size: 26px !important;
+    }
+
+    .input {
+        width: 44px !important;
+        padding: 0 4px !important;
+        line-height: 46px !important;
+    }
+
+    .actions {
+        min-height: 0;
+    }
+
+    .actionsPlaceholder {
+        height: 0;
+    }
+}

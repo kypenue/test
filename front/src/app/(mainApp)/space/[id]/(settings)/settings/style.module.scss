@@ -12,6 +12,10 @@
     padding: clamp(16px, 2vw, 24px);
     gap: clamp(16px, 2vw, 24px);
     overflow: hidden;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    background: transparent !important;
 }
 
 .fill {
@@ -60,6 +64,7 @@
     margin: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    background: transparent !important;
 }
 
 .siderFooter {

@@ -4,7 +4,7 @@ import { useGetAllUsersQuery } from "@/services/User/user";
 import { useDebounceValue } from "usehooks-ts";
 import { App, Avatar, Divider, List, message, Select, Spin } from "antd";
 import { useCallback, useMemo } from "react";
-import { userMock } from "@/shared/constants/userMock";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { TournamentRoles } from "@/components/TournamentRoles";
 import { useAssignTournamentRoleMutation } from "@/services/Roles/roles";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
@@ -37,7 +37,7 @@ const ModeratorsPage = ({ params: { tournamentId } }: ModeratorsPageProps) => {
                 <List>
                     <List.Item>
                         <List.Item.Meta
-                            avatar={<Avatar src={userMock.avatar} />}
+                            avatar={<Avatar src={getStaticImage()} />}
                             title={`${option.surname} ${option.name}`}
                             description={option.username}
                         />

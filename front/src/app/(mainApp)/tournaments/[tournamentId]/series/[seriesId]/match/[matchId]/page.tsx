@@ -31,7 +31,6 @@ import { ComplaintsMatchList } from "@/components/Complaints/ComplaintsMatchList
 import { useGetComplaintsByMatchQuery } from "@/services/Complaints/complaints";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
-import { useRouter } from "next/navigation";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import s from "./style.module.scss";
 
@@ -40,7 +39,6 @@ export interface MatchPageProps {
 }
 
 const MatchPage = ({ params }: MatchPageProps) => {
-    const router = useRouter();
     const { message } = App.useApp();
     const [api, contextHolder] = notification.useNotification();
     const { currentData: tournament } = useGetTournamentByIdQuery({
@@ -150,16 +148,12 @@ const MatchPage = ({ params }: MatchPageProps) => {
         guestScore: number | undefined,
     ) => form.setValue("score", [homeScore, guestScore], { shouldDirty: true });
 
-    const handleBack = () => {
-        router.back();
-    };
-
     const backButton = (
         <Button
             className={s.cornerBack}
             size={"large"}
             icon={<ArrowLeftOutlined />}
-            onClick={handleBack}
+            href={`/tournaments/${params.tournamentId}/series/${params.seriesId}`}
         >
             Назад
         </Button>

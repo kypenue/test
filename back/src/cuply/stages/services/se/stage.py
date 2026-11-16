@@ -23,6 +23,7 @@ from cuply.teams.schemas.teams import TeamShortReadSchema
 from cuply.tournaments.models import (
     TournamentModel, TournamentRegisteredUserModel,
 )
+from cuply.upload.photo_url import profile_photo_url
 
 
 class SEStageService(AbstractStageService):
@@ -100,6 +101,14 @@ class SEStageService(AbstractStageService):
         for participant in participants:
             tournament_participants_data[participant.account_id] = participant
 
+        # Аватары участников — одним запросом, чтобы сетка рисовала
+        # те же фото, что и профиль/история.
+        profile_photos = await uow.upload_repo.find_profile_photos_by_owners(
+            participant.account.user_id
+            for participant in participants
+            if participant.account is not None
+        )
+
         gamer_data = {}
 
         series_list = []
@@ -123,6 +132,11 @@ class SEStageService(AbstractStageService):
                             gamer_data[gamer.id] = {
                                 "id": gamer.id,
                                 "name": gamer.login,
+                                "username": gamer.user.username,
+                                "photo_url": profile_photo_url(
+                                    gamer.user_id,
+                                    profile_photos.get(gamer.user_id),
+                                ),
                                 "country": gamer.user.country,
                                 "city": gamer.user.city,
                                 "team": team_data,

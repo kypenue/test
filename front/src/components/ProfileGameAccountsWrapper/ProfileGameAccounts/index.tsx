@@ -6,6 +6,8 @@ import { PlatformIcon } from "@/components/PlatformIcon";
 import { useGetProfileGames } from "@/shared/hooks/useGetProfileGames";
 import { ContentCard } from "@/components/ContentCard";
 import { GamerModel } from "@/shared/types/models/Games";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
+import s from "./ProfileGameAccounts.module.scss";
 
 export interface ProfileGameAccountsProps {
     userId: string;
@@ -34,13 +36,33 @@ export const ProfileGameAccounts = ({
             )}
             {data && (
                 <Row gutter={[16, 16]}>
-                    {data?.map((item) => (
+                    {data?.map((item) => {
+                        const artKey =
+                            item.game.cover_image?.object_key ??
+                            item.game.image?.object_key;
+                        return (
                         <Col xs={24} sm={12} key={item.id}>
                             <Card
+                                className={s.card}
                                 style={{ backgroundColor: "#090019" }}
                                 type={"inner"}
                             >
-                                <Row align={"middle"} justify={"space-between"}>
+                                {artKey && (
+                                    <div
+                                        className={s.gameArt}
+                                        style={{
+                                            backgroundImage: `url(${getStaticImage(
+                                                artKey,
+                                            )})`,
+                                        }}
+                                        aria-hidden
+                                    />
+                                )}
+                                <Row
+                                    className={s.cardContent}
+                                    align={"middle"}
+                                    justify={"space-between"}
+                                >
                                     <Col>
                                         <Typography.Title level={4}>
                                             <Flex gap={8}>
@@ -63,7 +85,8 @@ export const ProfileGameAccounts = ({
                                 </Row>
                             </Card>
                         </Col>
-                    ))}
+                        );
+                    })}
                 </Row>
             )}
         </>

@@ -200,6 +200,9 @@ class TournamentPartialUpdateSchema(BaseModel):
     cover_image_id: Optional[int] = None
     header_image_id: Optional[int] = None
 
+    # Привязка существующего турнира к пространству; null — отвязать.
+    community_id: Optional[UUID] = None
+
     is_primary: Optional[bool] = None
 
 
