@@ -17,8 +17,8 @@ from cuply.auth.base_config import (
 from cuply.auth.managers import UserManager, get_user_manager
 from cuply.auth.models import UserModel
 from cuply.auth.schemas import (
+    UserPublicProfileReadSchema,
     UserReadSchema,
-    UserShortReadSchema,
     UserUpdateSchema,
     UserUpdatePasswordSchema,
     UserWithRolesReadSchema,
@@ -129,7 +129,7 @@ async def get_user(
     user_id: str,
     uow: UOWDepAsync,
     user: UserModel = Depends(current_active_user_optional),
-) -> UserReadSchema | UserShortReadSchema:
+) -> UserReadSchema | UserPublicProfileReadSchema:
     """ Get user by numeric id or nickname. """
     async with uow:
         result = await user_service.get(uow, user_id, user)

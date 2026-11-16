@@ -1,4 +1,12 @@
+/* Ссылка должна занимать только ширину заголовка, а не всю строку:
+   иначе кликабельным становится пустое место справа. */
+.moreLink {
+    display: inline-block;
+}
+
 .title {
+    display: inline-block;
+    margin: 0 0 12px !important;
     font-weight: 500 !important;
     transition: 0.2s;
 

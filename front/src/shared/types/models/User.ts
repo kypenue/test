@@ -23,6 +23,10 @@ export interface UserModel {
     updated_at: string;
     country: string;
     city: string;
+    // Свободный текст «Информация о себе» (до 500 символов).
+    about?: string | null;
+    // Упорядоченный список ссылок на соцсети (до 5 штук).
+    social_links?: string[] | null;
     rating: number;
     role: number;
     system_roles: Array<SYSTEM_ROLES>;

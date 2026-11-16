@@ -6,6 +6,11 @@ from pydantic import EmailStr, ConfigDict, BaseModel, Field, field_validator
 from pydantic_core.core_schema import FieldValidationInfo
 
 from cuply.addresses.constants import is_known_country
+from cuply.auth.social_links import (
+    ABOUT_MAX_LENGTH,
+    normalize_about,
+    normalize_social_links,
+)
 from cuply.auth.username import validate_username
 from cuply.users.models import SystemRoleTypes
 
@@ -56,6 +61,9 @@ class UserReadSchema(UserPhotoSchema, schemas.BaseUser[int]):
     country: Optional[str]
     city: Optional[str]
 
+    about: Optional[str] = None
+    social_links: Optional[list[str]] = None
+
     tg_login: Optional[str]
 
     role: Optional[int]
@@ -87,6 +95,17 @@ class UserShortReadSchema(UserPhotoSchema, BaseModel):
     birth_date: dt.date
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserPublicProfileReadSchema(UserShortReadSchema):
+    """Публичная часть профиля.
+
+    Отдаётся вместо полной схемы, когда у зрителя нет доступа к контактам
+    (не подтверждён email или не привязан Telegram), но информация о себе
+    и ссылки на соцсети должны быть видны всем.
+    """
+    about: Optional[str] = None
+    social_links: Optional[list[str]] = None
 
 
 class UserWithTgReadSchema(UserPhotoSchema, BaseModel):
@@ -140,6 +159,8 @@ class UserUpdateSchema(BaseModel):
     country: Optional[str] = None
     city: Optional[str] = None
     username: Optional[str] = None
+    about: Optional[str] = Field(default=None, max_length=ABOUT_MAX_LENGTH)
+    social_links: Optional[list[str]] = None
 
     @field_validator("country")
     def validate_country(cls, value: Optional[str]) -> Optional[str]:
@@ -154,6 +175,18 @@ class UserUpdateSchema(BaseModel):
         if value is None:
             return None
         return validate_username(value)
+
+    @field_validator("about")
+    def validate_about(cls, value: Optional[str]) -> Optional[str]:
+        return normalize_about(value)
+
+    @field_validator("social_links")
+    def validate_social_links(
+        cls, value: Optional[list[str]]
+    ) -> Optional[list[str]]:
+        if value is None:
+            return None
+        return normalize_social_links(value)
 
 
 class UserUpdateEmailSchema(BaseModel):

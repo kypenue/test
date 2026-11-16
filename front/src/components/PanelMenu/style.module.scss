@@ -16,3 +16,108 @@
     background: transparent !important;
     border: 0 !important;
 }
+
+.mobileBar {
+    width: 100%;
+    padding: 12px 14px;
+}
+
+.mobileName {
+    overflow: hidden;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobileHint {
+    overflow: hidden;
+    color: rgba(227, 233, 245, 0.55);
+    font-size: 12px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.drawerFooter {
+    margin-top: 16px;
+}
+
+/* Кнопка выхода в том же цвете, что и остальное меню. */
+.logoutButton {
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: #fff !important;
+
+    &:hover,
+    &:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.75) !important;
+        color: #fff !important;
+    }
+}
+
+/* Мобильное меню: один фон на весь Drawer (без тёмного блока под пунктами)
+   и один цвет текста. Слой вынесен в композитинг, чтобы браузер на телефоне
+   не дорисовывал фон рывками во время прокрутки. */
+.drawerRoot {
+    :global(.ant-drawer-content),
+    :global(.ant-drawer-wrapper-body),
+    :global(.ant-drawer-header),
+    :global(.ant-drawer-body) {
+        background: #1c173a !important;
+    }
+
+    :global(.ant-drawer-content-wrapper) {
+        height: 100dvh !important;
+        will-change: transform;
+        backface-visibility: hidden;
+    }
+
+    :global(.ant-drawer-content) {
+        transform: translateZ(0);
+    }
+
+    :global(.ant-drawer-header) {
+        border-bottom: 0 !important;
+    }
+
+    :global(.ant-drawer-body) {
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    :global(.ant-menu) {
+        background: transparent !important;
+        border-inline-end: 0 !important;
+    }
+
+    :global(.ant-menu-item),
+    :global(.ant-menu-submenu-title) {
+        color: #fff !important;
+    }
+
+    :global(.ant-menu-item a) {
+        color: inherit !important;
+    }
+
+    :global(.ant-menu-item:hover) {
+        background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Выбранный пункт отличается небольшой белой полосой слева,
+       а не другим фоном. */
+    :global(.ant-menu-item-selected) {
+        background:
+            linear-gradient(#fff, #fff) left center / 3px 18px no-repeat
+            transparent !important;
+        color: #fff !important;
+        font-weight: 600;
+    }
+
+    :global(.ant-menu-item-divider) {
+        background: rgba(255, 255, 255, 0.18) !important;
+    }
+}

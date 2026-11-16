@@ -10,7 +10,6 @@ import {
     Typography,
 } from "antd";
 import Link from "next/link";
-import { FaTelegramPlane } from "react-icons/fa";
 import {
     useGetCurrentUserQuery,
     useGetUserByIdQuery,
@@ -29,6 +28,7 @@ import { calculateAge } from "@/shared/lib/calculateAge";
 import { normalizeCountryName } from "@/shared/constants/countries";
 import { CountryFlag } from "@/components/CountryFlag";
 import { useProfileParams } from "@/components/ProfilePage/ProfileContext";
+import { UserSocialLinks } from "@/components/UserSocialLinks";
 
 export const ProfileInformation = () => {
     const { userId, profileHref } = useProfileParams();
@@ -111,14 +111,21 @@ export const ProfileInformation = () => {
                     {!currentData && isLoading && <Skeleton active />}
                     {currentData && (
                         <Flex vertical={true} gap={12}>
-                            <Descriptions layout={"vertical"}>
-                                <Descriptions.Item
-                                    className={s.description}
-                                    label="Имя и Фамилия"
-                                >
-                                    {currentData.name} {currentData.surname}
-                                </Descriptions.Item>
-                            </Descriptions>
+                            <Typography.Paragraph
+                                className={s.about}
+                                type={
+                                    currentData.about?.trim()
+                                        ? undefined
+                                        : "secondary"
+                                }
+                            >
+                                {currentData.about?.trim() ||
+                                    "Информация отсутствует."}
+                            </Typography.Paragraph>
+                            {/* Черта отделяет «Информацию о себе» от данных
+                                профиля — как нижняя отделяет соцсети. */}
+                            <Divider className={s.divider} />
+                            {/* Имя и фамилия уже видны под ником в шапке. */}
                             <Descriptions layout={"vertical"}>
                                 <Descriptions.Item
                                     className={s.description}
@@ -169,37 +176,30 @@ export const ProfileInformation = () => {
                                         }
                                     />
                                 )}
-                            <Divider className={s.divider} />
-                            {currentData.tg_login ? (
-                                <a
-                                    className={s.telegramLink}
-                                    href={`https://t.me/${currentData.tg_login}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Telegram: ${currentData.tg_login}`}
-                                    title={`Telegram: ${currentData.tg_login}`}
-                                >
-                                    <FaTelegramPlane
-                                        className={s.telegramIcon}
-                                        aria-hidden
+                            {(currentData.tg_login ||
+                                (currentData.social_links?.length ?? 0) >
+                                    0) && (
+                                <>
+                                    <Divider className={s.divider} />
+                                    <UserSocialLinks
+                                        tgLogin={currentData.tg_login}
+                                        links={currentData.social_links}
                                     />
-                                </a>
-                            ) : (
-                                isCurrentUser && (
-                                    <Alert
-                                        message={"Укажите Telegram"}
-                                        description={
-                                            <>
-                                                Для участия в турнирах
-                                                необходимо указать Telegram для
-                                                связи{" "}
-                                                <Link href={"/panel"}>
-                                                    в настройках
-                                                </Link>
-                                            </>
-                                        }
-                                    />
-                                )
+                                </>
+                            )}
+                            {!currentData.tg_login && isCurrentUser && (
+                                <Alert
+                                    message={"Укажите Telegram"}
+                                    description={
+                                        <>
+                                            Для участия в турнирах необходимо
+                                            указать Telegram для связи{" "}
+                                            <Link href={"/panel"}>
+                                                в настройках
+                                            </Link>
+                                        </>
+                                    }
+                                />
                             )}
                         </Flex>
                     )}

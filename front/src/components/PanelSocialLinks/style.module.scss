@@ -1,0 +1,135 @@
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid rgba(227, 233, 245, 0.12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        opacity 0.2s ease;
+    cursor: default;
+    will-change: transform;
+}
+
+.rowDragging {
+    border-color: rgba(122, 82, 255, 0.8);
+    background: rgba(122, 82, 255, 0.12);
+    opacity: 0.85;
+}
+
+.handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(227, 233, 245, 0.6);
+    /* Шесть точек заметно крупнее и по центру плашки. */
+    font-size: 21px;
+    cursor: grab;
+    /* На тач-экранах жест должен вести список, а не скроллить страницу. */
+    touch-action: none;
+    user-select: none;
+
+    &:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+}
+
+.field {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fieldLabel {
+    margin-bottom: 4px;
+    color: rgba(227, 233, 245, 0.7);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.fieldError {
+    margin-top: 4px;
+    color: #ff7875;
+    font-size: 12px;
+}
+
+.deleteButton {
+    flex: 0 0 auto;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 8px;
+    margin-top: 16px;
+}
+
+.addWrap {
+    display: inline-flex;
+}
+
+.addButton {
+    min-width: 140px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* На телефоне кнопки идут в колонку на всю ширину, иначе они
+   переносятся внутри общего блока и наезжают друг на друга. */
+@media (max-width: 575px) {
+    .footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .addWrap {
+        display: flex;
+        width: 100%;
+    }
+
+    .addWrap :global(.ant-btn) {
+        width: 100%;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions :global(.ant-btn) {
+        width: 100%;
+    }
+}

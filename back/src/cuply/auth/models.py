@@ -12,6 +12,7 @@ from sqlalchemy import (
     Date, Integer,
     Index,
     ForeignKey,
+    JSON,
     func,
 )
 from sqlalchemy.orm import relationship
@@ -48,6 +49,13 @@ class UserModel(SQLAlchemyBaseUserTable[int], BaseOrmModel):
 
     country = Column(Text, nullable=True, doc="Country")
     city = Column(Text, nullable=True, doc="City")
+
+    about = Column(Text, nullable=True, doc="About the user, free-form text")
+    social_links = Column(
+        JSON,
+        nullable=True,
+        doc="Social links (ordered JSON list of URLs, up to 5)",
+    )
 
     tg_login = Column(Text, nullable=True, unique=True, doc="Telegram Login")
     chat_id = Column(BigInteger, nullable=True, unique=True, doc="Telegram Chat ID")
