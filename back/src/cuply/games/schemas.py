@@ -30,6 +30,7 @@ class GameShortReadSchema(BaseModel):
     name: str
 
     image: Optional[UploadRead] = None
+    cover_image: Optional[UploadRead] = None
 
     model_config = ConfigDict(from_attributes=True)
 

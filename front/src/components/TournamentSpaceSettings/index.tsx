@@ -10,6 +10,7 @@ import {
     Select,
     message,
 } from "antd";
+import { CloseOutlined, DownOutlined } from "@ant-design/icons";
 import { ContentCard } from "@/components/ContentCard";
 import { useGetCurrentUserQuery } from "@/services/User/user";
 import { useGetCommunitiesQuery } from "@/services/Communities/community";
@@ -105,13 +106,14 @@ export const TournamentSpaceSettings = ({
     };
 
     return (
-        <ContentCard title="Пространство">
+        <ContentCard title="Пространство" style={{ paddingBottom: 16 }}>
             {contextHolder}
             <Form layout="vertical">
                 <Form.Item
                     label="Пространство турнира"
+                    style={{ marginBottom: 0 }}
                     extra={
-                        <div style={{ margin: "8px 0" }}>
+                        <div style={{ margin: "8px 0 0" }}>
                             Добавьте существующий турнир в пространство или
                             перенесите его в другое. Список содержит
                             пространства, которыми вы управляете.
@@ -123,13 +125,54 @@ export const TournamentSpaceSettings = ({
                             style={{ flex: "1 1 320px", minWidth: 240 }}
                             size="large"
                             showSearch
-                            allowClear
+                            allowClear={false}
                             loading={isLoading}
                             value={communityId}
                             onChange={setCommunityId}
                             placeholder="Без пространства"
                             optionFilterProp="label"
                             options={options}
+                            suffixIcon={
+                                <span
+                                    style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 8,
+                                    }}
+                                >
+                                    {communityId && (
+                                        <span
+                                            role="button"
+                                            aria-label="Очистить пространство"
+                                            onMouseDown={(event) => {
+                                                event.preventDefault();
+                                                event.stopPropagation();
+                                            }}
+                                            onClick={(event) => {
+                                                event.preventDefault();
+                                                event.stopPropagation();
+                                                setCommunityId(undefined);
+                                            }}
+                                            style={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                width: 16,
+                                                height: 16,
+                                                borderRadius: "50%",
+                                                background:
+                                                    "rgba(255,255,255,0.18)",
+                                                cursor: "pointer",
+                                            }}
+                                        >
+                                            <CloseOutlined
+                                                style={{ fontSize: 9 }}
+                                            />
+                                        </span>
+                                    )}
+                                    <DownOutlined style={{ fontSize: 10 }} />
+                                </span>
+                            }
                             labelRender={(props) => {
                                 const item = resolvedCommunitiesById.get(
                                     props.value as string,
@@ -192,7 +235,7 @@ export const TournamentSpaceSettings = ({
                             type="primary"
                             loading={isSaving}
                             onClick={handleSave}
-                            style={{ minWidth: 130 }}
+                            style={{ width: 150 }}
                         >
                             Сохранить
                         </Button>

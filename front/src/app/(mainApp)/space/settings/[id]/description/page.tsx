@@ -168,7 +168,7 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
                                 type="primary"
                                 htmlType="submit"
                                 loading={isSaving}
-                                style={{ minWidth: 130 }}
+                                style={{ width: 150 }}
                             >
                                 Сохранить
                             </Button>

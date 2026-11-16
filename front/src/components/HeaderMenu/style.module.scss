@@ -24,6 +24,22 @@
     background: var(--cuply-header-bg) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     color: var(--cuply-header-text);
+
+    /*
+     * scrollbar-gutter: stable резервирует полосу справа даже когда
+     * скроллбара нет. Фиксированная шапка шириной 100% эту полосу не
+     * покрывает, и справа остаётся светлая полоска. Дорисовываем её.
+     */
+    &::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: calc(100vw - 100%);
+        height: var(--cuply-header-height);
+        background: var(--cuply-header-bg);
+        pointer-events: none;
+    }
 }
 
 .inner {

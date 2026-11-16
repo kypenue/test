@@ -6,18 +6,8 @@ import { PlatformIcon } from "@/components/PlatformIcon";
 import { useGetProfileGames } from "@/shared/hooks/useGetProfileGames";
 import { ContentCard } from "@/components/ContentCard";
 import { GamerModel } from "@/shared/types/models/Games";
-import eafc24 from "../../../../public/organizersLanding/eafc24.png";
-import eafc25 from "../../../../public/organizersLanding/eafc25.png";
-import eafc26 from "../../../../public/organizersLanding/eafc26.png";
-import eafc27 from "../../../../public/organizersLanding/eafc27.png";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import s from "./ProfileGameAccounts.module.scss";
-
-const GAME_ART: Record<string, string> = {
-    "EA FC24": eafc24.src,
-    "EA FC25": eafc25.src,
-    "EA FC26": eafc26.src,
-    "EA FC27": eafc27.src,
-};
 
 export interface ProfileGameAccountsProps {
     userId: string;
@@ -46,18 +36,24 @@ export const ProfileGameAccounts = ({
             )}
             {data && (
                 <Row gutter={[16, 16]}>
-                    {data?.map((item) => (
+                    {data?.map((item) => {
+                        const artKey =
+                            item.game.cover_image?.object_key ??
+                            item.game.image?.object_key;
+                        return (
                         <Col xs={24} sm={12} key={item.id}>
                             <Card
                                 className={s.card}
                                 style={{ backgroundColor: "#090019" }}
                                 type={"inner"}
                             >
-                                {GAME_ART[item.game.name] && (
+                                {artKey && (
                                     <div
                                         className={s.gameArt}
                                         style={{
-                                            backgroundImage: `url(${GAME_ART[item.game.name]})`,
+                                            backgroundImage: `url(${getStaticImage(
+                                                artKey,
+                                            )})`,
                                         }}
                                         aria-hidden
                                     />
@@ -89,7 +85,8 @@ export const ProfileGameAccounts = ({
                                 </Row>
                             </Card>
                         </Col>
-                    ))}
+                        );
+                    })}
                 </Row>
             )}
         </>

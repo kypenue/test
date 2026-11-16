@@ -14,15 +14,23 @@
     background-repeat: no-repeat;
 }
 
+/* «Назад» в левом верхнем углу hero — как на страницах матча и серии. */
+.backButton {
+    position: absolute;
+    top: 24px;
+    left: clamp(16px, 3vw, 40px);
+    z-index: 2;
+}
+
 /* Обложка турнира слева от названия в hero. Прижата к тексту справа,
  * чтобы рядом с заголовком не оставалось пустого провала. */
 .coverCol {
     position: relative;
     z-index: 1;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: flex-end;
-    padding: 24px 32px 24px 24px;
+    padding: 24px 0 24px 24px;
 }
 
 .cover {

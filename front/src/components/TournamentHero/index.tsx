@@ -1,4 +1,5 @@
 import { Button, Col, Flex, Row, Spin, Typography } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import bg from "../../../public/tournament_bg.jpg";
 import { useToken } from "@/shared/hooks/useToken";
@@ -64,6 +65,14 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
             )}
             {currentData && (
                 <>
+                    <Button
+                        className={s.backButton}
+                        href="/tournaments"
+                        icon={<ArrowLeftOutlined />}
+                        size="large"
+                    >
+                        Назад
+                    </Button>
                     <div
                         className={s.hero}
                         style={{

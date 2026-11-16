@@ -27,14 +27,14 @@ const TournamentSettingsPage = ({
                         isStagesStepperVisible={true}
                         tournament={tournament}
                     />
-                    <TournamentSpaceSettings
-                        tournamentId={tournament.id}
-                        community={tournament.community}
-                    />
                     <TournamentImagesSettings
                         tournamentId={tournament.id}
                         coverImage={tournament.cover_image}
                         headerImage={tournament.header_image}
+                    />
+                    <TournamentSpaceSettings
+                        tournamentId={tournament.id}
+                        community={tournament.community}
                     />
                 </>
             ) : (

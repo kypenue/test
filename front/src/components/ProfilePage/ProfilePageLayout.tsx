@@ -17,8 +17,10 @@ export const ProfilePageLayout = ({
         <Layout>
             <Content
                 style={{
-                    margin: breakpoints.xs ? "8px 8px" : "24px 16px",
+                    margin: breakpoints.xs ? "8px auto" : "24px auto",
                     padding: breakpoints.xs ? 8 : 24,
+                    width: "100%",
+                    maxWidth: 1120,
                     // Профиль занимает весь экран: футер остаётся ниже
                     // области просмотра, и до него нужно прокрутить страницу.
                     minHeight: `calc(100vh - var(--cuply-header-height) - ${

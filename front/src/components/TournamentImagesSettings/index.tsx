@@ -96,7 +96,7 @@ export const TournamentImagesSettings = ({
     };
 
     return (
-        <ContentCard title="Шапка турнира" style={{ paddingBottom: 16 }}>
+        <ContentCard title="Оформление" style={{ paddingBottom: 16 }}>
             <FormProvider {...form}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <Row gutter={[16, 0]}>
@@ -132,7 +132,7 @@ export const TournamentImagesSettings = ({
                             type="primary"
                             htmlType="submit"
                             loading={isLoading}
-                            style={{ minWidth: 130 }}
+                            style={{ width: 150 }}
                         >
                             Сохранить
                         </Button>

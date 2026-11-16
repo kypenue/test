@@ -95,11 +95,9 @@ export const SpaceMiniCard = ({ space }: SpaceMiniCardProps) => {
                     {creatorUsername}
                 </h3>
                 <p className={s.role}>Стример</p>
-                {showDescription && (
-                    <p className={s.desc} title={space.description}>
-                        {space.description}
-                    </p>
-                )}
+                <p className={s.desc} title={showDescription ? space.description : undefined}>
+                    {showDescription ? space.description : ""}
+                </p>
             </NewCard>
         </div>
     );
