@@ -71,7 +71,7 @@ const userApi = api
                     method: "PATCH",
                     body,
                 }),
-                invalidatesTags: ["CURRENT_USER_INFO"],
+                invalidatesTags: ["CURRENT_USER_INFO", "USER"],
             }),
             getAllUsers: build.query<
                 PaginatedResponse<Array<UserModel>>,

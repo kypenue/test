@@ -17,7 +17,6 @@ import {
 } from "@/services/User/user";
 import dayjs from "dayjs";
 import { FormInput } from "@/components/PanelPersonalForm/FormInput";
-import { ConnectTelegram } from "@/components/ConnectTelegram";
 import { normalizeCountryName } from "@/shared/constants/countries";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { UserModel } from "@/shared/types/models/User";
@@ -174,7 +173,7 @@ export const PanelPersonalForm = () => {
                         </Col>
                     </Row>
                     <Row gutter={8}>
-                        <Col span={12}>
+                        <Col span={24}>
                             <FormInput
                                 name={"email"}
                                 prefix={<MailOutlined />}
@@ -183,9 +182,6 @@ export const PanelPersonalForm = () => {
                                 label={"Email"}
                                 disabled={true}
                             />
-                        </Col>
-                        <Col span={12}>
-                            <ConnectTelegram />
                         </Col>
                     </Row>
                     <Row gutter={8}>

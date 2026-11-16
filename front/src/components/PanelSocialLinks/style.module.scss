@@ -1,0 +1,86 @@
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid rgba(227, 233, 245, 0.12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.rowDragging {
+    border-color: rgba(122, 82, 255, 0.8);
+    background: rgba(122, 82, 255, 0.12);
+    opacity: 0.85;
+}
+
+.handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(227, 233, 245, 0.55);
+    font-size: 16px;
+    cursor: grab;
+    /* На тач-экранах жест должен вести список, а не скроллить страницу. */
+    touch-action: none;
+    user-select: none;
+
+    &:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+}
+
+.field {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fieldLabel {
+    margin-bottom: 4px;
+    color: rgba(227, 233, 245, 0.7);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.fieldError {
+    margin-top: 4px;
+    color: #ff7875;
+    font-size: 12px;
+}
+
+.deleteButton {
+    flex: 0 0 auto;
+    margin-top: 20px;
+}
+
+.footer {
+    margin-top: 16px;
+}

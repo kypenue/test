@@ -69,9 +69,9 @@ export const ConnectTelegram = () => {
                         <Row
                             gutter={[8, 16]}
                             align={"middle"}
-                            wrap={false}
+                            wrap={true}
                         >
-                            <Col flex={"auto"}>
+                            <Col flex={"auto"} style={{ minWidth: 0 }}>
                                 <Tooltip
                                     trigger={["focus"]}
                                     title={infoText}

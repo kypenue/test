@@ -18,8 +18,8 @@ from cuply.auth.managers import UserManager
 from cuply.auth.models import UserModel
 from cuply.auth.username import USERNAME_TAKEN_MESSAGE, validate_username
 from cuply.auth.schemas import (
+    UserPublicProfileReadSchema,
     UserReadSchema,
-    UserShortReadSchema,
     UserUpdateSchema,
     UserUpdatePasswordSchema,
     UserWithRolesReadSchema,
@@ -56,12 +56,12 @@ class UserService:
             return await uow.user_repo.find_one(id=int(identifier))
         return await uow.user_repo.find_by_username_ci(identifier)
 
-    async def get(self, uow: AsyncUnitOfWork, user_id: str | int, user: UserModel) -> UserReadSchema | UserShortReadSchema:
+    async def get(self, uow: AsyncUnitOfWork, user_id: str | int, user: UserModel) -> UserReadSchema | UserPublicProfileReadSchema:
         """ Get user by id or nickname. """
         requested_user = await self._find_by_identifier(uow, user_id)
         raise_not_found_if_none(requested_user, user_id)
         if not user or not user.is_verified or not user.tg_login:
-            schema = UserShortReadSchema.model_validate(requested_user)
+            schema = UserPublicProfileReadSchema.model_validate(requested_user)
         else:
             schema = UserReadSchema.model_validate(requested_user)
         photos = await uow.upload_repo.find_profile_photos_by_owners([schema.id])

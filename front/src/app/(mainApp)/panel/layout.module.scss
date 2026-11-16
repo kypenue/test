@@ -18,3 +18,13 @@
     margin: 0 auto;
     padding: 0;
 }
+
+/* На телефоне боковое меню заменяется кнопкой «Меню» над контентом,
+   поэтому панель становится колонкой. */
+@media (max-width: 575px) {
+    .panel {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+    }
+}
