@@ -35,6 +35,7 @@ import { FaTelegramPlane } from "react-icons/fa";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { useAuthHref } from "@/shared/hooks/useAuthHref";
 import { usePathname } from "next/navigation";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 
 const { Header } = Layout;
 
@@ -107,7 +108,9 @@ export const HeaderMenu = () => {
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
+    // Без загруженного фото используем общую заглушку проекта.
     const photo = user?.photo_url ?? undefined;
+    const avatarSrc = photo || getStaticImage();
 
     const profileMenu = useMemo(() => {
         return getHeaderProfileMenu(
@@ -151,10 +154,8 @@ export const HeaderMenu = () => {
     const menuToggleIcon = isDrawerOpen ? <CloseOutlined /> : <MenuOutlined />;
     const menuToggleLabel = isDrawerOpen ? "Закрыть меню" : "Меню";
 
-    const profileTrigger = photo ? (
-        <Avatar src={<img src={photo} alt="avatar" />} />
-    ) : (
-        <Avatar icon={<UserOutlined />} />
+    const profileTrigger = (
+        <Avatar src={<img src={avatarSrc} alt="avatar" />} />
     );
 
     return (
@@ -320,11 +321,7 @@ export const HeaderMenu = () => {
                                         shape="square"
                                         size="large"
                                         icon={
-                                            photo ? (
-                                                <img src={photo} alt="" />
-                                            ) : (
-                                                <UserOutlined />
-                                            )
+                                            <img src={avatarSrc} alt="" />
                                         }
                                     />
                                 </Col>

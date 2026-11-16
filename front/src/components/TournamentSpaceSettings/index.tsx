@@ -111,7 +111,7 @@ export const TournamentSpaceSettings = ({
                 <Form.Item
                     label="Пространство турнира"
                     extra={
-                        <div style={{ marginTop: 8 }}>
+                        <div style={{ margin: "8px 0" }}>
                             Добавьте существующий турнир в пространство или
                             перенесите его в другое. Список содержит
                             пространства, которыми вы управляете.

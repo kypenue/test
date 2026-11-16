@@ -8,7 +8,7 @@ import {
 import { useUploadFileMutation } from "@/services/Files/files";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsCurrentUserState } from "@/shared/hooks/useIsCurrentUser";
-import { userMock } from "@/shared/constants/userMock";
+import { getStaticImage } from "@/shared/lib/getStaticImage";
 import React, { useMemo } from "react";
 import { useProfileParams } from "@/components/ProfilePage/ProfileContext";
 import s from "./style.module.scss";
@@ -25,7 +25,7 @@ export const ProfileUserTop = () => {
     // Аватар приходит вместе с пользователем, отдельного запроса и его
     // состояния загрузки больше нет. Неавторизованному посетителю
     // /users/{id} отдаёт краткую схему без photo_url — для чужого
-    // профиля остаётся заглушка, для своего — «загрузить фото».
+    // профиля остаётся общая заглушка, для своего — «загрузить фото».
     const photoUrl = useMemo(() => {
         if (currentData?.photo_url) {
             return currentData.photo_url;
@@ -37,7 +37,7 @@ export const ProfileUserTop = () => {
             // Свой аккаунт ещё грузится: не подставляем чужую заглушку.
             return "";
         }
-        return userMock.avatar;
+        return getStaticImage();
     }, [currentData?.photo_url, isCurrentUser, isCurrentUserResolved]);
 
     return (

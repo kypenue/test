@@ -128,38 +128,41 @@ const UploadImage = ({
             control={control}
             name={name}
             render={({ field }) => (
-                <Form.Item layout="vertical" label={label} {...field}>
+                <Form.Item
+                    layout="vertical"
+                    label={label}
+                    {...field}
+                    style={{ marginBottom: 12 }}
+                >
                     {preview ? (
-                        <>
-                            <div className={s.previewWrapper}>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    src={preview}
-                                    alt={label}
-                                    className={s.previewImage}
-                                />
-                                <div className={s.overlay}>
+                        <div className={s.previewWrapper}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={preview}
+                                alt={label}
+                                className={s.previewImage}
+                            />
+                            <div className={s.overlay}>
+                                <div className={s.overlayActions}>
                                     <Upload {...uploadProps}>
                                         <Button
                                             icon={<UploadOutlined />}
                                             size={"small"}
                                         >
-                                            Заменить изображение
+                                            Заменить
                                         </Button>
                                     </Upload>
+                                    <Button
+                                        danger
+                                        size={"small"}
+                                        icon={<DeleteOutlined />}
+                                        onClick={handleRemove}
+                                    >
+                                        Удалить
+                                    </Button>
                                 </div>
                             </div>
-                            <div className={s.removeRow}>
-                                <Button
-                                    danger
-                                    size={"small"}
-                                    icon={<DeleteOutlined />}
-                                    onClick={handleRemove}
-                                >
-                                    Удалить
-                                </Button>
-                            </div>
-                        </>
+                        </div>
                     ) : (
                         <Dragger {...uploadProps} className={s.dragger}>
                             <p className="ant-upload-drag-icon">

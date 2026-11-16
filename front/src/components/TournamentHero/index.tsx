@@ -79,16 +79,22 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                         }}
                     />
                     <Col md={10} xs={0} className={s.coverCol}>
-                        {coverKey && (
-                            <div
-                                className={s.cover}
-                                style={{
-                                    backgroundImage: `url("${API.baseUrl}/uploads/files/static/${coverKey}")`,
-                                }}
-                                role="img"
-                                aria-label={`Обложка турнира ${currentData.name}`}
-                            />
-                        )}
+                        <div
+                            className={s.cover}
+                            style={{
+                                backgroundImage: `url("${
+                                    coverKey
+                                        ? `${API.baseUrl}/uploads/files/static/${coverKey}`
+                                        : bg.src
+                                }")`,
+                            }}
+                            role="img"
+                            aria-label={
+                                coverKey
+                                    ? `Обложка турнира ${currentData.name}`
+                                    : "Заглушка обложки турнира"
+                            }
+                        />
                     </Col>
                     <Col xs={24} md={12} className={s.heroTitle}>
                         <Typography.Title>

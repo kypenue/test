@@ -8,16 +8,17 @@ import { UploadImage } from "@/components/ReglamentForm/UploadImage";
 import { FormProvider, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { spaceSchema } from "@/shared/validation/spaceSchema";
-import { App, Button, Divider, Form, Typography } from "antd";
+import { App, Button, Col, Divider, Form, Row, Typography } from "antd";
 import { useEffect, useMemo } from "react";
 import { UpdateCommunityArgs } from "@/services/Communities/community.model";
 import { useRouter } from "next/navigation";
 import { useGetTournamentsQuery } from "@/services/Tournament/tournament";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
+import { ContentCard } from "@/components/ContentCard";
 
 const Page = ({ params: { id } }: { params: { id: string } }) => {
-    const [update] = useUpdateCommunityMutation();
+    const [update, { isLoading: isSaving }] = useUpdateCommunityMutation();
     const [deleteCommunity, { isLoading: isDeleting }] =
         useDeleteCommunityMutation();
     const { currentData: community } = useGetCommunityByIdQuery({
@@ -129,34 +130,50 @@ const Page = ({ params: { id } }: { params: { id: string } }) => {
         <>
             <FormProvider {...form}>
                 <form onSubmit={handleSubmit(onSubmit)}>
-                    <UploadImage
-                        name="header_id"
-                        label="Обложка пространства"
-                        initialPreviewUrl={
-                            community?.header?.object_key
-                                ? getStaticImage(community.header.object_key)
-                                : undefined
-                        }
-                    />
-                    <UploadImage
-                        name="avatar_id"
-                        label="Аватар пространства"
-                        initialPreviewUrl={
-                            community?.avatar?.object_key
-                                ? getStaticImage(community.avatar.object_key)
-                                : undefined
-                        }
-                    />
+                    <ContentCard
+                        title="Оформление пространства"
+                        style={{ paddingBottom: 16 }}
+                    >
+                        <Row gutter={[16, 0]}>
+                            <Col xs={24} md={12}>
+                                <UploadImage
+                                    name="header_id"
+                                    label="Обложка пространства"
+                                    initialPreviewUrl={
+                                        community?.header?.object_key
+                                            ? getStaticImage(
+                                                  community.header.object_key,
+                                              )
+                                            : undefined
+                                    }
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <UploadImage
+                                    name="avatar_id"
+                                    label="Аватар пространства"
+                                    initialPreviewUrl={
+                                        community?.avatar?.object_key
+                                            ? getStaticImage(
+                                                  community.avatar.object_key,
+                                              )
+                                            : undefined
+                                    }
+                                />
+                            </Col>
+                        </Row>
 
-                    <Form.Item layout="vertical">
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            block
-                        >
-                            Сохранить
-                        </Button>
-                    </Form.Item>
+                        <Form.Item style={{ marginBottom: 0 }}>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={isSaving}
+                                style={{ minWidth: 130 }}
+                            >
+                                Сохранить
+                            </Button>
+                        </Form.Item>
+                    </ContentCard>
                 </form>
             </FormProvider>
 

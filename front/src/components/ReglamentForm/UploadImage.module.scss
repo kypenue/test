@@ -13,7 +13,7 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Кнопка замены появляется поверх картинки при наведении. */
+/* Кнопки замены и удаления появляются поверх картинки при наведении. */
 .overlay {
     position: absolute;
     inset: 0;
@@ -26,22 +26,22 @@
     transition: opacity 0.2s ease;
 }
 
+.overlayActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .previewWrapper:hover .overlay {
     opacity: 1;
 }
 
-/* На тач-устройствах наведения нет — оставляем кнопку видимой. */
+/* На тач-устройствах наведения нет — оставляем кнопки видимыми. */
 @media (hover: none) {
     .overlay {
         opacity: 1;
         background: rgba(9, 0, 25, 0.25);
     }
-}
-
-.removeRow {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 8px;
 }
 
 /* Компактная зона загрузки, пока картинки ещё нет. */

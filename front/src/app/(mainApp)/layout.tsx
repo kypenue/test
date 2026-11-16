@@ -44,6 +44,14 @@ export default function RootLayout({
     // /panel — личный кабинет на всю высоту окна, футер там не нужен.
     const isPanel = /^\/panel(\/|$)/.test(pathname ?? "");
 
+    // Настройки пространства — служебный раздел на всю высоту окна.
+    const isSpaceSettings = /^\/space\/settings(\/|$)/.test(pathname ?? "");
+
+    // Служебные разделы: футер не рендерим, а контент не обязан быть
+    // высотой в экран — иначе страница получает лишнюю прокрутку.
+    const isServiceSection =
+        isTournamentSettings || isPanel || isSpaceSettings;
+
     const isDev = process.env.NEXT_PUBLIC_APP_URL === "https://stage.cuply.pro";
 
     const openNotification = () => {
@@ -124,21 +132,25 @@ export default function RootLayout({
                                                 <div
                                                     style={{
                                                         flex: 1,
-                                                        /* Контент занимает
-                                                           минимум экран:
-                                                           футер остаётся
-                                                           ниже сгиба, и до
-                                                           него нужно
-                                                           прокрутить. */
-                                                        minHeight: "100dvh",
+                                                        /* На обычных страницах
+                                                           контент занимает
+                                                           минимум экран, чтобы
+                                                           футер был ниже
+                                                           сгиба. В служебных
+                                                           разделах футера нет. */
+                                                        minHeight:
+                                                            isServiceSection
+                                                                ? undefined
+                                                                : "100dvh",
                                                         display: "flex",
                                                         flexDirection: "column",
                                                     }}
                                                 >
                                                     {children}
                                                 </div>
-                                                {!isTournamentSettings &&
-                                                    !isPanel && <SiteFooter />}
+                                                {!isServiceSection && (
+                                                    <SiteFooter />
+                                                )}
                                             </Layout>
                                         </Layout>
                                     </App>

@@ -150,16 +150,12 @@ const MatchPage = ({ params }: MatchPageProps) => {
         guestScore: number | undefined,
     ) => form.setValue("score", [homeScore, guestScore], { shouldDirty: true });
 
-    const handleBack = () => {
-        router.back();
-    };
-
     const backButton = (
         <Button
             className={s.cornerBack}
             size={"large"}
             icon={<ArrowLeftOutlined />}
-            onClick={handleBack}
+            href={`/tournaments/${params.tournamentId}/series/${params.seriesId}`}
         >
             Назад
         </Button>
