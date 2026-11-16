@@ -106,7 +106,7 @@ export const TournamentSpaceSettings = ({
     };
 
     return (
-        <ContentCard title="Пространство" style={{ paddingBottom: 16 }}>
+        <ContentCard title="Пространство" style={{ paddingBottom: 8 }}>
             {contextHolder}
             <Form layout="vertical">
                 <Form.Item

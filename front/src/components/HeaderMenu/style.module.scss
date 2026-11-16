@@ -36,7 +36,7 @@
         position: fixed;
         top: 0;
         left: 0;
-        width: 100vw;
+        width: calc(100vw + 40px);
         height: var(--cuply-header-height);
         background: var(--cuply-header-bg);
         pointer-events: none;
