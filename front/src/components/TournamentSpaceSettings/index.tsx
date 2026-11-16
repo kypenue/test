@@ -144,11 +144,9 @@ export const TournamentSpaceSettings = ({
                                                           item.avatar
                                                               .object_key,
                                                       )
-                                                    : undefined
+                                                    : getStaticImage()
                                             }
-                                        >
-                                            {!item?.avatar ? "🤝" : null}
-                                        </Avatar>
+                                        />
                                         <span>{props.label}</span>
                                     </Flex>
                                 );
@@ -178,13 +176,9 @@ export const TournamentSpaceSettings = ({
                                                                       item.avatar
                                                                           .object_key,
                                                                   )
-                                                                : undefined
+                                                                : getStaticImage()
                                                         }
-                                                    >
-                                                        {!item.avatar
-                                                            ? "🤝"
-                                                            : null}
-                                                    </Avatar>
+                                                    />
                                                 }
                                                 title={item.title}
                                                 description="Пространство"
@@ -198,6 +192,7 @@ export const TournamentSpaceSettings = ({
                             type="primary"
                             loading={isSaving}
                             onClick={handleSave}
+                            style={{ minWidth: 130 }}
                         >
                             Сохранить
                         </Button>

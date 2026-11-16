@@ -1,6 +1,5 @@
 import { Button, Col, Flex, Row, Skeleton, Typography } from "antd";
 import { Avatar } from "@/components/Avatar";
-import { ContentCard } from "@/components/ContentCard";
 import {
     useDeletePhotoMutation,
     useGetUserByIdQuery,
@@ -9,36 +8,23 @@ import { useUploadFileMutation } from "@/services/Files/files";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useIsCurrentUserState } from "@/shared/hooks/useIsCurrentUser";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
-import React, { useMemo } from "react";
 import { useProfileParams } from "@/components/ProfilePage/ProfileContext";
 import s from "./style.module.scss";
 export const ProfileUserTop = () => {
     const { userId } = useProfileParams();
     const { xs } = useBreakpoint();
-    const { isCurrentUser, isResolved: isCurrentUserResolved } =
-        useIsCurrentUserState(userId);
+    const { isCurrentUser } = useIsCurrentUserState(userId);
 
     const { currentData, isLoading } = useGetUserByIdQuery(userId);
     const [upload] = useUploadFileMutation();
     const [deletePhoto] = useDeletePhotoMutation();
 
-    // Аватар приходит вместе с пользователем, отдельного запроса и его
-    // состояния загрузки больше нет. Неавторизованному посетителю
-    // /users/{id} отдаёт краткую схему без photo_url — для чужого
-    // профиля остаётся общая заглушка, для своего — «загрузить фото».
-    const photoUrl = useMemo(() => {
-        if (currentData?.photo_url) {
-            return currentData.photo_url;
-        }
-        if (isCurrentUser) {
-            return "";
-        }
-        if (!isCurrentUserResolved) {
-            // Свой аккаунт ещё грузится: не подставляем чужую заглушку.
-            return "";
-        }
-        return getStaticImage();
-    }, [currentData?.photo_url, isCurrentUser, isCurrentUserResolved]);
+    // Аватар приходит вместе с пользователем. Если фото нет, показываем
+    // общую заглушку проекта; своему профилю поверх неё доступна загрузка.
+    const hasPhoto = !!currentData?.photo_url;
+    const photoUrl = hasPhoto
+        ? (currentData?.photo_url as string)
+        : getStaticImage();
 
     return (
         <>
@@ -63,6 +49,7 @@ export const ProfileUserTop = () => {
                             uploadPhoto={upload}
                             deletePhoto={deletePhoto}
                             url={photoUrl}
+                            isPlaceholder={!hasPhoto}
                             disabled={!isCurrentUser}
                         />
                     </Col>
