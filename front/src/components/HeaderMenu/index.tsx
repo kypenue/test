@@ -330,17 +330,15 @@ export const HeaderMenu = () => {
                                 <FaTwitch size={20} />
                             </a>
                         </div>
-                        {canCreateTournament && (
-                            <Button
-                                type="primary"
-                                className={s.drawerCta}
-                                icon={<PlusOutlined />}
-                                href="/tournaments/create"
-                                onClick={closeDrawer}
-                            >
-                                Создать турнир
-                            </Button>
-                        )}
+                        <Button
+                            type="primary"
+                            className={s.drawerCta}
+                            icon={<PlusOutlined />}
+                            href="/tournaments/create"
+                            onClick={closeDrawer}
+                        >
+                            Создать турнир
+                        </Button>
                     </div>
                 </>
             </Drawer>

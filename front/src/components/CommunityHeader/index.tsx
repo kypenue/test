@@ -74,7 +74,7 @@ export const CommunityHeader = ({
                     </Typography.Title>
                     {isOwner && (
                         <SettingsButton
-                            href={`/space/settings/${id}/description`}
+                            href={`/space/${id}/settings`}
                         />
                     )}
                 </div>

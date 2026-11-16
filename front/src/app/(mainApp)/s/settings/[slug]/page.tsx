@@ -20,9 +20,7 @@ const LegacySpaceSettingsRedirect = ({
 
     useEffect(() => {
         if (currentData?.number) {
-            router.replace(
-                `/space/settings/${currentData.number}/description`,
-            );
+            router.replace(`/space/${currentData.number}/settings`);
         } else if (isError) {
             router.replace("/s");
         }

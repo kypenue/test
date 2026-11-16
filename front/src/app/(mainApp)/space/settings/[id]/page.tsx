@@ -1,12 +1,8 @@
 import { redirect } from "next/navigation";
 
-/**
- * У пространства одна вкладка настроек — «Управление». При заходе на
- * /space/settings/{id} сразу открываем её, чтобы владелец не видел пустую
- * страницу с сайдбаром.
- */
-const Page = ({ params: { id } }: { params: { id: string } }) => {
-    redirect(`/space/settings/${id}/description`);
+/** Старый адрес настроек пространства → новый /space/{id}/settings. */
+const OldSpaceSettingsPage = ({ params: { id } }: { params: { id: string } }) => {
+    redirect(`/space/${id}/settings`);
 };
 
-export default Page;
+export default OldSpaceSettingsPage;

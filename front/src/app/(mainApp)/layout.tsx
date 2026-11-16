@@ -45,7 +45,9 @@ export default function RootLayout({
     const isPanel = /^\/panel(\/|$)/.test(pathname ?? "");
 
     // Настройки пространства — служебный раздел на всю высоту окна.
-    const isSpaceSettings = /^\/space\/settings(\/|$)/.test(pathname ?? "");
+    const isSpaceSettings = /^\/space\/[^/]+\/settings(\/|$)/.test(
+        pathname ?? "",
+    );
 
     // Служебные разделы: футер не рендерим, а контент не обязан быть
     // высотой в экран — иначе страница получает лишнюю прокрутку.
