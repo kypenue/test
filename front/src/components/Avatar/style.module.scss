@@ -20,7 +20,9 @@
     :global {
         /* У Ant Design у списка picture-circle есть внешние отступы.
            Из-за них фото вставало на несколько пикселей ниже заглушки
-           и контент под аватаром «прыгал». Обнуляем их. */
+           и контент под аватаром «прыгал». Обнуляем их.
+           white-space: nowrap не даёт анимируемому второму элементу
+           переноситься на новую строку (это и двигало контент вниз). */
         .ant-upload-list,
         .ant-upload-list-item-container,
         .ant-upload-list-item {
@@ -31,10 +33,13 @@
 
         .ant-upload-list {
             display: block !important;
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
         }
 
         .ant-upload-list-item-container {
-            display: block !important;
+            display: inline-block !important;
             vertical-align: top;
         }
         .ant-upload-list-item-error {
