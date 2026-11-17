@@ -3,7 +3,7 @@ import s from "@/components/TournamentPlayingSwiss/style.module.scss";
 import { Col, Row, Spin, Typography } from "antd";
 import { ContentCardToss } from "@/components/ContentCardToss";
 import { SeriesCard } from "@/components/SeriesCard";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getDeclinations } from "@/shared/lib/getDiclinations";
 
@@ -33,7 +33,12 @@ export const SwissGroups = ({
         stageType,
     });
     const pathname = usePathname();
-    const seriesPage = (seriesId: string) => `${pathname}/series/${seriesId}`;
+    const searchParams = useSearchParams();
+    const tournamentQuery = searchParams.toString();
+    const seriesPage = (seriesId: string) =>
+        `${pathname}/series/${seriesId}${
+            tournamentQuery ? `?${tournamentQuery}` : ""
+        }`;
 
     return (
         <Row gutter={[16, 16]}>
@@ -51,12 +56,15 @@ export const SwissGroups = ({
                         >
                             <ContentCardToss
                                 color="#0E0029"
+                                className={s.groupContent}
                                 style={{
                                     maxHeight: "70vh",
                                     overflowY: "scroll",
                                 }}
                                 title={
-                                    <div className={s.cardTitle}>
+                                    <div
+                                        className={`${s.cardTitle} ${s.cardTitleConnected}`}
+                                    >
                                         <Typography.Title
                                             style={{
                                                 fontSize: 16,

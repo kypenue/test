@@ -1,6 +1,6 @@
 "use client";
 import { Col, Row } from "antd";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { SeriesList } from "@/components/SeriesList";
 import { TournamentPageHeader } from "@/components/TournamentPageHeader";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
@@ -17,7 +17,13 @@ export interface SeriesPageProps {
 }
 
 const SeriesPage = ({ params }: SeriesPageProps) => {
-    const router = useRouter();
+    const searchParams = useSearchParams();
+    // Ссылка из сетки приходит с tournament_tab/tab/round, поэтому
+    // «Назад» возвращает ровно на тот раунд, откуда открыли серию.
+    const tournamentQuery = searchParams.toString();
+    const backHref = `/tournaments/${params.tournamentId}${
+        tournamentQuery ? `?${tournamentQuery}` : ""
+    }`;
 
     const { currentData } = useGetTournamentByIdQuery({
         id: params?.tournamentId,
@@ -46,9 +52,6 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
         isHomePlayer ||
         isGuestPlayer;
 
-    const handleBack = () => {
-        router.back();
-    };
     return (
         <div className={s.page}>
             <div className={s.pageContent}>
@@ -61,8 +64,7 @@ const SeriesPage = ({ params }: SeriesPageProps) => {
                                 <div className={s.leftInner}>
                                     <TournamentPageHeader
                                         title={currentData?.name}
-                                        onBack={handleBack}
-                                        backHref={`/tournaments/${params.tournamentId}`}
+                                        backHref={backHref}
                                     />
                                     <SeriesList />
                                 </div>

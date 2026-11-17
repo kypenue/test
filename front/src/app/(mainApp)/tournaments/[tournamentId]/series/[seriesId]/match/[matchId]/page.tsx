@@ -32,6 +32,8 @@ import { useGetComplaintsByMatchQuery } from "@/services/Complaints/complaints";
 import { AuthRequiredPrompt } from "@/components/AuthRequiredPrompt";
 import { useGetTournamentByIdQuery } from "@/services/Tournament/tournament";
 import { ArrowLeftOutlined } from "@ant-design/icons";
+import { useSearchParams } from "next/navigation";
+import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import s from "./style.module.scss";
 
 export interface MatchPageProps {
@@ -40,6 +42,12 @@ export interface MatchPageProps {
 
 const MatchPage = ({ params }: MatchPageProps) => {
     const { message } = App.useApp();
+    const { xs } = useBreakpoint();
+    const searchParams = useSearchParams();
+    const matchQuery = searchParams.toString();
+    const seriesBackHref = `/tournaments/${params.tournamentId}/series/${
+        params.seriesId
+    }${matchQuery ? `?${matchQuery}` : ""}`;
     const [api, contextHolder] = notification.useNotification();
     const { currentData: tournament } = useGetTournamentByIdQuery({
         id: params.tournamentId,
@@ -153,9 +161,11 @@ const MatchPage = ({ params }: MatchPageProps) => {
             className={s.cornerBack}
             size={"large"}
             icon={<ArrowLeftOutlined />}
-            href={`/tournaments/${params.tournamentId}/series/${params.seriesId}`}
+            href={seriesBackHref}
+            aria-label="Назад"
+            title="Назад"
         >
-            Назад
+            {!xs && "Назад"}
         </Button>
     );
 

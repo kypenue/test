@@ -1,7 +1,7 @@
 import { useGetWildcardParticipantsPairQuery } from "@/services/Tournament/tournament";
 import { Col, Row, Spin } from "antd";
 import { SeriesCard } from "@/components/SeriesCard";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { MatchPlayerTeamModel } from "@/shared/types/models/Series";
 
@@ -25,7 +25,12 @@ export const WildcardGroups = ({
         roundId,
     });
     const pathname = usePathname();
-    const seriesPage = (seriesId: string) => `${pathname}/series/${seriesId}`;
+    const searchParams = useSearchParams();
+    const tournamentQuery = searchParams.toString();
+    const seriesPage = (seriesId: string) =>
+        `${pathname}/series/${seriesId}${
+            tournamentQuery ? `?${tournamentQuery}` : ""
+        }`;
 
     return (
         <Row gutter={[16, 16]}>
