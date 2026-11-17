@@ -194,6 +194,7 @@ export type ParticipantAccountUser = Pick<
     | "birth_date"
     | "tg_login"
     | "photo_url"
+    | "social_links"
 >;
 
 export interface Participant {

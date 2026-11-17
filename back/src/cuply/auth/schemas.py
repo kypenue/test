@@ -93,6 +93,8 @@ class UserShortReadSchema(UserPhotoSchema, BaseModel):
     surname: str
     username: str
     birth_date: dt.date
+    # Нужны карточкам матчей для мини-иконок соцсетей.
+    social_links: Optional[list[str]] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -105,7 +107,6 @@ class UserPublicProfileReadSchema(UserShortReadSchema):
     и ссылки на соцсети должны быть видны всем.
     """
     about: Optional[str] = None
-    social_links: Optional[list[str]] = None
 
 
 class UserWithTgReadSchema(UserPhotoSchema, BaseModel):
@@ -115,6 +116,7 @@ class UserWithTgReadSchema(UserPhotoSchema, BaseModel):
     surname: str
     username: str
     tg_login: Optional[str]
+    social_links: Optional[list[str]] = None
 
     model_config = ConfigDict(from_attributes=True)
 
