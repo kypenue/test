@@ -5,8 +5,11 @@ import { TeamLogo } from "@/components/TournamentPlaying/TeamLogo";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { UserAvatar } from "@/components/UserAvatar";
 import Link from "next/link";
-import { FaTelegramPlane } from "react-icons/fa";
+import { FaTelegramPlane, FaVk } from "react-icons/fa";
 import { PlayCircleOutlined } from "@ant-design/icons";
+import type { MouseEvent } from "react";
+import { MaxIcon } from "@/components/MaxIcon";
+import { getSocialNetwork } from "@/shared/lib/socialLinks";
 import {
     MatchPlayerModel,
     MatchPlayerTeamModel,
@@ -18,7 +21,7 @@ export interface SeriesCardTeamProps {
     team: MatchPlayerTeamModel | null | undefined;
     isFullView: boolean;
     videoLink?: string;
-    /** Оставлен для совместимости: имя и фамилия теперь показываются всегда. */
+    /** Оставлен для совместимости: имя и фамилия больше не показываются. */
     showInitials?: boolean;
     /** Сторона карточки: левый игрок — слева, правый — зеркально справа. */
     align?: "left" | "right";
@@ -34,23 +37,28 @@ const getTelegramHref = (login?: string | null) => {
 };
 
 /**
- * Карточка игрока: сверху ник на сайте, посередине игровой аккаунт,
- * снизу имя и фамилия. Для правого игрока блок зеркалится, чтобы ники
- * стояли симметрично относительно счёта. Кнопка «Видео» оформлена как
- * обычная кнопка Ant Design (как «Назад» на странице пространства).
+ * Карточка игрока: сверху ник на сайте, под ним игровой аккаунт и
+ * маленькие иконки соцсетей (Telegram/VK/MAX). Для правого игрока на
+ * десктопе блок зеркалится, на мобильном всё выравнивается по центру.
  */
 export const SeriesCardTeamLeft = ({
     isMobile,
     playerAccount,
     team,
-    isFullView,
     videoLink,
     align = "left",
     shiftTowardsScore = false,
 }: SeriesCardTeamProps) => {
     const user = playerAccount.user;
-    const fullName = [user.name, user.surname].filter(Boolean).join(" ");
     const telegramHref = getTelegramHref(user.tg_login);
+    const socialLinks = user.social_links ?? [];
+    const vkLink = socialLinks.find(
+        (url) => getSocialNetwork(url) === "vk",
+    );
+    const maxLink = socialLinks.find(
+        (url) => getSocialNetwork(url) === "max",
+    );
+    const hasSocials = Boolean(telegramHref || vkLink || maxLink);
     const isRight = align === "right" && !isMobile;
     const shouldShift = shiftTowardsScore && !isMobile;
 
@@ -62,6 +70,12 @@ export const SeriesCardTeamLeft = ({
             />
         </div>
     );
+
+    // Карточка в сетке обёрнута в ссылку на серию: клик по иконке
+    // соцсети не должен уводить на страницу серии.
+    const stopLinkPropagation = (event: MouseEvent<HTMLAnchorElement>) => {
+        event.stopPropagation();
+    };
 
     return (
         <div
@@ -99,20 +113,53 @@ export const SeriesCardTeamLeft = ({
                     <span className={s.gameLogin}>{playerAccount.login}</span>
                 </div>
 
-                <div className={s.realName}>
-                    <span className={s.realNameText}>{fullName}</span>
-                    {isFullView && telegramHref && (
-                        <a
-                            href={telegramHref}
-                            className={s.tgLink}
-                            target={"_blank"}
-                            rel={"noreferrer"}
-                            aria-label={"Telegram"}
-                        >
-                            <FaTelegramPlane />
-                        </a>
-                    )}
-                </div>
+                {hasSocials && (
+                    <div
+                        className={clsx(s.socialRow, {
+                            [s.socialRowRight]: isRight,
+                        })}
+                    >
+                        {telegramHref && (
+                            <a
+                                href={telegramHref}
+                                className={s.socialIcon}
+                                target={"_blank"}
+                                rel={"noreferrer"}
+                                aria-label={"Telegram"}
+                                title={"Telegram"}
+                                onClick={stopLinkPropagation}
+                            >
+                                <FaTelegramPlane />
+                            </a>
+                        )}
+                        {vkLink && (
+                            <a
+                                href={vkLink}
+                                className={s.socialIcon}
+                                target={"_blank"}
+                                rel={"noreferrer"}
+                                aria-label={"VK"}
+                                title={"VK"}
+                                onClick={stopLinkPropagation}
+                            >
+                                <FaVk />
+                            </a>
+                        )}
+                        {maxLink && (
+                            <a
+                                href={maxLink}
+                                className={s.socialIcon}
+                                target={"_blank"}
+                                rel={"noreferrer"}
+                                aria-label={"MAX"}
+                                title={"MAX"}
+                                onClick={stopLinkPropagation}
+                            >
+                                <MaxIcon />
+                            </a>
+                        )}
+                    </div>
+                )}
 
                 {/*
                  * Место под кнопку резервируем всегда: если у одного игрока
