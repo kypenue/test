@@ -20,6 +20,81 @@ const Header = () => {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
+    /*
+     * Переход по ссылке вида /organizers#contact: браузер и Next скроллят
+     * к якорю сразу, но контент выше (картинки, анимации) ещё дорастает,
+     * и секция уезжает вниз — сверху остаётся виден кусок предыдущего
+     * блока. Докручиваем к верхней границе, пока высота страницы меняется.
+     */
+    useEffect(() => {
+        const initialHash = window.location.hash;
+        if (!initialHash) {
+            return;
+        }
+
+        let stopped = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const snapTimers: ReturnType<typeof setTimeout>[] = [];
+
+        const snap = () => {
+            // Пользователь ушёл на другой якорь или начал листать — не мешаем.
+            if (stopped || window.location.hash !== initialHash) {
+                stop();
+                return;
+            }
+            const target = document.getElementById(
+                decodeURIComponent(initialHash.slice(1)),
+            );
+            if (!target) {
+                return;
+            }
+            if (Math.abs(target.getBoundingClientRect().top) > 1) {
+                window.scrollTo({
+                    top: target.getBoundingClientRect().top + window.scrollY,
+                    behavior: "auto",
+                });
+            }
+        };
+
+        const observer = new ResizeObserver(snap);
+        observer.observe(document.body);
+
+        const onLoad = () => snap();
+
+        const stop = () => {
+            stopped = true;
+            observer.disconnect();
+            if (timer) {
+                clearTimeout(timer);
+            }
+            snapTimers.forEach((id) => clearTimeout(id));
+            window.removeEventListener("load", onLoad);
+            window.removeEventListener("wheel", stop);
+            window.removeEventListener("touchstart", stop);
+            window.removeEventListener("keydown", stop);
+            window.removeEventListener("pointerdown", stop);
+        };
+
+        window.addEventListener("load", onLoad);
+        window.addEventListener("wheel", stop, { passive: true, once: true });
+        window.addEventListener("touchstart", stop, {
+            passive: true,
+            once: true,
+        });
+        window.addEventListener("keydown", stop, { once: true });
+        window.addEventListener("pointerdown", stop, { once: true });
+
+        document.fonts?.ready.then(snap).catch(() => undefined);
+        snap();
+        // Макет может «дорастать» и без изменения размера body — подстрахуемся.
+        [300, 800, 1500, 2500].forEach((delay) => {
+            snapTimers.push(setTimeout(snap, delay));
+        });
+        timer = setTimeout(stop, 4000);
+
+        return stop;
+    }, []);
+
     const tournamentMenuItems = [
         {
             key: "tournaments-all",
