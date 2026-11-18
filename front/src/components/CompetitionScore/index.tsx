@@ -57,6 +57,12 @@ export interface CompetitionScoreProps {
     status?: number;
     /** Компактный счёт для узких экранов: остаётся между никами. */
     compact?: boolean;
+    /**
+     * Оставить пустое место под «Заполнить», даже если ссылки нет.
+     * Нужно большим карточкам, где блоки игроков смещены вниз: без запаса
+     * по высоте они вылезают за нижнюю границу карточки.
+     */
+    reserveActionsSpace?: boolean;
 }
 
 export const CompetitionScore = ({
@@ -68,6 +74,7 @@ export const CompetitionScore = ({
     isAllowedToWriteScore,
     status,
     compact = false,
+    reserveActionsSpace = false,
 }: CompetitionScoreProps) => {
     const router = useRouter();
     const [homeScore, setHomeScore] = useState<number>();
@@ -141,22 +148,27 @@ export const CompetitionScore = ({
                 </Row>
             </Col>
             {/*
-             * Место под «Заполнить» резервируем всегда: иначе в режиме
-             * редактирования счёта колонка ниже, и ники игроков стоят не
-             * на том же уровне, что в просмотре.
+             * «Заполнить» рендерим только когда ссылка действительно есть:
+             * иначе пустой резерв растягивал карточку и оставлял полосу под
+             * никами. Исключение — большие карточки со смещёнными вниз
+             * игроками (reserveActionsSpace): им запас по высоте нужен.
              */}
-            <Col span={24} className={s.actions}>
-                {isFillLinkAvailable ? (
+            {isFillLinkAvailable ? (
+                <Col span={24} className={s.actions}>
                     <Button
                         type={"link"}
                         onClick={() => router.push(href)}
                     >
                         Заполнить
                     </Button>
-                ) : (
-                    <span className={s.actionsPlaceholder} aria-hidden />
-                )}
-            </Col>
+                </Col>
+            ) : (
+                reserveActionsSpace && (
+                    <Col span={24} className={s.actions} aria-hidden>
+                        <span className={s.actionsPlaceholder} />
+                    </Col>
+                )
+            )}
         </Row>
     );
 };

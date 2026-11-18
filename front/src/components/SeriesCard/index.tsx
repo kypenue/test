@@ -251,6 +251,7 @@ export const SeriesCard = ({
                                 !!isTournamentModerator
                             }
                             status={isNumber(status) ? status : undefined}
+                            reserveActionsSpace={shiftPlayers}
                             onChange={onChange}
                         />
                         {videoUnderScore && (homeVideoLink || guestVideoLink) && (

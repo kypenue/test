@@ -47,12 +47,13 @@ $glyphOpticalY: -0.029em;
     height: 100%;
 }
 
+/* Ссылка «Заполнить» — только вокруг слова, по центру под счётом. */
 .actions {
     min-height: 32px;
-    /* Ссылка «Заполнить» — только вокруг слова, по центру под счётом. */
     text-align: center;
 }
 
+/* Резерв под «Заполнить» для больших карточек (reserveActionsSpace). */
 .actionsPlaceholder {
     display: block;
     height: 32px;
