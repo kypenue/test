@@ -19,16 +19,21 @@ $inputHeight: 70px;
 }
 
 .scoreText {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
     font-size: calc($inputHeight / 2) !important;
     font-family: var(--score-board) !important;
     font-weight: 100 !important;
     padding: 0 !important;
     line-height: 1 !important;
     color: white !important;
+}
+
+/* Только нередактируемый счёт — <p>. На <input> flex ломает
+   вертикальное выравнивание в мобильных браузерах. */
+.scoreText:not(input) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
 }
 
 .actions {
