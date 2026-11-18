@@ -18,6 +18,16 @@ $inputHeight: 70px;
     text-align: right !important;
 }
 
+/*
+ * У scoreboard-шрифта цифры нарисованы со смещением внутри своей
+ * площадки: слева боковой просвет почти нулевой, справа — около 6 px
+ * при 35 px. Из-за этого выравнивание по центру выглядит смещённым
+ * влево (а по вертикали — на 1–2 px вниз). Компенсируем в em, чтобы
+ * сдвиг масштабировался вместе с шрифтом (в compact-режиме он меньше).
+ */
+$glyphShiftX: 0.086em;
+$glyphOpticalY: -0.029em;
+
 .scoreText {
     font-size: calc($inputHeight / 2) !important;
     font-family: var(--score-board) !important;
@@ -25,6 +35,7 @@ $inputHeight: 70px;
     padding: 0 !important;
     line-height: 1 !important;
     color: white !important;
+    transform: translate($glyphShiftX, $glyphOpticalY);
 }
 
 /* Только нередактируемый счёт — <p>. На <input> flex ломает
@@ -90,6 +101,9 @@ $inputHeight: 70px;
     line-height: 1;
     color: #fff;
     pointer-events: none;
+    /* Оптическое центрирование цифры в поле (см. комментарий у .scoreText):
+       по горизонтали +3 px, по вертикали −2 px при 35 px шрифта. */
+    transform: translate($glyphShiftX, -0.057em);
 }
 
 .inputControl {
