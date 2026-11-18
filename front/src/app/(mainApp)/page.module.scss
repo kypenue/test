@@ -12,7 +12,20 @@
     }
 }
 
-.gap140 {
+/*
+ * Карточка «Остались вопросы?»: зазор сверху такой же, как снизу (140 px).
+ * Сверху к нему добавляется padding-bottom предыдущей секции (36/48/56 px),
+ * поэтому margin-top уменьшается на эту величину на каждом брейкпоинте.
+ */
+.supportSection {
+    margin-top: 104px;
     margin-bottom: 140px;
-}
 
+    @media (min-width: 768px) {
+        margin-top: 92px;
+    }
+
+    @media (min-width: 992px) {
+        margin-top: 84px;
+    }
+}

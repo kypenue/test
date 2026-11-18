@@ -32,7 +32,7 @@ export default function Home() {
             </HomeSection>
             <TournamentFormatsSection title="Форматы турнирной сетки" />
 
-            <div className={s.gap140} style={{ padding: "0 var(--cuply-layout-pad-inline)" }}>
+            <div className={s.supportSection} style={{ padding: "0 var(--cuply-layout-pad-inline)" }}>
                 <div style={{ maxWidth: "var(--cuply-header-footer-inner-max)", margin: "0 auto" }}>
                     <SupportCard />
                 </div>
