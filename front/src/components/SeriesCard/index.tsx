@@ -225,7 +225,7 @@ export const SeriesCard = ({
                 <div className={s.scoreSide}>
                     <div className={s.scoreColumn}>
                         <CompetitionScore
-                            compact={!!xs}
+                            compact={isMobile}
                             defaultGuestScore={getScore ? getScore[1] : undefined}
                             defaultHomeScore={getScore ? getScore[0] : undefined}
                             href={href}

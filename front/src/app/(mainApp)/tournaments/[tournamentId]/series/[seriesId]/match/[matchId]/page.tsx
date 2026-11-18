@@ -42,7 +42,8 @@ export interface MatchPageProps {
 
 const MatchPage = ({ params }: MatchPageProps) => {
     const { message } = App.useApp();
-    const { xs } = useBreakpoint();
+    const { md } = useBreakpoint();
+    const isCompact = !md;
     const searchParams = useSearchParams();
     const matchQuery = searchParams.toString();
     const seriesBackHref = `/tournaments/${params.tournamentId}/series/${
@@ -165,7 +166,7 @@ const MatchPage = ({ params }: MatchPageProps) => {
             aria-label="Назад"
             title="Назад"
         >
-            {!xs && "Назад"}
+            {!isCompact && "Назад"}
         </Button>
     );
 

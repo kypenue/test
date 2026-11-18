@@ -4,7 +4,7 @@
  */
 export const MaxIcon = () => (
     <svg
-        viewBox="78 54 840 840"
+        viewBox="110 80 840 840"
         width="1em"
         height="1em"
         fill="currentColor"

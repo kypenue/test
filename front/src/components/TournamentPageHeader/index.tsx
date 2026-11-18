@@ -35,7 +35,10 @@ export const TournamentPageHeader = ({
     showBackButton = true,
 }: TournamentPageHeaderProps) => {
     const router = useRouter();
-    const { xs } = useBreakpoint();
+    // До планшета кнопка «Назад» — только стрелка, чтобы не наезжать
+    // на название турнира.
+    const { md } = useBreakpoint();
+    const isCompact = !md;
 
     const handleBack = (event: React.MouseEvent) => {
         if (onBack) {
@@ -62,7 +65,7 @@ export const TournamentPageHeader = ({
                         aria-label="Назад"
                         title="Назад"
                     >
-                        {!xs && "Назад"}
+                        {!isCompact && "Назад"}
                     </Button>
                 )}
             </Col>
@@ -71,7 +74,7 @@ export const TournamentPageHeader = ({
                 style={{ minWidth: 0, textAlign: "center" }}
             >
                 <Typography.Title
-                    level={xs ? 4 : 3}
+                    level={isCompact ? 4 : 3}
                     style={{
                         margin: 0,
                         textAlign: "center",
