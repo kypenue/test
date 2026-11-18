@@ -69,6 +69,47 @@ $inputHeight: 70px;
     }
 }
 
+/* Видимая цифра счёта + прозрачный input сверху. */
+.inputBox {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #6122e0;
+    border-radius: 6px;
+    background: #0e0029;
+}
+
+.inputValue {
+    font-family: var(--score-board) !important;
+    font-size: calc($inputHeight / 2);
+    font-weight: 100;
+    line-height: 1;
+    color: #fff;
+    pointer-events: none;
+}
+
+.inputControl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    opacity: 0;
+    font-size: 16px;
+    text-align: center;
+    cursor: text;
+    appearance: none;
+}
+
 /* Узкие экраны: уменьшаем счёт, чтобы он помещался между никами. */
 .compact {
     width: 122px;
@@ -82,10 +123,12 @@ $inputHeight: 70px;
         font-size: 26px !important;
     }
 
-    .input {
-        width: 44px !important;
-        padding: 0 4px !important;
-        line-height: 52px !important;
+    .inputBox {
+        width: 44px;
+    }
+
+    .inputValue {
+        font-size: 26px;
     }
 
     .actions {
