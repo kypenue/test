@@ -12,7 +12,7 @@ import re
 
 
 USERNAME_MIN_LENGTH = 4
-USERNAME_MAX_LENGTH = 20
+USERNAME_MAX_LENGTH = 32
 
 # Только латиница, цифры, нижнее подчёркивание и дефис.
 USERNAME_PATTERN = re.compile(r"^[0-9A-Za-z_-]+$")

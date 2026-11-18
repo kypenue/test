@@ -10,7 +10,7 @@
  * всё равно проверяет никнейм, здесь — чтобы показать ошибку сразу.
  */
 export const USERNAME_MIN_LENGTH = 4;
-export const USERNAME_MAX_LENGTH = 20;
+export const USERNAME_MAX_LENGTH = 32;
 export const USERNAME_PATTERN = /^[0-9A-Za-z_-]+$/;
 
 const BLOCKLIST = `
