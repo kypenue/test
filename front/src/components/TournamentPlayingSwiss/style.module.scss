@@ -234,3 +234,36 @@
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.3);
 }
+
+/* Шапка группы и её контент стыкуются без «выреза» по углам:
+   слева и справа получается сплошная линия. */
+.cardTitleConnected {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.groupContent {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+    /* Скроллбар как в настройках турнира. */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
+}

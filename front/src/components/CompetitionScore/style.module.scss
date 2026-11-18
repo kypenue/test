@@ -18,21 +18,42 @@ $inputHeight: 70px;
     text-align: right !important;
 }
 
+/*
+ * У scoreboard-шрифта цифры нарисованы со смещением внутри своей
+ * площадки: слева боковой просвет почти нулевой, справа — около 6 px
+ * при 35 px. Из-за этого выравнивание по центру выглядит смещённым
+ * влево (а по вертикали — на 1–2 px вниз). Компенсируем в em, чтобы
+ * сдвиг масштабировался вместе с шрифтом (в compact-режиме он меньше).
+ */
+$glyphShiftX: 0.086em;
+$glyphOpticalY: -0.029em;
+
 .scoreText {
     font-size: calc($inputHeight / 2) !important;
     font-family: var(--score-board) !important;
     font-weight: 100 !important;
-    padding-top: 14px;
-    //line-height: 30px !important;
+    padding: 0 !important;
+    line-height: 1 !important;
     color: white !important;
+    transform: translate($glyphShiftX, $glyphOpticalY);
 }
 
+/* Только нередактируемый счёт — <p>. На <input> flex ломает
+   вертикальное выравнивание в мобильных браузерах. */
+.scoreText:not(input) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+/* Ссылка «Заполнить» — только вокруг слова, по центру под счётом. */
 .actions {
     min-height: 32px;
-    /* Ссылка «Заполнить» — только вокруг слова, по центру под счётом. */
     text-align: center;
 }
 
+/* Резерв под «Заполнить» для больших карточек (reserveActionsSpace). */
 .actionsPlaceholder {
     display: block;
     height: 32px;
@@ -60,24 +81,69 @@ $inputHeight: 70px;
     }
 }
 
+/* Видимая цифра счёта + прозрачный input сверху. */
+.inputBox {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #6122e0;
+    border-radius: 6px;
+    background: #0e0029;
+}
+
+.inputValue {
+    font-family: var(--score-board) !important;
+    font-size: calc($inputHeight / 2);
+    font-weight: 100;
+    line-height: 1;
+    color: #fff;
+    pointer-events: none;
+    /* Оптическое центрирование цифры в поле (см. комментарий у .scoreText):
+       по горизонтали +3 px, по вертикали −2 px при 35 px шрифта. */
+    transform: translate($glyphShiftX, -0.057em);
+}
+
+.inputControl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    opacity: 0;
+    font-size: 16px;
+    text-align: center;
+    cursor: text;
+    appearance: none;
+}
+
 /* Узкие экраны: уменьшаем счёт, чтобы он помещался между никами. */
 .compact {
     width: 122px;
 
     .scoreWrapper {
         width: 122px;
-        height: 48px;
+        height: 54px;
     }
 
     .scoreText {
-        padding-top: 0;
         font-size: 26px !important;
     }
 
-    .input {
-        width: 44px !important;
-        padding: 0 4px !important;
-        line-height: 46px !important;
+    .inputBox {
+        width: 44px;
+    }
+
+    .inputValue {
+        font-size: 26px;
     }
 
     .actions {

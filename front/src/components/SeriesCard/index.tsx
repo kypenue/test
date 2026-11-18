@@ -150,6 +150,14 @@ export const SeriesCard = ({
 
     const isStatusShown = status || isSingleMatch;
 
+    // Кнопка «Видео» внутри блока игрока показывается, только когда она не
+    // вынесена под карточку. Резервируем под неё место, если видео есть
+    // хотя бы у одного игрока пары, — чтобы ники стояли на одном уровне.
+    const reserveVideoSpace =
+        !videoFooter &&
+        !videoUnderScore &&
+        Boolean(homeVideoLink || guestVideoLink);
+
     // console.log(
     //     isAllowedToWriteScore(isNumber(status) ? status : 8) && isFullView,
     //     tournamentData && tournamentData.lifecycle_status < 5,
@@ -218,6 +226,7 @@ export const SeriesCard = ({
                                     : homeVideoLink
                             }
                             shiftTowardsScore={shiftPlayers}
+                            reserveVideoSpace={reserveVideoSpace}
                             showInitials={showInitials}
                         />
                     )}
@@ -225,7 +234,7 @@ export const SeriesCard = ({
                 <div className={s.scoreSide}>
                     <div className={s.scoreColumn}>
                         <CompetitionScore
-                            compact={!!xs}
+                            compact={isMobile}
                             defaultGuestScore={getScore ? getScore[1] : undefined}
                             defaultHomeScore={getScore ? getScore[0] : undefined}
                             href={href}
@@ -242,6 +251,7 @@ export const SeriesCard = ({
                                 !!isTournamentModerator
                             }
                             status={isNumber(status) ? status : undefined}
+                            reserveActionsSpace={shiftPlayers}
                             onChange={onChange}
                         />
                         {videoUnderScore && (homeVideoLink || guestVideoLink) && (
@@ -271,6 +281,7 @@ export const SeriesCard = ({
                                     : guestVideoLink
                             }
                             shiftTowardsScore={shiftPlayers}
+                            reserveVideoSpace={reserveVideoSpace}
                             showInitials={showInitials}
                         />
                     )}

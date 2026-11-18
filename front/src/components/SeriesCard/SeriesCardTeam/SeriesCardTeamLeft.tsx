@@ -27,6 +27,12 @@ export interface SeriesCardTeamProps {
     align?: "left" | "right";
     /** Подвинуть блок ближе к счёту (большие карточки серии/матча). */
     shiftTowardsScore?: boolean;
+    /**
+     * Резервировать место под кнопку «Видео». Нужно, только когда у кого-то
+     * из игроков пары кнопка реально показывается внутри блока: иначе под
+     * ником остаётся пустая полоса и карточка выглядит несимметричной.
+     */
+    reserveVideoSpace?: boolean;
 }
 
 const getTelegramHref = (login?: string | null) => {
@@ -48,6 +54,7 @@ export const SeriesCardTeamLeft = ({
     videoLink,
     align = "left",
     shiftTowardsScore = false,
+    reserveVideoSpace = false,
 }: SeriesCardTeamProps) => {
     const user = playerAccount.user;
     const telegramHref = getTelegramHref(user.tg_login);
@@ -161,11 +168,6 @@ export const SeriesCardTeamLeft = ({
                     </div>
                 )}
 
-                {/*
-                 * Место под кнопку резервируем всегда: если у одного игрока
-                 * видео есть, а у другого нет, блоки должны оставаться
-                 * одинаковой высоты и ники — на одном уровне.
-                 */}
                 {videoLink ? (
                     <Button
                         className={s.videoButton}
@@ -178,7 +180,15 @@ export const SeriesCardTeamLeft = ({
                         Видео
                     </Button>
                 ) : (
-                    <span className={s.videoPlaceholder} aria-hidden />
+                    /*
+                     * Резерв — только если у второго игрока пары видео есть:
+                     * тогда блоки остаются одной высоты и ники на одном
+                     * уровне. Если видео нет ни у кого, пустой полосы быть
+                     * не должно.
+                     */
+                    reserveVideoSpace && (
+                        <span className={s.videoPlaceholder} aria-hidden />
+                    )
                 )}
             </div>
             {isRight && logo}

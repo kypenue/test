@@ -1,7 +1,7 @@
 import { useGetEliminationParticipantsPairQuery } from "@/services/Tournament/tournament";
 import { Col, Row, Spin, Typography } from "antd";
 import { SeriesCard } from "@/components/SeriesCard";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { SERIES_STATUSES } from "@/shared/types/models/Tournament";
 import { MatchPlayerTeamModel } from "@/shared/types/models/Series";
@@ -30,7 +30,12 @@ export const EliminationGroups = ({
         stageType: deStageId ? "de" : "se",
     });
     const pathname = usePathname();
-    const seriesPage = (seriesId: string) => `${pathname}/series/${seriesId}`;
+    const searchParams = useSearchParams();
+    const tournamentQuery = searchParams.toString();
+    const seriesPage = (seriesId: string) =>
+        `${pathname}/series/${seriesId}${
+            tournamentQuery ? `?${tournamentQuery}` : ""
+        }`;
 
     return (
         <Row gutter={[16, 16]}>

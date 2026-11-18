@@ -7,6 +7,7 @@ interface ContentCardTossProps {
     title?: string | ReactNode;
     color?: string;
     style?: CSSProperties;
+    className?: string;
 }
 
 export const ContentCardToss: FC<ContentCardTossProps> = ({
@@ -14,6 +15,7 @@ export const ContentCardToss: FC<ContentCardTossProps> = ({
     title,
     color,
     style,
+    className,
 }) => {
     const {
         token: { colorBgContainer, borderRadiusLG },
@@ -33,6 +35,7 @@ export const ContentCardToss: FC<ContentCardTossProps> = ({
                 title
             )}
             <Content
+                className={className}
                 style={{
                     ...style,
                     padding: 24,

@@ -1,6 +1,7 @@
 "use client";
 import { Button, Col, Row, Typography } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
+import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { useRouter } from "next/navigation";
 import { ReactNode } from "react";
 
@@ -34,6 +35,10 @@ export const TournamentPageHeader = ({
     showBackButton = true,
 }: TournamentPageHeaderProps) => {
     const router = useRouter();
+    // До планшета кнопка «Назад» — только стрелка, чтобы не наезжать
+    // на название турнира.
+    const { md } = useBreakpoint();
+    const isCompact = !md;
 
     const handleBack = (event: React.MouseEvent) => {
         if (onBack) {
@@ -57,8 +62,10 @@ export const TournamentPageHeader = ({
                         href={backHref}
                         onClick={handleBack}
                         icon={<ArrowLeftOutlined />}
+                        aria-label="Назад"
+                        title="Назад"
                     >
-                        Назад
+                        {!isCompact && "Назад"}
                     </Button>
                 )}
             </Col>
@@ -67,7 +74,7 @@ export const TournamentPageHeader = ({
                 style={{ minWidth: 0, textAlign: "center" }}
             >
                 <Typography.Title
-                    level={3}
+                    level={isCompact ? 4 : 3}
                     style={{
                         margin: 0,
                         textAlign: "center",

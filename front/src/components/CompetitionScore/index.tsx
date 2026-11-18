@@ -1,4 +1,4 @@
-import { Button, Col, Input, Row } from "antd";
+import { Button, Col, Row } from "antd";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "./style.module.scss";
@@ -9,6 +9,40 @@ const myFont = localFont({
     src: "../../../public/fonts/scoreboard.ttf",
     variable: "--score-board",
 });
+
+type ScoreInputProps = {
+    value: number | undefined;
+    onChange: (value: number | undefined) => void;
+    className?: string;
+    label: string;
+};
+
+/**
+ * Поле счёта: видимая цифра рисуется обычным текстом (scoreboard-шрифт),
+ * а сверху лежит прозрачный input. Нативные input-ы на мобильных браузерах
+ * обрезают высокий scoreboard-шрифт, здесь этой проблемы нет.
+ */
+const ScoreInput = ({ value, onChange, className, label }: ScoreInputProps) => (
+    <div className={clsx(s.inputBox, className)}>
+        <span className={s.inputValue}>{value ?? "—"}</span>
+        <input
+            className={s.inputControl}
+            type={"number"}
+            inputMode={"numeric"}
+            min={0}
+            max={99}
+            value={value ?? ""}
+            onChange={(event) =>
+                onChange(
+                    event.target.value === ""
+                        ? undefined
+                        : +event.target.value,
+                )
+            }
+            aria-label={label}
+        />
+    </div>
+);
 
 export interface CompetitionScoreProps {
     isDisabled?: boolean;
@@ -23,6 +57,12 @@ export interface CompetitionScoreProps {
     status?: number;
     /** Компактный счёт для узких экранов: остаётся между никами. */
     compact?: boolean;
+    /**
+     * Оставить пустое место под «Заполнить», даже если ссылки нет.
+     * Нужно большим карточкам, где блоки игроков смещены вниз: без запаса
+     * по высоте они вылезают за нижнюю границу карточки.
+     */
+    reserveActionsSpace?: boolean;
 }
 
 export const CompetitionScore = ({
@@ -34,6 +74,7 @@ export const CompetitionScore = ({
     isAllowedToWriteScore,
     status,
     compact = false,
+    reserveActionsSpace = false,
 }: CompetitionScoreProps) => {
     const router = useRouter();
     const [homeScore, setHomeScore] = useState<number>();
@@ -72,19 +113,10 @@ export const CompetitionScore = ({
                 >
                     <Col className={clsx(s.inputWrapper, s.firstScore)}>
                         {!isDisabled ? (
-                            <Input
-                                className={clsx(
-                                    s.input,
-                                    s.firstScore,
-                                    s.scoreText,
-                                )}
-                                type={"number"}
-                                disabled={false}
-                                placeholder={"—"}
-                                min={0}
-                                max={99}
+                            <ScoreInput
                                 value={homeScore}
-                                onChange={(e) => setHomeScore(+e.target.value)}
+                                onChange={setHomeScore}
+                                label={"Счёт первого игрока"}
                             />
                         ) : (
                             <p className={s.scoreText}>
@@ -102,15 +134,10 @@ export const CompetitionScore = ({
                     </Col>
                     <Col className={s.inputWrapper}>
                         {!isDisabled ? (
-                            <Input
-                                className={clsx(s.input, s.scoreText)}
-                                type={"number"}
-                                disabled={isDisabled}
-                                min={0}
-                                max={99}
-                                placeholder={"—"}
+                            <ScoreInput
                                 value={guestScore}
-                                onChange={(e) => setGuestScore(+e.target.value)}
+                                onChange={setGuestScore}
+                                label={"Счёт второго игрока"}
                             />
                         ) : (
                             <p className={s.scoreText}>
@@ -121,22 +148,27 @@ export const CompetitionScore = ({
                 </Row>
             </Col>
             {/*
-             * Место под «Заполнить» резервируем всегда: иначе в режиме
-             * редактирования счёта колонка ниже, и ники игроков стоят не
-             * на том же уровне, что в просмотре.
+             * «Заполнить» рендерим только когда ссылка действительно есть:
+             * иначе пустой резерв растягивал карточку и оставлял полосу под
+             * никами. Исключение — большие карточки со смещёнными вниз
+             * игроками (reserveActionsSpace): им запас по высоте нужен.
              */}
-            <Col span={24} className={s.actions}>
-                {isFillLinkAvailable ? (
+            {isFillLinkAvailable ? (
+                <Col span={24} className={s.actions}>
                     <Button
                         type={"link"}
                         onClick={() => router.push(href)}
                     >
                         Заполнить
                     </Button>
-                ) : (
-                    <span className={s.actionsPlaceholder} aria-hidden />
-                )}
-            </Col>
+                </Col>
+            ) : (
+                reserveActionsSpace && (
+                    <Col span={24} className={s.actions} aria-hidden>
+                        <span className={s.actionsPlaceholder} />
+                    </Col>
+                )
+            )}
         </Row>
     );
 };

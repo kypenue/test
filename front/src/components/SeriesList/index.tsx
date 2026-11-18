@@ -1,11 +1,16 @@
 import { Col, Row, Skeleton, Typography } from "antd";
 import { SeriesCard } from "@/components/SeriesCard";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useGetMatchesByIdQuery } from "@/services/Series/series";
 import { useMemo } from "react";
 
 export const SeriesList = () => {
     const params = useParams<{ tournamentId: string; seriesId: string }>();
+    const searchParams = useSearchParams();
+    // Сохраняем турнирный контекст (вкладка/раунд) при переходе в матч,
+    // чтобы «Назад» на странице серии вернул в нужный раунд.
+    const seriesQuery = searchParams.toString();
+    const querySuffix = seriesQuery ? `?${seriesQuery}` : "";
 
     const { currentData: matches, isLoading } = useGetMatchesByIdQuery({
         tournamentId: params.tournamentId,
@@ -44,7 +49,7 @@ export const SeriesList = () => {
                             videoFooter={true}
                             shiftPlayers={true}
                             status={match.status}
-                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}`}
+                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}${querySuffix}`}
                             homePlayerAccount={match.home_player_account}
                             guestPlayerAccount={match.guest_player_account}
                             homeTeam={match.home_player_team}
@@ -70,7 +75,7 @@ export const SeriesList = () => {
                             videoFooter={true}
                             shiftPlayers={true}
                             status={match.status}
-                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}`}
+                            href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}${querySuffix}`}
                             homePlayerAccount={match.home_player_account}
                             guestPlayerAccount={match.guest_player_account}
                             homeTeam={match.home_player_team}
@@ -102,7 +107,7 @@ export const SeriesList = () => {
                                                 shiftPlayers={true}
                                                 index={index}
                                                 status={match.status}
-                                                href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}`}
+                                                href={`/tournaments/${params?.tournamentId}/series/${params?.seriesId}/match/${match.match_number}${querySuffix}`}
                                                 homePlayerAccount={
                                                     match.home_player_account
                                                 }
