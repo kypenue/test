@@ -5,7 +5,6 @@ import { HomeHero } from "@/components/HomeHero";
 import { HomeSection } from "@/components/HomeSection";
 import { TournamentFormatsSection } from "@/components/TournamentFormatsSection";
 import { FeaturedTournaments } from "@/components/FeaturedTournaments";
-import { ChoiceSideSection } from "@/components/ChoiceSideSection";
 import { SupportCard } from "@/components/SupportCard";
 import { PopularSpaces } from "@/components/PopularSpaces";
 import { RecentMatches } from "@/components/RecentMatches";
@@ -32,9 +31,6 @@ export default function Home() {
                 <PopularSpaces />
             </HomeSection>
             <TournamentFormatsSection title="Форматы турнирной сетки" />
-            <HomeSection title="Выбор на вашей стороне" className={s.gap140}>
-                <ChoiceSideSection />
-            </HomeSection>
 
             <div className={s.gap140} style={{ padding: "0 var(--cuply-layout-pad-inline)" }}>
                 <div style={{ maxWidth: "var(--cuply-header-footer-inner-max)", margin: "0 auto" }}>
