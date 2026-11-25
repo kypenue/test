@@ -1,4 +1,5 @@
-import { Skeleton, Typography } from "antd";
+import { Button, Skeleton, Typography } from "antd";
+import { FullscreenExitOutlined } from "@ant-design/icons";
 import {
     DoubleEliminationBracket,
     MatchType,
@@ -9,7 +10,7 @@ import Match from "@/components/Match";
 import GlootTheme from "@/components/Match/theme";
 import { useGetBracketQuery } from "@/services/Tournament/tournament";
 import { useParams, useRouter } from "next/navigation";
-import { memo, useEffect, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo } from "react";
 import _ from "lodash";
 import { useWindowSize } from "usehooks-ts";
 import { isMobile } from "react-device-detect";
@@ -86,6 +87,12 @@ export const TournamentBrackets = memo(
             }
         };
 
+        const handleExitFullscreen = useCallback(() => {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => undefined);
+            }
+        }, []);
+
         const BracketComponent = deStageId
             ? DoubleEliminationBracket
             : SingleEliminationBracket;
@@ -129,6 +136,14 @@ export const TournamentBrackets = memo(
                                         </SVGViewer>
                                     )}
                                 />
+                                <Button
+                                    className={s.exitFullscreenButton}
+                                    icon={<FullscreenExitOutlined />}
+                                    type={"default"}
+                                    onClick={handleExitFullscreen}
+                                >
+                                    Выйти
+                                </Button>
                             </div>
                         </div>
                     )
