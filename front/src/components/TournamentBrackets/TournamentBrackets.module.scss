@@ -1,4 +1,8 @@
 .bracketHost {
+    /* Небольшой внутренний отступ, чтобы скруглённые плашки раундов
+       не обрезались верхней/боковой кромкой контейнера. */
+    box-sizing: border-box;
+    padding: 10px;
     overflow: auto;
     border-radius: 8px;
 
@@ -25,7 +29,7 @@
 /* Полноэкранный режим: сетка по центру, с отступами слева и справа. */
 .bracketHost:fullscreen {
     box-sizing: border-box;
-    padding: 24px;
+    padding: 24px !important;
     overflow: auto;
     background: #0e0029;
 }
