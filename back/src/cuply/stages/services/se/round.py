@@ -24,6 +24,7 @@ from cuply.stages.models import (
 from cuply.stages.schemas.se import SingleEliminationStageRoundFullReadSchema
 from cuply.stages.services.stages import AbstractRoundService
 from cuply.tournaments.services.tournaments import get_participant_id
+from cuply.users.services.users import fill_photo_urls
 
 
 class SERoundService(AbstractRoundService):
@@ -51,7 +52,10 @@ class SERoundService(AbstractRoundService):
                 reverse=True,
             )
 
-        return SingleEliminationStageRoundFullReadSchema.model_validate(se_round)
+        result = SingleEliminationStageRoundFullReadSchema.model_validate(se_round)
+        # Аватары участников — те же, что в профиле и сетке: без этого
+        # карточки раунда показывали общую заглушку.
+        return await fill_photo_urls(uow, result)
 
     def _standard_seed(self, participants, result, n, k, i):
         if k == 0:

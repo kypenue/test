@@ -21,6 +21,7 @@ from cuply.stages.models import (
 from cuply.stages.schemas.wildcard import WildcardStageRoundFullReadSchema
 from cuply.stages.services.stages import AbstractRoundService
 from cuply.tournaments.services.tournaments import get_participant_id
+from cuply.users.services.users import fill_photo_urls
 
 
 class WildcardRoundService(AbstractRoundService):
@@ -39,7 +40,10 @@ class WildcardRoundService(AbstractRoundService):
         )
         raise_not_found_if_none(wildcard_round, round_id)
 
-        return WildcardStageRoundFullReadSchema.model_validate(wildcard_round)
+        result = WildcardStageRoundFullReadSchema.model_validate(wildcard_round)
+        # Аватары участников — те же, что в профиле и сетке: без этого
+        # карточки раунда показывали общую заглушку.
+        return await fill_photo_urls(uow, result)
 
     async def start_round(
         self,
