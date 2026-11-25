@@ -24,7 +24,7 @@ const GlootTheme = createTheme({
         color: "rgba(97, 34, 224, 0.3)",
         highlightedColor: "#B9BEEC",
     },
-    roundHeader: { backgroundColor: "#2A2065", fontColor: "#FFFFFF" },
+    roundHeaders: { background: "#2A2065" },
     connectorColor: "rgba(185, 190, 236, 0.3)",
     connectorColorHighlight: "#B9BEEC",
     svgBackground: "#1C173A",

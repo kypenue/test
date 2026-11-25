@@ -9,12 +9,12 @@ export const Wrapper = styled.div`
     font-family: ${({ theme }) => theme.fontFamily};
 `;
 export const TopText = styled.p`
-    color: rgba(185, 190, 236, 0.55) !important;
+    color: rgba(185, 190, 236, 0.55);
     font-size: 10px !important;
     letter-spacing: 0.3px;
 `;
 export const BottomText = styled.p`
-    color: rgba(185, 190, 236, 0.55) !important;
+    color: rgba(185, 190, 236, 0.55);
     font-size: 10px !important;
     flex: 0 0 0;
     text-align: center;
