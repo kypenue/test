@@ -294,17 +294,27 @@ export const TournamentSeries = () => {
                                         style={{
                                             display: "flex",
                                             alignItems: "center",
-                                            gap: 8,
-                                            marginBottom: 16,
-                                            fontSize: 19,
+                                            justifyContent: "center",
+                                            gap: 10,
+                                            marginBottom: 9,
+                                            fontSize: 21,
                                             fontWeight: 600,
+                                            textAlign: "center",
                                         }}
                                     >
                                         Турнирная сетка{" "}
                                         <Tooltip title={"Полноэкранный режим"}>
                                             <Button
+                                                aria-label={"Полноэкранный режим"}
                                                 icon={<FaExpandArrowsAlt />}
-                                                type={"text"}
+                                                type={"default"}
+                                                style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    borderColor: "#6122E0",
+                                                    borderRadius: 8,
+                                                }}
                                                 onClick={fullscreenClick}
                                             />
                                         </Tooltip>

@@ -34,10 +34,13 @@
 /* Полноэкранный режим: сетка по центру, с отступами слева и справа. */
 .bracketHost:fullscreen {
     box-sizing: border-box;
+    /* Широкая подложка: тёмная рамка 16px, внутри почти весь экран
+       занимает панель в цвет карточек сайта. */
     padding: 24px !important;
-    overflow: auto;
+    border: 16px solid #0e0029;
     border-radius: 8px;
-    background: #0e0029;
+    overflow: auto;
+    background: #1c173a;
 }
 
 .bracketHost:fullscreen > div {
