@@ -101,33 +101,35 @@ export const TournamentBrackets = memo(
                     </div>
                 ) : (
                     memoizedData && (
-                        <div
-                            ref={setRef}
-                            id="bracket"
-                            className={s.bracketHost}
-                        >
-                            <BracketComponent
-                                matches={memoizedData}
-                                matchComponent={Match}
-                                theme={GlootTheme}
-                                options={DOUBLE_ELIMINATION_OPTIONS}
-                                onMatchClick={handleMatchClick}
-                                svgWrapper={({ children, ...props }) => (
-                                    <SVGViewer
-                                        background={"#1C173A"}
-                                        SVGBackground={"#1C173A"}
-                                        width={isMobile ? width : finalWidth}
-                                        height={finalHeight}
-                                        scaleFactorMin={-100}
-                                        detectWheel={!!isMobile}
-                                        detectPinchGesture={true}
-                                        miniatureProps={{ position: "none" }}
-                                        {...props}
-                                    >
-                                        {children}
-                                    </SVGViewer>
-                                )}
-                            />
+                        <div className={s.bracketFrame}>
+                            <div
+                                ref={setRef}
+                                id="bracket"
+                                className={s.bracketHost}
+                            >
+                                <BracketComponent
+                                    matches={memoizedData}
+                                    matchComponent={Match}
+                                    theme={GlootTheme}
+                                    options={DOUBLE_ELIMINATION_OPTIONS}
+                                    onMatchClick={handleMatchClick}
+                                    svgWrapper={({ children, ...props }) => (
+                                        <SVGViewer
+                                            background={"#1C173A"}
+                                            SVGBackground={"#1C173A"}
+                                            width={isMobile ? width : finalWidth}
+                                            height={finalHeight}
+                                            scaleFactorMin={-100}
+                                            detectWheel={!!isMobile}
+                                            detectPinchGesture={true}
+                                            miniatureProps={{ position: "none" }}
+                                            {...props}
+                                        >
+                                            {children}
+                                        </SVGViewer>
+                                    )}
+                                />
+                            </div>
                         </div>
                     )
                 )}
