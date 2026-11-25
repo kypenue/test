@@ -9,6 +9,13 @@
         ry: 8px;
     }
 
+    /* Только плашки раундов (у фоновых rect нет класса). Цвет непрозрачный,
+       чтобы 32 наложенных друг на друга заголовка не усиливали обводку. */
+    :global(svg rect[class]) {
+        stroke: #3a2b7a;
+        stroke-width: 1px;
+    }
+
     :global(svg text) {
         font-weight: 600;
         letter-spacing: 0.2px;

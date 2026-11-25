@@ -25,7 +25,7 @@ export const DOUBLE_ELIMINATION_OPTIONS: { style: OptionsType } = {
             fontColor: "#FFFFFF",
             fontSize: 16,
             height: 40,
-            marginBottom: 24,
+            marginBottom: 25,
             fontFamily: '"Roboto", "Arial", "Helvetica", sans-serif',
             roundTextGenerator: roundTextGenerator,
         },
