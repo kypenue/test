@@ -28,7 +28,11 @@ export const StyledMatch = styled.div`
     border: none;
 `;
 
-export const Team = styled.div``;
+export const Team = styled.div`
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+`;
 
 interface ScoreProps {
     won?: boolean;
@@ -39,7 +43,10 @@ export const Score = styled.div<ScoreProps>`
     height: 100%;
     padding: 0 0.2rem;
     align-items: center;
-    width: 10%;
+    /* Фиксированная колонка счёта: длинный ник не должен её выдавливать. */
+    flex: 0 0 26px;
+    width: 26px;
+    min-width: 26px;
     justify-content: center;
     background: ${({ theme, won }: any) =>
         won

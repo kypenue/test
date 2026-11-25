@@ -37,7 +37,10 @@ def photo_owner_ids(items, attr: str = "id") -> set:
     ids = set()
 
     def visit(obj, depth: int):
-        if obj is None or depth > 5:
+        # Схемы бывают вложенными глубоко: раунд -> группа -> серия ->
+        # участник -> аккаунт -> пользователь (6 уровней). Ограничение с
+        # запасом, чтобы не потерять photo_url в таких ответах.
+        if obj is None or depth > 8:
             return
         if isinstance(obj, (list, tuple)):
             for item in obj:
@@ -65,7 +68,9 @@ def apply_photo_urls(items, photos: dict) -> object:
     """
 
     def visit(obj, depth: int):
-        if obj is None or depth > 4:
+        # См. photo_owner_ids: глубина должна совпадать, иначе id соберём,
+        # а photo_url не проставим.
+        if obj is None or depth > 8:
             return obj
         if isinstance(obj, (list, tuple)):
             for item in obj:

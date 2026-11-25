@@ -22,6 +22,7 @@ from cuply.stages.schemas.swiss import SwissStageRoundFullReadSchema
 from cuply.stages.services.stages import AbstractRoundService
 from cuply.stages.services.swiss.stage import SwissStageService
 from cuply.tournaments.models import TournamentModel
+from cuply.users.services.users import fill_photo_urls
 
 
 class SwissRoundService(AbstractRoundService):
@@ -56,9 +57,12 @@ class SwissRoundService(AbstractRoundService):
             swiss_stage=swiss_stage,
         )
 
-        return SwissStageRoundFullReadSchema.model_validate(swiss_round, context={
+        result = SwissStageRoundFullReadSchema.model_validate(swiss_round, context={
             'participant_data': participant_data,
         })
+        # Аватары участников — те же, что в профиле и сетке: без этого
+        # карточки раунда показывали общую заглушку.
+        return await fill_photo_urls(uow, result)
 
     async def start_round(
         self,

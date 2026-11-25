@@ -29,6 +29,7 @@ from cuply.stages.models import (
 from cuply.stages.schemas.de import DoubleEliminationStageRoundFullReadSchema
 from cuply.stages.services.stages import AbstractRoundService
 from cuply.tournaments.services.tournaments import get_participant_id
+from cuply.users.services.users import fill_photo_urls
 
 
 class DERoundService(AbstractRoundService):
@@ -56,7 +57,10 @@ class DERoundService(AbstractRoundService):
                 reverse=True,
             )
 
-        return DoubleEliminationStageRoundFullReadSchema.model_validate(de_round)
+        result = DoubleEliminationStageRoundFullReadSchema.model_validate(de_round)
+        # Аватары участников — те же, что в профиле и сетке: без этого
+        # карточки раунда показывали общую заглушку.
+        return await fill_photo_urls(uow, result)
 
     def _standard_seed(self, participants, result, n, k, i):
         if k == 0:
