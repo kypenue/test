@@ -16,7 +16,7 @@ export const DOUBLE_ELIMINATION_OPTIONS: { style: OptionsType } = {
         boxHeight: 150,
         spaceBetweenColumns: 35,
         spaceBetweenRows: 20,
-        canvasPadding: 0,
+        canvasPadding: 4,
         width: 170,
         connectorColor: "rgba(185, 190, 236, 0.3)",
         connectorColorHighlight: "#B9BEEC",
