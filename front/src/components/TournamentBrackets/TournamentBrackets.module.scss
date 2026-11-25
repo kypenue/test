@@ -10,6 +10,27 @@
        не срезалась кромкой SVG/контейнера. */
     padding-top: 2px;
     overflow: auto;
+    /* Скролбар в стиле сайта (как в группах и настройках). */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
 
     /* Плашки раундов рисуются SVG-прямоугольниками внутри библиотеки.
        Скругляем их под карточки сайта и задаём «сайтовую» типографику. */
@@ -38,7 +59,8 @@
        занимает панель в цвет карточек сайта. */
     padding: 24px !important;
     border: 16px solid #0e0029;
-    border-radius: 8px;
+    /* 32 - 16 = 16px скругление у самой панели-подложки. */
+    border-radius: 32px;
     overflow: auto;
     background: #1c173a;
 }
