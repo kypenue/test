@@ -27,6 +27,7 @@ export const StyledMatch = styled.div`
     flex: 1 1 auto;
     justify-content: space-between;
     box-sizing: border-box;
+    color: #ffffff;
     background: #22195a;
     border: 1px solid rgba(97, 34, 224, 0.3);
     border-radius: 8px;
