@@ -1,0 +1,72 @@
+/* Отступ вокруг сетки в обычном режиме: не даёт обрезаться плашкам
+   раундов и создаёт зазор до краёв карточки. */
+.bracketFrame {
+    box-sizing: border-box;
+    padding: 10px;
+}
+
+.bracketHost {
+    /* 2px внутри скролл-контейнера, чтобы обводка верхней плашки
+       не срезалась кромкой SVG/контейнера. */
+    padding-top: 2px;
+    overflow: auto;
+    /* Скролбар в стиле сайта (как в группах и настройках). */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 190, 236, 0.45) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(185, 190, 236, 0.4);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(185, 190, 236, 0.6);
+    }
+
+    /* Плашки раундов рисуются SVG-прямоугольниками внутри библиотеки.
+       Скругляем их под карточки сайта и задаём «сайтовую» типографику. */
+    :global(svg rect) {
+        rx: 8px;
+        ry: 8px;
+    }
+
+    /* Только плашки раундов (у фоновых rect нет класса). Цвет непрозрачный,
+       чтобы 32 наложенных друг на друга заголовка не усиливали обводку. */
+    :global(svg rect[class]) {
+        stroke: #3a2b7a;
+        stroke-width: 1px;
+    }
+
+    :global(svg text) {
+        font-weight: 600;
+        letter-spacing: 0.2px;
+    }
+}
+
+/* Полноэкранный режим: сетка по центру, с отступами слева и справа. */
+.bracketHost:fullscreen {
+    box-sizing: border-box;
+    /* Широкая подложка: тёмная рамка 16px, внутри почти весь экран
+       занимает панель в цвет карточек сайта. */
+    padding: 24px !important;
+    border: 16px solid #0e0029;
+    /* 32 - 16 = 16px скругление у самой панели-подложки. */
+    border-radius: 32px;
+    overflow: auto;
+    background: #1c173a;
+}
+
+.bracketHost:fullscreen > div {
+    margin: 0 auto;
+    border-radius: 8px;
+    overflow: hidden;
+}

@@ -289,12 +289,32 @@ export const TournamentSeries = () => {
                         {activeTab === "bracket" && (
                             <Row style={{ width: "100%" }} justify={"center"}>
                                 <Col span={24}>
-                                    <Typography.Title level={3}>
+                                    <Typography.Title
+                                        level={4}
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            gap: 10,
+                                            marginBottom: 9,
+                                            fontSize: 21,
+                                            fontWeight: 600,
+                                            textAlign: "center",
+                                        }}
+                                    >
                                         Турнирная сетка{" "}
                                         <Tooltip title={"Полноэкранный режим"}>
                                             <Button
+                                                aria-label={"Полноэкранный режим"}
                                                 icon={<FaExpandArrowsAlt />}
-                                                type={"text"}
+                                                type={"default"}
+                                                style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    borderColor: "#6122E0",
+                                                    borderRadius: 8,
+                                                }}
                                                 onClick={fullscreenClick}
                                             />
                                         </Tooltip>

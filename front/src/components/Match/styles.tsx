@@ -9,11 +9,12 @@ export const Wrapper = styled.div`
     font-family: ${({ theme }) => theme.fontFamily};
 `;
 export const TopText = styled.p`
-    color: ${({ theme }) => theme.textColor.dark};
+    color: rgba(185, 190, 236, 0.55);
     font-size: 10px !important;
+    letter-spacing: 0.3px;
 `;
 export const BottomText = styled.p`
-    color: ${({ theme }) => theme.textColor.dark};
+    color: rgba(185, 190, 236, 0.55);
     font-size: 10px !important;
     flex: 0 0 0;
     text-align: center;
@@ -25,7 +26,12 @@ export const StyledMatch = styled.div`
     flex-direction: column;
     flex: 1 1 auto;
     justify-content: space-between;
-    border: none;
+    box-sizing: border-box;
+    color: #ffffff;
+    background: #22195a;
+    border: 1px solid rgba(97, 34, 224, 0.3);
+    border-radius: 8px;
+    overflow: hidden;
 `;
 
 export const Team = styled.div`
@@ -43,17 +49,23 @@ export const Score = styled.div<ScoreProps>`
     height: 100%;
     padding: 0 0.2rem;
     align-items: center;
+    box-sizing: border-box;
     /* Фиксированная колонка счёта: длинный ник не должен её выдавливать. */
     flex: 0 0 26px;
     width: 26px;
     min-width: 26px;
     justify-content: center;
+    border-left: 1px solid rgba(185, 190, 236, 0.14);
     background: ${({ theme, won }: any) =>
         won
             ? theme.score.background.wonColor
             : theme.score.background.lostColor};
     color: ${({ theme, won }: any) =>
-        won ? theme.textColor.highlighted : theme.textColor.dark};
+        won ? theme.textColor.highlighted : "#ffffff"};
+    font-family: var(--score-board), "Roboto", "Arial", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
 `;
 
 interface SideProps {
@@ -87,32 +99,30 @@ export const Side = styled.div<SideProps>`
     // border-top: 1px solid ${({ theme }) => theme.border.color};
     // border-bottom: 1px solid ${({ theme }) => theme.border.color};
 
-    transition: border-color 0.5s
+    transition: background 0.2s
         ${({ theme }) => theme.transitionTimingFunction};
 
     ${Team} {
-        color: ${({ theme, won }: any) =>
-            won ? theme.textColor.highlighted : "#e6dada"};
+        color: #ffffff;
     }
 
     ${Score} {
-        color: ${({ theme, won }: any) =>
-            won ? theme.textColor.highlighted : "#e6dada"};
+        color: #ffffff;
     }
 
-    ${({ hovered, theme, won }: any) =>
+    ${({ hovered, won }: any) =>
         hovered &&
         css`
-            border-color: ${theme.border.highlightedColor};
+            background: ${won
+                ? "rgba(97, 34, 224, 0.34)"
+                : "rgba(97, 34, 224, 0.2)"};
 
             ${Team} {
-                color: ${theme.textColor.highlighted};
+                color: #ffffff;
             }
 
             ${Score} {
-                color: ${won
-                    ? theme.score.text.highlightedWonColor
-                    : theme.score.text.highlightedLostColor};
+                color: #ffffff;
             }
         `}
 `;
@@ -127,8 +137,8 @@ export const Line = styled.div<LineProps>`
 
     border-width: 1px;
     border-style: solid;
-    border-color: ${({ highlighted, theme }: any) =>
-        highlighted ? theme.border.highlightedColor : "rgba(255,255,255, 0.4)"};
+    border-color: ${({ highlighted }: any) =>
+        highlighted ? "#B9BEEC" : "rgba(185, 190, 236, 0.15)"};
 `;
 
 export const Anchor = styled.a`
