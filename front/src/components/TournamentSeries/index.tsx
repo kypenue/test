@@ -289,7 +289,17 @@ export const TournamentSeries = () => {
                         {activeTab === "bracket" && (
                             <Row style={{ width: "100%" }} justify={"center"}>
                                 <Col span={24}>
-                                    <Typography.Title level={3}>
+                                    <Typography.Title
+                                        level={4}
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 8,
+                                            marginBottom: 16,
+                                            fontSize: 19,
+                                            fontWeight: 600,
+                                        }}
+                                    >
                                         Турнирная сетка{" "}
                                         <Tooltip title={"Полноэкранный режим"}>
                                             <Button

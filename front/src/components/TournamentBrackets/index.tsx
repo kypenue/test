@@ -16,6 +16,7 @@ import { isMobile } from "react-device-detect";
 import { DOUBLE_ELIMINATION_OPTIONS } from "@/components/TournamentBrackets/utils";
 import { useElementSize } from "@custom-react-hooks/use-element-size";
 import { MatchesModel } from "@/shared/types/models/Tournament";
+import s from "./TournamentBrackets.module.scss";
 
 export interface TournamentBracketsProps {
     tournamentId: string;
@@ -103,7 +104,7 @@ export const TournamentBrackets = memo(
                         <div
                             ref={setRef}
                             id="bracket"
-                            style={{ overflowX: "auto" }}
+                            className={s.bracketHost}
                         >
                             <BracketComponent
                                 matches={memoizedData}
