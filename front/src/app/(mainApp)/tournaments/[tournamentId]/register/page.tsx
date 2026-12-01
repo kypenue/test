@@ -68,16 +68,12 @@ const RegisterPage = ({
     const isDataLoading =
         isLoading || isGamersLoading || isAllGamerAccountsLoading;
     const isCityFilled = user?.country && user?.city;
-    const isTelegramFilled = !!user?.tg_login;
 
     const [register, { isLoading: isRegisterLoading }] =
         useRegisterForTournamentMutation();
 
     const isSubmitDisabled =
-        !isTelegramFilled ||
-        !isCityFilled ||
-        !agreement ||
-        !selectedGameAccount;
+        !isCityFilled || !agreement || !selectedGameAccount;
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -178,46 +174,14 @@ const RegisterPage = ({
                                 )}
                             </Descriptions.Item>
 
-                            <Descriptions.Item span={24} label={<>Telegram</>}>
-                                {isTelegramFilled ? (
-                                    `${user.tg_login}`
-                                ) : (
-                                    <>
-                                        <Alert
-                                            message={`⚠️ В профиле не указан Telegram`}
-                                            description={
-                                                <>
-                                                    {" "}
-                                                    Укажите в&nbsp;
-                                                    <Link
-                                                        target={"_blank"}
-                                                        href={"/panel"}
-                                                    >
-                                                        {" "}
-                                                        настройках профиля
-                                                    </Link>
-                                                </>
-                                            }
-                                            type={"error"}
-                                        />
-
-                                        <Divider type={"vertical"} />
-                                        <Tooltip
-                                            title={"Обновить данные о Telegram"}
-                                        >
-                                            <Button
-                                                size={"small"}
-                                                type={"link"}
-                                                onClick={refetch}
-                                                loading={isLoading}
-                                            >
-                                                <ReloadOutlined />{" "}
-                                                &nbsp;обновить
-                                            </Button>
-                                        </Tooltip>
-                                    </>
-                                )}
-                            </Descriptions.Item>
+                            {user.tg_login && (
+                                <Descriptions.Item
+                                    span={24}
+                                    label={<>Telegram</>}
+                                >
+                                    {user.tg_login}
+                                </Descriptions.Item>
+                            )}
 
                             <Descriptions.Item
                                 span={24}

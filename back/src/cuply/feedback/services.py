@@ -21,7 +21,7 @@ class FeedbackService:
         message = (
             f"Заявка на обратную связь:\n\nИмя: {data.get('name') or '-'}"
             f"\nEmail: {data['email']}"
-            f"\nTG: {data.get('tg_login') or '-'}"
+            f"\nКонтакты: {data.get('tg_login') or '-'}"
             f"\n\n{data.get('message') or '-'}"
         )
         # @cuply_support_bot — это основной бот проекта (см. комментарий в config.py).

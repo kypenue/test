@@ -187,20 +187,6 @@ export const ProfileInformation = () => {
                                     />
                                 </>
                             )}
-                            {!currentData.tg_login && isCurrentUser && (
-                                <Alert
-                                    message={"Укажите Telegram"}
-                                    description={
-                                        <>
-                                            Для участия в турнирах необходимо
-                                            указать Telegram для связи{" "}
-                                            <Link href={"/panel"}>
-                                                в настройках
-                                            </Link>
-                                        </>
-                                    }
-                                />
-                            )}
                         </Flex>
                     )}
                 </ContentCard>
