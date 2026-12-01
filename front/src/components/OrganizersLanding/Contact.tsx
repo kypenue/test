@@ -19,6 +19,8 @@ const Contact = () => {
     const [, setIsMobile] = useState(false);
     const [form] = Form.useForm();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const messageValue = Form.useWatch("message", form);
+    const messageLength = messageValue?.length ?? 0;
 
     useEffect(() => {
         const checkIfMobile = () => {
@@ -219,8 +221,8 @@ const Contact = () => {
                                                 "Пожалуйста, введите ваше имя",
                                         },
                                         {
-                                            max: 100,
-                                            message: "Максимум 100 символов",
+                                            max: 200,
+                                            message: "Максимум 200 символов",
                                         },
                                     ]}
                                     className="contact__form-input"
@@ -228,6 +230,7 @@ const Contact = () => {
                                     <Input
                                         placeholder="Ваше имя*"
                                         size="large"
+                                        maxLength={200}
                                         className="form-control"
                                     />
                                 </Form.Item>
@@ -241,8 +244,8 @@ const Contact = () => {
                                                 "Пожалуйста, введите ваш email",
                                         },
                                         {
-                                            max: 100,
-                                            message: "Максимум 100 символов",
+                                            max: 200,
+                                            message: "Максимум 200 символов",
                                         },
                                         {
                                             type: "email",
@@ -255,6 +258,7 @@ const Contact = () => {
                                     <Input
                                         placeholder="Ваш email*"
                                         size="large"
+                                        maxLength={200}
                                         className="form-control"
                                     />
                                 </Form.Item>
@@ -263,8 +267,8 @@ const Contact = () => {
                                     name="tg_login"
                                     rules={[
                                         {
-                                            max: 100,
-                                            message: "Максимум 100 символов",
+                                            max: 200,
+                                            message: "Максимум 200 символов",
                                         },
                                     ]}
                                     className="contact__form-input"
@@ -272,6 +276,7 @@ const Contact = () => {
                                     <Input
                                         placeholder="Ваши контакты (VK, Max, Telegram и др.)"
                                         size="large"
+                                        maxLength={200}
                                         className="form-control"
                                     />
                                 </Form.Item>
@@ -286,20 +291,22 @@ const Contact = () => {
                                         },
                                         {
                                             max: 3000,
-                                            message:
-                                                "Сообщение длиннее 3000 символов — можно продолжать до 5000",
-                                            warningOnly: true,
-                                        },
-                                        {
-                                            max: 5000,
-                                            message: "Максимум 5000 символов",
+                                            message: "Максимум 3000 символов",
                                         },
                                     ]}
+                                    extra={
+                                        messageLength > 3000 ? (
+                                            <div style={{ textAlign: "right" }}>
+                                                {messageLength}
+                                            </div>
+                                        ) : undefined
+                                    }
                                     className="contact__form-input"
                                 >
                                     <Input.TextArea
                                         placeholder="Ваше сообщение*"
                                         rows={5}
+                                        maxLength={4000}
                                         className="form-control"
                                     />
                                 </Form.Item>
