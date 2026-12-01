@@ -102,7 +102,7 @@ export const ConnectTelegram = () => {
                                         }}
                                     >
                                         <CheckCircleIcon />
-                                        Верифицирован
+                                        Подтверждён
                                     </span>
                                 ) : (
                                     <Button
@@ -115,7 +115,7 @@ export const ConnectTelegram = () => {
                                         }
                                         onClick={verifyTelegram}
                                     >
-                                        Верифицировать
+                                        Подтвердить
                                     </Button>
                                 )}
                             </Col>
@@ -126,7 +126,7 @@ export const ConnectTelegram = () => {
                             description={
                                 <Row justify={"center"}>
                                     <Col span={24}>
-                                        Для завершения верификации откройте
+                                        Для завершения подтверждения откройте
                                         нашего Telegram-бота по{" "}
                                         <a
                                             target={"_blank"}

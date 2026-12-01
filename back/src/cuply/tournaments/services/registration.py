@@ -20,7 +20,6 @@ from cuply.tournaments.models import TournamentModel, RegistrationStatus, Lifecy
 from cuply.tournaments.schemas.registration import TournamentRegisteredUserReadSchema
 from cuply.users.services.users import fill_photo_urls
 from cuply.tournaments.exceptions.registration import (
-    TelegramNotVerifiedRegistrationError,
     UserBlockedRegistrationError,
     RegistrationNotStartedError,
     RegistrationEndedError,
@@ -269,9 +268,6 @@ class TournamentRegistrationService:
     ):
         """ Checks if the user can register for tournament or raise exceptions. """
         now = datetime.utcnow().replace(tzinfo=pytz.utc)
-
-        if not user.tg_login:
-            raise TelegramNotVerifiedRegistrationError()
 
         user_block = await uow.user_block_repo.find_one(user_id=user.id, creator_id=tournament.creator_id)
         if user_block is not None and (user_block.blocked_until is None or user_block.blocked_until >= now):

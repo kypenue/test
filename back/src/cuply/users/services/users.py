@@ -60,7 +60,7 @@ class UserService:
         """ Get user by id or nickname. """
         requested_user = await self._find_by_identifier(uow, user_id)
         raise_not_found_if_none(requested_user, user_id)
-        if not user or not user.is_verified or not user.tg_login:
+        if not user or not user.is_verified:
             schema = UserPublicProfileReadSchema.model_validate(requested_user)
         else:
             schema = UserReadSchema.model_validate(requested_user)

@@ -43,7 +43,6 @@ from cuply.tournaments.services.tournaments import TournamentService
 from cuply.tournaments.services.registration import TournamentRegistrationService
 from cuply.tournaments.services.manual_registration import ManualRegistrationService
 from cuply.tournaments.exceptions.registration import (
-    TelegramNotVerifiedRegistrationError,
     UserBlockedRegistrationError,
     RegistrationNotStartedError,
     RegistrationEndedError,
@@ -347,8 +346,6 @@ async def register(
                 user=user,
             )
         return result
-    except TelegramNotVerifiedRegistrationError:
-        err_type, err_msg = "telegram_not_verified_error", "Не указан телеграм"
     except UserBlockedRegistrationError:
         err_type, err_msg = "user_blocked_error", "Вы заблокированы на участие в турнирах этого организатора"
     except RegistrationNotStartedError:

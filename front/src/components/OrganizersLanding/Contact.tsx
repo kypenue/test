@@ -218,6 +218,10 @@ const Contact = () => {
                                             message:
                                                 "Пожалуйста, введите ваше имя",
                                         },
+                                        {
+                                            max: 100,
+                                            message: "Максимум 100 символов",
+                                        },
                                     ]}
                                     className="contact__form-input"
                                 >
@@ -237,6 +241,10 @@ const Contact = () => {
                                                 "Пожалуйста, введите ваш email",
                                         },
                                         {
+                                            max: 100,
+                                            message: "Максимум 100 символов",
+                                        },
+                                        {
                                             type: "email",
                                             message:
                                                 "Пожалуйста, введите корректный email",
@@ -253,10 +261,16 @@ const Contact = () => {
 
                                 <Form.Item
                                     name="tg_login"
+                                    rules={[
+                                        {
+                                            max: 100,
+                                            message: "Максимум 100 символов",
+                                        },
+                                    ]}
                                     className="contact__form-input"
                                 >
                                     <Input
-                                        placeholder="Ваш Telegram"
+                                        placeholder="Ваши контакты (VK, Max, Telegram и др.)"
                                         size="large"
                                         className="form-control"
                                     />
@@ -269,6 +283,16 @@ const Contact = () => {
                                             required: true,
                                             message:
                                                 "Пожалуйста, введите ваше сообщение",
+                                        },
+                                        {
+                                            max: 3000,
+                                            message:
+                                                "Сообщение длиннее 3000 символов — можно продолжать до 5000",
+                                            warningOnly: true,
+                                        },
+                                        {
+                                            max: 5000,
+                                            message: "Максимум 5000 символов",
                                         },
                                     ]}
                                     className="contact__form-input"
