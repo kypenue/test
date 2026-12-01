@@ -163,6 +163,17 @@ if worker_id == 0 and ConfigEnv.TELEGRAM_BOT_TOKEN:
         for user in users_data:
             try:
                 username = await telegram_service.get_username_by_chat_id(user['chat_id'])
+            except telegram.error.BadRequest as ex:
+                # В python-telegram-bot BadRequest наследуется от
+                # NetworkError, поэтому его нужно ловить раньше сетевых
+                # ошибок. «Chat not found» и подобные ответы — это не сбой
+                # сети: пропускаем такого пользователя и продолжаем проход,
+                # иначе пять невалидных chat_id останавливают всю
+                # синхронизацию.
+                cuply_logger.warning(
+                    f"Cannot load username for user with id={user['id']}: {ex}"
+                )
+                continue
             except (telegram.error.NetworkError, telegram.error.TimedOut, telegram.error.RetryAfter):
                 # NetworkError - родительский класс для TimedOut и для
                 # httpx.ReadError/ConnectError и т.п. Раньше более общий
