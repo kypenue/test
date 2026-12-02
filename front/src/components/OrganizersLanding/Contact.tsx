@@ -50,9 +50,19 @@ const Contact = () => {
     const overflowInputProps = (field: string) => ({
         onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
             const el = e.currentTarget;
+            if (e.key === "Backspace" || e.key === "Delete") {
+                clearOverflow(field);
+                return;
+            }
+            if (
+                e.key.length === 1 &&
+                el.selectionStart !== el.selectionEnd
+            ) {
+                clearOverflow(field);
+                return;
+            }
             if (
                 el.value.length >= 200 &&
-                el.selectionStart === el.selectionEnd &&
                 e.key.length === 1 &&
                 !e.ctrlKey &&
                 !e.metaKey &&
@@ -69,20 +79,33 @@ const Contact = () => {
             const pasted = e.clipboardData.getData("text").length;
             if (el.value.length - selected + pasted > 200) {
                 markOverflow(field);
+            } else {
+                clearOverflow(field);
             }
         },
         onBeforeInput: (e: FormEvent<HTMLInputElement>) => {
             const native = e.nativeEvent as InputEvent;
+            const el = e.currentTarget;
+            if (native.inputType?.startsWith("delete")) {
+                clearOverflow(field);
+                return;
+            }
             if (!native.inputType?.startsWith("insert")) {
                 return;
             }
-            const el = e.currentTarget;
             const selected = Math.abs(
                 (el.selectionEnd ?? 0) - (el.selectionStart ?? 0),
             );
             const inserted = native.data?.length ?? 0;
             if (el.value.length - selected + inserted > 200) {
                 markOverflow(field);
+            } else {
+                clearOverflow(field);
+            }
+        },
+        onInput: (e: FormEvent<HTMLInputElement>) => {
+            if (e.currentTarget.value.length < 200) {
+                clearOverflow(field);
             }
         },
         onChange: (e: ChangeEvent<HTMLInputElement>) => {
