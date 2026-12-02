@@ -8,7 +8,14 @@ import {
     TeamOutlined,
     EnvironmentOutlined,
 } from "@ant-design/icons";
-import { useState, useEffect } from "react";
+import {
+    useState,
+    useEffect,
+    type ChangeEvent,
+    type ClipboardEvent,
+    type FormEvent,
+    type KeyboardEvent,
+} from "react";
 import { FaEnvelope, FaMailBulk, FaTelegram, FaTwitch } from "react-icons/fa";
 import { useSendFeedbackMutation } from "@/services/Feedback/feedback";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
@@ -21,6 +28,70 @@ const Contact = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const messageValue = Form.useWatch("message", form);
     const messageLength = messageValue?.length ?? 0;
+    const [overflow, setOverflow] = useState<Record<string, boolean>>({});
+
+    const markOverflow = (field: string) => {
+        setOverflow((prev) =>
+            prev[field] ? prev : { ...prev, [field]: true },
+        );
+    };
+
+    const clearOverflow = (field: string) => {
+        setOverflow((prev) =>
+            prev[field] ? { ...prev, [field]: false } : prev,
+        );
+    };
+
+    const overflowItemProps = (field: string) => ({
+        validateStatus: overflow[field] ? ("error" as const) : undefined,
+        help: overflow[field] ? "Максимум 200 символов" : undefined,
+    });
+
+    const overflowInputProps = (field: string) => ({
+        onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+            const el = e.currentTarget;
+            if (
+                el.value.length >= 200 &&
+                el.selectionStart === el.selectionEnd &&
+                e.key.length === 1 &&
+                !e.ctrlKey &&
+                !e.metaKey &&
+                !e.altKey
+            ) {
+                markOverflow(field);
+            }
+        },
+        onPaste: (e: ClipboardEvent<HTMLInputElement>) => {
+            const el = e.currentTarget;
+            const selected = Math.abs(
+                (el.selectionEnd ?? 0) - (el.selectionStart ?? 0),
+            );
+            const pasted = e.clipboardData.getData("text").length;
+            if (el.value.length - selected + pasted > 200) {
+                markOverflow(field);
+            }
+        },
+        onBeforeInput: (e: FormEvent<HTMLInputElement>) => {
+            const native = e.nativeEvent as InputEvent;
+            if (!native.inputType?.startsWith("insert")) {
+                return;
+            }
+            const el = e.currentTarget;
+            const selected = Math.abs(
+                (el.selectionEnd ?? 0) - (el.selectionStart ?? 0),
+            );
+            const inserted = native.data?.length ?? 0;
+            if (el.value.length - selected + inserted > 200) {
+                markOverflow(field);
+            }
+        },
+        onChange: (e: ChangeEvent<HTMLInputElement>) => {
+            if (e.target.value.length < 200) {
+                clearOverflow(field);
+            }
+        },
+        onBlur: () => clearOverflow(field),
+    });
 
     useEffect(() => {
         const checkIfMobile = () => {
@@ -225,12 +296,14 @@ const Contact = () => {
                                             message: "Максимум 200 символов",
                                         },
                                     ]}
+                                    {...overflowItemProps("name")}
                                     className="contact__form-input"
                                 >
                                     <Input
                                         placeholder="Ваше имя*"
                                         size="large"
                                         maxLength={200}
+                                        {...overflowInputProps("name")}
                                         className="form-control"
                                     />
                                 </Form.Item>
@@ -253,12 +326,14 @@ const Contact = () => {
                                                 "Пожалуйста, введите корректный email",
                                         },
                                     ]}
+                                    {...overflowItemProps("email")}
                                     className="contact__form-input"
                                 >
                                     <Input
                                         placeholder="Ваш email*"
                                         size="large"
                                         maxLength={200}
+                                        {...overflowInputProps("email")}
                                         className="form-control"
                                     />
                                 </Form.Item>
@@ -271,12 +346,14 @@ const Contact = () => {
                                             message: "Максимум 200 символов",
                                         },
                                     ]}
+                                    {...overflowItemProps("tg_login")}
                                     className="contact__form-input"
                                 >
                                     <Input
                                         placeholder="Ваши контакты (VK, Max, Telegram и др.)"
                                         size="large"
                                         maxLength={200}
+                                        {...overflowInputProps("tg_login")}
                                         className="form-control"
                                     />
                                 </Form.Item>
