@@ -188,7 +188,9 @@ class MatchRatingService:
                         new_home_score,
                     )
                 )
-                new_is_legacy = False
+                # Историческое начисление по-прежнему сидит в рейтинге,
+                # поэтому и дальше корректируем только разницу исходов.
+                new_is_legacy = True
             else:
                 home_row = existing_by_account.get(home_account_id)
                 guest_row = existing_by_account.get(guest_account_id)
@@ -245,13 +247,8 @@ class MatchRatingService:
                     previous_home_score,
                     previous_guest_score,
                 )
-                old_outcome = self._outcome(
-                    previous_home_score,
-                    previous_guest_score,
-                )
             else:
                 old_home_score = new_home_score
-                old_outcome = new_outcome
 
             new_home_rating, new_guest_rating = (
                 EloRatingService.update_ratings_for_outcome_change(
@@ -272,7 +269,7 @@ class MatchRatingService:
                 guest_new_rating=new_guest_rating,
                 home_score=home_score,
                 guest_score=guest_score,
-                is_legacy=old_outcome == new_outcome,
+                is_legacy=True,
                 existing_by_account=existing_by_account,
             )
         else:
