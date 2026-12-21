@@ -17,6 +17,7 @@ const COLUMNS = [
     {
         title: "Ник",
         dataIndex: "username",
+        align: "center" as const,
         render: (username: string, record: { photo_url?: string | null }) => (
             <Link href={`/${username}`} className={s.userCell}>
                 <UserAvatar photo={record.photo_url} size={32} />
