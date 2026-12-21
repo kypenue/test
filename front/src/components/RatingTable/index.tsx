@@ -29,14 +29,11 @@ export const RatingTable = ({ gameId }: Props) => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(100);
 
-    const { data, isLoading, isFetching } = useGetLeaderboardQuery(
-        {
-            game_id: gameId,
-            page,
-            per_page: pageSize,
-        },
-        { keepPreviousData: true },
-    );
+    const { data, isLoading, isFetching } = useGetLeaderboardQuery({
+        game_id: gameId,
+        page,
+        per_page: pageSize,
+    });
 
     const total = data?.total_count ?? 0;
     const lastPage = Math.max(1, Math.ceil(total / pageSize));
