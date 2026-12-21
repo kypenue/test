@@ -1,0 +1,21 @@
+.userCell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+    font-weight: 600;
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+
+    &:hover {
+        color: #b9beec;
+        text-shadow: 0 0 8px rgba(185, 190, 236, 0.35);
+    }
+}
+
+.username {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

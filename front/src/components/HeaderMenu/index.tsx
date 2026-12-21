@@ -40,7 +40,7 @@ const PUBLIC_NAV_LEAD: { href: string; label: string }[] = [
     { href: "/", label: "Главная" },
     { href: "/organizers", label: "О нас" },
     { href: "/organizers#supported-games", label: "Игры" },
-    { href: "/organizers#stages", label: "Форматы" },
+    { href: "/rating", label: "Рейтинг" },
 ];
 const PUBLIC_NAV_TRAIL: { href: string; label: string }[] = [
     { href: "/organizers#pricing", label: "Цены" },

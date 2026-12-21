@@ -10,7 +10,7 @@ const MENU_LINKS: { href: string; label: string; scrollToTop?: boolean }[] = [
     { href: "/", label: "Главная", scrollToTop: true },
     { href: "/organizers", label: "О нас" },
     { href: "/organizers#supported-games", label: "Игры" },
-    { href: "/organizers#stages", label: "Форматы" },
+    { href: "/rating", label: "Рейтинг" },
     { href: "/tournaments", label: "Турниры" },
     { href: "/s", label: "Пространства" },
     { href: "/organizers#pricing", label: "Цены" },
