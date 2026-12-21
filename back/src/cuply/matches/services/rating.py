@@ -143,6 +143,8 @@ class MatchRatingService:
 
         current_home_rating = home_account.rating
         current_guest_rating = guest_account.rating
+        ledger_home_old_rating = current_home_rating
+        ledger_guest_old_rating = current_guest_rating
 
         known_rows = [
             row for row in existing_rows
@@ -212,6 +214,11 @@ class MatchRatingService:
                     restored_guest_rating,
                     EloRatingService.MIN_RATING,
                 )
+                # В журнале храним рейтинг ДО начисления за этот матч, чтобы
+                # при следующей правке снова откатиться к нему и применить
+                # новый исход, а не наслаивать исходы друг на друга.
+                ledger_home_old_rating = restored_home_rating
+                ledger_guest_old_rating = restored_guest_rating
                 new_home_rating, new_guest_rating = (
                     EloRatingService.update_ratings_for_match(
                         restored_home_rating,
@@ -225,10 +232,10 @@ class MatchRatingService:
                 uow=uow,
                 match_id=match_id,
                 home_account_id=home_account_id,
-                home_old_rating=current_home_rating,
+                home_old_rating=ledger_home_old_rating,
                 home_new_rating=new_home_rating,
                 guest_account_id=guest_account_id,
-                guest_old_rating=current_guest_rating,
+                guest_old_rating=ledger_guest_old_rating,
                 guest_new_rating=new_guest_rating,
                 home_score=home_score,
                 guest_score=guest_score,
