@@ -16,19 +16,28 @@ export const RatingGameSelector = ({ setGameId, gameId }: Props) => {
 
     const items = useMemo(
         () =>
-            games?.map((game) => ({
-                id: game.id,
-                value: game.id,
-                label: game.name,
-            })),
+            [...(games ?? [])]
+                .sort((a, b) =>
+                    a.name.localeCompare(b.name, "ru", {
+                        numeric: true,
+                        sensitivity: "base",
+                    }),
+                )
+                .map((game) => ({
+                    id: game.id,
+                    value: game.id,
+                    label: game.name,
+                })),
         [games],
     );
 
     useEffect(() => {
-        if (items) {
-            const item = items.at(-1);
-            if (item?.value) {
-                setGameId(item.value);
+        if (items.length > 0) {
+            const defaultGame =
+                items.find((item) => item.label === "EA FC27") ??
+                items[items.length - 1];
+            if (defaultGame?.value) {
+                setGameId(defaultGame.value);
             }
         }
     }, [items]);
