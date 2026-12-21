@@ -36,7 +36,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[UserModel, int]):
         token: str,
         request: Optional[Request] = None,
     ):
-        cuply_logger.info(f"User with id '{user.id}' has forgot its password. Reset token: {token}")
+        cuply_logger.info(f"User with id '{user.id}' has forgot its password.")
         send_email_background(
             subject="CUPLY - сброс пароля",
             email_to=user.email,
@@ -54,7 +54,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[UserModel, int]):
         token: str,
         request: Optional[Request] = None,
     ):
-        cuply_logger.info(f"User with id '{user.id}' wants to verify email. Verify token: {token}")
+        cuply_logger.info(f"User with id '{user.id}' wants to verify email.")
         send_email_background(
             subject="CUPLY - подтверждение почты",
             email_to=user.email,

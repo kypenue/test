@@ -111,7 +111,7 @@ const LinkRow = ({
                 <Input
                     size="large"
                     prefix={<LinkOutlined />}
-                    placeholder="https://twitch.tv/nickname или @telegram"
+                    placeholder="https://twitch.tv/nickname"
                     value={entry.url}
                     autoFocus={autoFocus}
                     status={error ? "error" : undefined}
@@ -122,12 +122,6 @@ const LinkRow = ({
                             : undefined
                     }
                     onChange={(event) => onChange(entry.id, event.target.value)}
-                    onBlur={() => {
-                        const normalized = normalizeSocialUrl(entry.url);
-                        if (normalized && normalized !== entry.url) {
-                            onChange(entry.id, normalized);
-                        }
-                    }}
                 />
                 {error && <div className={s.fieldError}>{error}</div>}
             </div>

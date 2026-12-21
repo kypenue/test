@@ -6,6 +6,7 @@ from cuply.base.repos.storage import (
     KeyValueStorageModelAsyncRepo,
     KeyValueStorageModelSyncRepo,
 )
+from cuply.auth.repos import EmailActionTokenAsyncRepo
 from cuply.communities.repos import (
     CommunityAsyncRepo,
     CommunitySyncRepo,
@@ -128,6 +129,7 @@ class AsyncUnitOfWork(AbstractAsyncUnitOfWork):
 
     def __init_repos__(self):
         self.user_repo = UserAsyncRepo(self.session)
+        self.email_action_token_repo = EmailActionTokenAsyncRepo(self.session)
         self.system_role_repo = SystemUserRoleAsyncRepo(self.session)
 
         self.upload_repo = UploadAsyncRepo(self.session)

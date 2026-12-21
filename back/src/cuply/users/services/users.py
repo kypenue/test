@@ -3,7 +3,6 @@ import datetime
 
 from fastapi import HTTPException
 from fastapi_users import InvalidPasswordException
-from fastapi_users.jwt import generate_jwt
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from starlette import status
@@ -13,6 +12,12 @@ from backlib.pagination import AsyncPaginator
 from backlib.repo_helpers import raise_not_found_if_none
 from config import ConfigEnv
 from cuply.auth.email_helpers import send_email_async
+from cuply.auth.email_tokens import (
+    EmailAction,
+    create_email_token,
+    find_user_by_email,
+    get_cooldown_remaining,
+)
 from cuply.auth.exceptions import UserWithThatEmailAlreadyExists
 from cuply.auth.managers import UserManager
 from cuply.auth.models import UserModel
@@ -235,43 +240,46 @@ class UserService:
         user: UserModel,
     ) :
         """ Change user email. """
-        data = schema.model_dump()
-
-        email = data['email']
+        email = str(schema.email).strip()
         current_user = user
 
-        existing_user = await uow.user_repo.find_one(email=email)
+        if email.lower() == (current_user.email or "").strip().lower():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Нельзя использовать текущий email",
+            )
+
+        existing_user = await find_user_by_email(uow, email)
         if existing_user is not None and existing_user.id != current_user.id:
             raise UserWithThatEmailAlreadyExists()
 
-        token_data = {
-            "sub": str(current_user.id),
-            "email": email,
-            "aud": "verify-email",
-        }
-        token = generate_jwt(
-            token_data,
-            ConfigEnv.AUTH_SECRET_KEY,
-            3600,
+        remaining = await get_cooldown_remaining(
+            uow,
+            current_user.id,
+            EmailAction.EMAIL_CHANGE,
+        )
+        if remaining > 0:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Повторно отправить письмо можно через {remaining} сек.",
+            )
+
+        token = await create_email_token(
+            uow,
+            current_user.id,
+            EmailAction.EMAIL_CHANGE,
+            new_email=email,
         )
 
         await send_email_async(
-            subject="CUPLY - подтверждение почты",
+            subject="CUPLY - подтверждение нового email",
             email_to=email,
             body={
                 "name": current_user.name,
                 "app_url": ConfigEnv.APP_URL,
-                "token": token
+                "token": token,
             },
-            template_name="verify_email.html",
-        )
-
-        await uow.user_repo.edit_one(
-            current_user.id,
-            {
-                'email': email,
-                'is_verified': False,
-            }
+            template_name="change_email.html",
         )
 
         await uow.commit()

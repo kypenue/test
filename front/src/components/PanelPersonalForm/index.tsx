@@ -137,15 +137,20 @@ export const PanelPersonalForm = () => {
     };
 
     const openChangeEmailModal = () => {
-        setNewEmail(user?.data?.email ?? "");
+        setNewEmail("");
         setEmailError("");
         setIsChangeEmailOpen(true);
     };
 
     const submitChangeEmail = () => {
         const email = newEmail.trim();
+        const currentEmail = user?.data?.email?.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             setEmailError("Введите корректный email");
+            return;
+        }
+        if (currentEmail && email.toLowerCase() === currentEmail) {
+            setEmailError("Нельзя использовать текущий email");
             return;
         }
 
@@ -155,12 +160,8 @@ export const PanelPersonalForm = () => {
                 return;
             }
             message.success(
-                "Письмо для подтверждения отправлено на новый email",
+                `Письмо для подтверждения отправлено на ${email}. Email изменится после подтверждения.`,
             );
-            setValue("email", email, {
-                shouldDirty: false,
-                shouldValidate: false,
-            });
             setIsChangeEmailOpen(false);
         });
     };
@@ -404,7 +405,7 @@ export const PanelPersonalForm = () => {
                 okText="Отправить письмо"
                 cancelText="Отмена"
             >
-                <p style={{ marginTop: 0 }}>
+                <p style={{ marginTop: 0, marginBottom: 12 }}>
                     На новый адрес придёт письмо для подтверждения.
                 </p>
                 <Input

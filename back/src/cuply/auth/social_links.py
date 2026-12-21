@@ -132,14 +132,6 @@ def normalize_social_link(value: str) -> str:
     if not raw:
         raise ValueError("Укажите ссылку")
 
-    if raw.startswith("@"):
-        nickname = raw[1:].strip()
-        if not nickname or re.search(r"[\s/]", nickname):
-            raise ValueError(
-                "Укажите корректный никнейм Telegram, например @nickname"
-            )
-        raw = f"https://t.me/{nickname}"
-
     if not _SCHEME.match(raw):
         raw = f"https://{raw}"
 
