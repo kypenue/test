@@ -176,9 +176,9 @@ export const ProfileInformation = () => {
                                         }
                                     />
                                 )}
-                            {(currentData.tg_login ||
-                                (currentData.social_links?.length ?? 0) >
-                                    0) && (
+                            {((currentData.social_links?.length ?? 0) > 0 ||
+                                (currentData.social_links == null &&
+                                    Boolean(currentData.tg_login))) && (
                                 <>
                                     <Divider className={s.divider} />
                                     <UserSocialLinks

@@ -1,10 +1,11 @@
 import { getFormStatus } from "@/shared/lib/getFormStatus";
 import { Form, Input, type InputProps } from "antd";
 import { useController } from "react-hook-form";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 
 interface FormInputProps extends InputProps {
     label: string;
+    extra?: ReactNode;
 }
 
 export const FormInput = memo(
@@ -14,6 +15,7 @@ export const FormInput = memo(
         placeholder,
         label,
         name,
+        extra,
         ...rest
     }: FormInputProps) => {
         const { field, fieldState } = useController({
@@ -26,6 +28,7 @@ export const FormInput = memo(
                 label={label}
                 validateStatus={getFormStatus(fieldState?.error?.message)}
                 help={fieldState?.error?.message}
+                extra={extra}
             >
                 <Input
                     {...rest}

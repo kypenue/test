@@ -238,13 +238,14 @@ class UserService:
         data = schema.model_dump()
 
         email = data['email']
+        current_user = user
 
-        user = await uow.user_repo.find_one(email=email)
-        if user:
+        existing_user = await uow.user_repo.find_one(email=email)
+        if existing_user is not None and existing_user.id != current_user.id:
             raise UserWithThatEmailAlreadyExists()
 
         token_data = {
-            "sub": str(user.id),
+            "sub": str(current_user.id),
             "email": email,
             "aud": "verify-email",
         }
@@ -258,7 +259,7 @@ class UserService:
             subject="CUPLY - подтверждение почты",
             email_to=email,
             body={
-                "name": user.name,
+                "name": current_user.name,
                 "app_url": ConfigEnv.APP_URL,
                 "token": token
             },
@@ -266,7 +267,7 @@ class UserService:
         )
 
         await uow.user_repo.edit_one(
-            user.id,
+            current_user.id,
             {
                 'email': email,
                 'is_verified': False,

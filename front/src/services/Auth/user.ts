@@ -14,7 +14,11 @@ import {
     UserTokenVerificationResponse,
 } from "@/services/Auth/user.model";
 
-export const addTagTypes = ["TOKEN", "CURRENT_USER"] as const;
+export const addTagTypes = [
+    "TOKEN",
+    "CURRENT_USER",
+    "CURRENT_USER_INFO",
+] as const;
 const authApi = api
     .enhanceEndpoints({
         addTagTypes,
@@ -90,6 +94,7 @@ const authApi = api
                     method: "POST",
                     body,
                 }),
+                invalidatesTags: ["CURRENT_USER_INFO"],
             }),
         }),
         overrideExisting: false,
@@ -102,4 +107,5 @@ export const {
     useVerifyEmailMutation,
     useForgotPasswordMutation,
     useResetPasswordMutation,
+    useChangeEmailMutation,
 } = authApi;

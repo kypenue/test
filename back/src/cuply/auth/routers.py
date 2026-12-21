@@ -51,7 +51,8 @@ async def change_email(
         err_type = "user_with_that_email_already_exists"
         err_msg = "Пользователь с указанной почтой уже существует."
     except Exception:
-        err_type, err_msg = None, None
+        err_type = None
+        err_msg = "Не удалось изменить email. Попробуйте позже."
 
     return JSONResponse(
         content={"detail": {"type": err_type, "msg": err_msg}},

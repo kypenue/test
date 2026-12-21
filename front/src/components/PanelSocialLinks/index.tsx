@@ -3,7 +3,6 @@
 import {
     App,
     Button,
-    Divider,
     Flex,
     Input,
     Skeleton,
@@ -22,7 +21,6 @@ import {
     useGetCurrentUserQuery,
     useUpdateUserMutation,
 } from "@/services/User/user";
-import { ConnectTelegram } from "@/components/ConnectTelegram";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import {
     getSocialNetworkLabel,
@@ -30,6 +28,7 @@ import {
     SOCIAL_LINKS_LIMIT,
     validateSocialUrl,
 } from "@/shared/lib/socialLinks";
+
 import s from "./style.module.scss";
 
 type LinkEntry = {
@@ -39,6 +38,17 @@ type LinkEntry = {
 
 let idCounter = 0;
 const makeId = () => `social-${Date.now().toString(36)}-${idCounter++}`;
+
+const getInitialLinks = (user?: {
+    social_links?: string[] | null;
+    tg_login?: string | null;
+}): string[] => {
+    if (user?.social_links != null) {
+        return [...user.social_links];
+    }
+    const telegramLogin = user?.tg_login?.trim().replace(/^@+/, "");
+    return telegramLogin ? [`https://t.me/${telegramLogin}`] : [];
+};
 
 type LinkRowProps = {
     entry: LinkEntry;
@@ -101,7 +111,7 @@ const LinkRow = ({
                 <Input
                     size="large"
                     prefix={<LinkOutlined />}
-                    placeholder="https://twitch.tv/nickname"
+                    placeholder="https://twitch.tv/nickname или @telegram"
                     value={entry.url}
                     autoFocus={autoFocus}
                     status={error ? "error" : undefined}
@@ -112,6 +122,12 @@ const LinkRow = ({
                             : undefined
                     }
                     onChange={(event) => onChange(entry.id, event.target.value)}
+                    onBlur={() => {
+                        const normalized = normalizeSocialUrl(entry.url);
+                        if (normalized && normalized !== entry.url) {
+                            onChange(entry.id, normalized);
+                        }
+                    }}
                 />
                 {error && <div className={s.fieldError}>{error}</div>}
             </div>
@@ -130,8 +146,8 @@ const LinkRow = ({
 };
 
 /**
- * «Добавлятор» ссылок на соцсети: Telegram остаётся верифицируемым полем,
- * а остальные ссылки можно добавлять, удалять и менять местами.
+ * «Добавлятор» ссылок на соцсети: Telegram теперь обычная ссылка
+ * (можно ввести @nickname), ссылки можно добавлять, удалять и менять местами.
  */
 export const PanelSocialLinks = () => {
     const { message } = App.useApp();
@@ -146,7 +162,7 @@ export const PanelSocialLinks = () => {
     useEffect(() => {
         if (!isInitialized && user) {
             setEntries(
-                (user.social_links ?? []).map((url: string) => ({
+                getInitialLinks(user).map((url: string) => ({
                     id: makeId(),
                     url,
                 })),
@@ -241,7 +257,7 @@ export const PanelSocialLinks = () => {
 
     const handleReset = () => {
         setEntries(
-            (user?.social_links ?? []).map((url: string) => ({
+            getInitialLinks(user).map((url: string) => ({
                 id: makeId(),
                 url,
             })),
@@ -255,10 +271,6 @@ export const PanelSocialLinks = () => {
 
     return (
         <div>
-            {/* Telegram живёт вне формы ссылок: у него собственное
-                подтверждение, а Enter в поле не должен сохранять список. */}
-            <ConnectTelegram />
-            <Divider />
             <form onSubmit={handleSubmit}>
                 <Flex
                     align="center"
@@ -266,9 +278,7 @@ export const PanelSocialLinks = () => {
                     gap={8}
                     wrap="wrap"
                 >
-                    <Typography.Text strong>
-                        Добавленные ссылки
-                    </Typography.Text>
+                    <Typography.Text strong>Ссылки</Typography.Text>
                     <Typography.Text type="secondary">
                         {entries.length} / {SOCIAL_LINKS_LIMIT}
                     </Typography.Text>
