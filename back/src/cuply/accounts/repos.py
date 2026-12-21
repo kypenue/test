@@ -10,6 +10,8 @@ from cuply.matches.models import MatchModel, MatchStatus
 from cuply.series.models import ForecastCompetitionBetModel, SeriesModel
 from cuply.stages.models import StageParticipantModel
 from cuply.tournaments.models import (
+    TournamentModel,
+    TournamentPaymentType,
     TournamentRegisteredUserModel,
 )
 
@@ -22,6 +24,21 @@ class AccountSyncRepo(BaseSyncRepo):
 class AccountAsyncRepo(BaseAsyncRepo):
     """ Async repository for AccountModel. """
     model = AccountModel
+
+    async def lock_by_ids(self, account_ids: list[int]) -> list[AccountModel]:
+        """Блокирует аккаунты в фиксированном порядке и возвращает свежие рейтинги."""
+        ids = sorted(set(account_ids))
+        if not ids:
+            return []
+        stmt = (
+            select(self.model)
+            .where(self.model.id.in_(ids))
+            .order_by(self.model.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
 
     async def count_by_user(self, user_id: int) -> int:
         """ Count game accounts owned by the user. """
@@ -97,22 +114,28 @@ class AccountAsyncRepo(BaseAsyncRepo):
 
     def get_leaderboard_query(self, *filters):
         """
-        Строит запрос, который возвращает аккаунты вместе с количеством завершённых матчей.
-        Завершёнными считаются матчи, у которых статус входит в:
-          CONFIRMED, CONFIRMED_BY_CRON, CONFIRMED_BY_ORGANIZER, NOT_NECESSARY.
-        Выбираются только те аккаунты, у которых это количество больше 0.
+        Строит запрос, который возвращает аккаунты вместе с количеством
+        матчей, учтённых в рейтинге: только подтверждённые матчи платных
+        турниров (CONFIRMED, CONFIRMED_BY_CRON, CONFIRMED_BY_ORGANIZER).
+        Бесплатные турниры и NOT_NECESSARY рейтинг не меняют и в счётчик
+        не попадают. Выбираются только аккаунты с количеством больше 0.
         """
-        finished_statuses = (
+        rated_statuses = (
             MatchStatus.CONFIRMED,
             MatchStatus.CONFIRMED_BY_CRON,
             MatchStatus.CONFIRMED_BY_ORGANIZER,
-            MatchStatus.NOT_NECESSARY,
         )
-        # Подзапрос, который для каждого аккаунта считает количество завершённых матчей:
+        # Подзапрос, который для каждого аккаунта считает количество
+        # завершённых матчей, влияющих на рейтинг:
         subq = (
             select(func.count(MatchModel.id))
+            .join(
+                TournamentModel,
+                TournamentModel.id == MatchModel.tournament_id,
+            )
             .where(
-                MatchModel.status.in_(finished_statuses),
+                MatchModel.status.in_(rated_statuses),
+                TournamentModel.payment_type != TournamentPaymentType.FREE,
                 or_(
                     MatchModel.home_player_id == AccountModel.id,
                     MatchModel.guest_player_id == AccountModel.id,

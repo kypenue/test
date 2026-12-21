@@ -18,6 +18,16 @@ class SeriesMatchSyncRepo(BaseSyncRepo):
 class SeriesMatchAsyncRepo(BaseAsyncRepo):
     model = MatchModel
 
+    async def lock_by_id(self, match_id: UUID) -> None:
+        # Блокировка строки матча до конца транзакции: результаты и
+        # начисление рейтинга по одному матчу обрабатываются строго
+        # последовательно (двойной клик, два воркера крона).
+        await self.session.execute(
+            select(MatchModel.id)
+            .where(MatchModel.id == match_id)
+            .with_for_update()
+        )
+
     async def _lock_series(self, series_id: UUID) -> None:
         # Номера матчей выдаются внутри серии; блокировка защищает от
         # одинаковых match_number при параллельном создании.

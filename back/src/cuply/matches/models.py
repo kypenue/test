@@ -1,7 +1,7 @@
 import uuid
 from enum import IntEnum
 
-from sqlalchemy import Column, UUID, ForeignKey, Integer, Enum, Text
+from sqlalchemy import Column, UUID, ForeignKey, Integer, Enum, Text, Float, Boolean, UniqueConstraint, text
 from sqlalchemy.orm import relationship
 
 from backlib.databases import BaseOrmModel
@@ -169,6 +169,61 @@ class MatchResultModel(BaseOrmModel):
         Text,
         nullable=True,
         doc="Video Link",
+    )
+
+
+class MatchRatingChangeModel(BaseOrmModel):
+    """Применённое к рейтингу изменение по матчу (журнал для отката)."""
+    __tablename__ = "match_rating_changes"
+    __table_args__ = (
+        UniqueConstraint(
+            "match_id",
+            "account_id",
+            name="uq_match_rating_changes_match_account",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+    match_id = Column(
+        UUID,
+        ForeignKey("series_matches.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+        doc="Match ID",
+    )
+    account_id = Column(
+        Integer,
+        ForeignKey("gamers.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+        doc="Game account ID",
+    )
+    old_rating = Column(
+        Float,
+        nullable=False,
+        doc="Rating before the applied change",
+    )
+    new_rating = Column(
+        Float,
+        nullable=False,
+        doc="Rating after the applied change",
+    )
+    home_score = Column(
+        Integer,
+        nullable=False,
+        doc="Home score of the applied result",
+    )
+    guest_score = Column(
+        Integer,
+        nullable=False,
+        doc="Guest score of the applied result",
+    )
+    is_legacy = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+        doc="Match was already confirmed before rating ledger appeared",
     )
 
 
