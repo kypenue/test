@@ -61,7 +61,6 @@ export const PanelAboutForm = () => {
             <Form.Item
                 layout="vertical"
                 label="Информация о себе"
-                extra="Этот текст увидят все посетители вашего профиля."
             >
                 <Input.TextArea
                     value={value}

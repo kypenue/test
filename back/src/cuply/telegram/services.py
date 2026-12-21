@@ -118,7 +118,25 @@ class TelegramTokenVerifierService:
             raise TokenExpiredError()
 
         # Обновляем информацию о пользователе и помечаем токен как использованный
-        await uow.user_repo.edit_one(verifier.user.id, {"tg_login": tg_login, "chat_id": chat_id})
+        user = await uow.user_repo.find_one(id=verifier.user.id)
+        social_links = list(user.social_links or [])
+        clean_login = str(tg_login).strip().lstrip("@")
+        has_telegram = any(
+            str(link).lower().startswith(
+                ("https://t.me/", "https://telegram.me/", "t.me/")
+            )
+            for link in social_links
+        )
+        if clean_login and not has_telegram:
+            social_links.insert(0, f"https://t.me/{clean_login}")
+        await uow.user_repo.edit_one(
+            verifier.user.id,
+            {
+                "tg_login": tg_login,
+                "chat_id": chat_id,
+                "social_links": social_links,
+            },
+        )
         await uow.telegram_repo.edit_one(verifier.id, {"is_used": True})
         await uow.commit()
 

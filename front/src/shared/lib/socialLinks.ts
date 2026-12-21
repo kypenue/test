@@ -77,6 +77,9 @@ export const YOUTUBE_CHANNEL_ERROR =
 export function normalizeSocialUrl(raw: string): string {
     let value = (raw ?? "").trim();
     if (!value) return "";
+    if (/^@[^\s/]+$/.test(value)) {
+        return `https://t.me/${value.slice(1)}`;
+    }
     if (!SCHEME_RE.test(value)) {
         value = `https://${value}`;
     }
@@ -124,6 +127,14 @@ function parseLink(raw: string): URL | null {
 export function validateSocialUrl(raw: string): string | null {
     const value = (raw ?? "").trim();
     if (!value) return null;
+
+    if (value.startsWith("@")) {
+        const nickname = value.slice(1).trim();
+        if (!nickname || /[\s/]/.test(nickname)) {
+            return "Укажите корректный никнейм Telegram, например @nickname";
+        }
+        return null;
+    }
 
     const url = parseLink(value);
     if (!url) {

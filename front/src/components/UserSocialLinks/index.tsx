@@ -42,13 +42,18 @@ type Item = {
 export const UserSocialLinks = ({ tgLogin, links, size = 32 }: Props) => {
     const items: Item[] = [];
 
-    if (tgLogin) {
-        items.push({
-            key: "telegram",
-            href: `https://t.me/${tgLogin}`,
-            network: "telegram",
-            label: `Telegram: @${tgLogin}`,
-        });
+    // Telegram хранится в общем списке ссылок. Старый tg_login показываем
+    // только как запасной вариант, если список ссылок ещё не приходил.
+    if (links == null && tgLogin) {
+        const cleanLogin = tgLogin.trim().replace(/^@+/, "");
+        if (cleanLogin) {
+            items.push({
+                key: "telegram",
+                href: `https://t.me/${cleanLogin}`,
+                network: "telegram",
+                label: `Telegram: @${cleanLogin}`,
+            });
+        }
     }
 
     (links ?? []).forEach((url, index) => {

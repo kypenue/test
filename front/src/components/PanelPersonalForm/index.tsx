@@ -1,10 +1,22 @@
+import { useState } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
     PanelProfileSchema,
     panelProfileSchema,
 } from "@/shared/validation/profileSchema";
-import { App, Button, Col, DatePicker, Form, Input, Row, Select } from "antd";
+import {
+    App,
+    Button,
+    Col,
+    DatePicker,
+    Form,
+    Input,
+    Modal,
+    Row,
+    Select,
+} from "antd";
+import { useChangeEmailMutation } from "@/services/Auth/user";
 import { useDebounceValue } from "usehooks-ts";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
 import { MailOutlined, UserOutlined } from "@ant-design/icons";
@@ -42,6 +54,12 @@ export const PanelPersonalForm = () => {
     const [getCurrentUser, user] = useLazyGetCurrentUserQuery();
 
     const [updateUser] = useUpdateUserMutation();
+    const [changeEmail, { isLoading: isChangingEmail }] =
+        useChangeEmailMutation();
+
+    const [isChangeEmailOpen, setIsChangeEmailOpen] = useState(false);
+    const [newEmail, setNewEmail] = useState("");
+    const [emailError, setEmailError] = useState("");
 
     const formMethods = useForm<PanelProfileSchema>({
         resolver: yupResolver(panelProfileSchema),
@@ -118,6 +136,35 @@ export const PanelPersonalForm = () => {
         });
     };
 
+    const openChangeEmailModal = () => {
+        setNewEmail(user?.data?.email ?? "");
+        setEmailError("");
+        setIsChangeEmailOpen(true);
+    };
+
+    const submitChangeEmail = () => {
+        const email = newEmail.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setEmailError("Введите корректный email");
+            return;
+        }
+
+        changeEmail({ email }).then((res) => {
+            if ("error" in res && res.error) {
+                getErrorMessage(res.error, message);
+                return;
+            }
+            message.success(
+                "Письмо для подтверждения отправлено на новый email",
+            );
+            setValue("email", email, {
+                shouldDirty: false,
+                shouldValidate: false,
+            });
+            setIsChangeEmailOpen(false);
+        });
+    };
+
     return (
         <div>
             <FormProvider {...formMethods}>
@@ -181,6 +228,21 @@ export const PanelPersonalForm = () => {
                                 placeholder="ivan@yandex.ru"
                                 label={"Email"}
                                 disabled={true}
+                                extra={
+                                    <Button
+                                        type="link"
+                                        size="small"
+                                        onClick={openChangeEmailModal}
+                                        style={{
+                                            padding: 0,
+                                            height: "auto",
+                                            fontSize: 12,
+                                            lineHeight: 1.4,
+                                        }}
+                                    >
+                                        Сменить email
+                                    </Button>
+                                }
                             />
                         </Col>
                     </Row>
@@ -333,6 +395,43 @@ export const PanelPersonalForm = () => {
                     </Col>
                 </Row>
             </FormProvider>
+            <Modal
+                title="Смена email"
+                open={isChangeEmailOpen}
+                onCancel={() => setIsChangeEmailOpen(false)}
+                onOk={submitChangeEmail}
+                confirmLoading={isChangingEmail}
+                okText="Отправить письмо"
+                cancelText="Отмена"
+            >
+                <p style={{ marginTop: 0 }}>
+                    На новый адрес придёт письмо для подтверждения.
+                </p>
+                <Input
+                    type="email"
+                    size="large"
+                    prefix={<MailOutlined />}
+                    placeholder="new@example.com"
+                    value={newEmail}
+                    status={emailError ? "error" : undefined}
+                    onChange={(event) => {
+                        setNewEmail(event.target.value);
+                        setEmailError("");
+                    }}
+                    onPressEnter={submitChangeEmail}
+                />
+                {emailError && (
+                    <div
+                        style={{
+                            color: "#ff7875",
+                            marginTop: 6,
+                            fontSize: 12,
+                        }}
+                    >
+                        {emailError}
+                    </div>
+                )}
+            </Modal>
         </div>
     );
 };
