@@ -14,7 +14,6 @@ from constants import (
 )
 from cuply.auth.models import UserModel, UserRoles
 from cuply.base.services.caching.cache import Cache
-from cuply.base.services.elo_rating import EloRatingService
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.matches.models import (
     MatchStatus,
@@ -32,7 +31,8 @@ from cuply.matches.schemas.results import (
 )
 from cuply.series.models import SeriesModel, SeriesStatus
 from cuply.stages.models import TournamentStageTypes
-from cuply.tournaments.models import TournamentModel, TournamentPaymentType
+from cuply.matches.services.rating import MatchRatingService
+from cuply.tournaments.models import TournamentModel
 from cuply.tournaments.services.permissions import TournamentPermissionService
 from logs import cuply_logger
 
@@ -55,6 +55,7 @@ class MatchResultService:
 
     def __init__(self):
         self.permission_service = TournamentPermissionService()
+        self.rating_service = MatchRatingService()
 
     @staticmethod
     def compare_two_results(
@@ -156,9 +157,22 @@ class MatchResultService:
             uow: AsyncUnitOfWork,
             user: UserModel,
     ) -> MatchResultReadSchema:
+        await uow.match_repo.lock_by_id(match_id)
         match = await self._check_permission_to_match(tournament_id, match_id, uow, user)
         match_results = await uow.match_result_repo.find_results_in_match(match_id=match_id)
         tournament = await uow.tournament_repo.get_full_tournament(TournamentModel.id == tournament_id)
+
+        original_status = match.status
+        was_already_confirmed = (
+            original_status in MatchRatingService.RATED_MATCH_STATUSES
+        )
+        previous_home_score = (
+            match_results[0].home_score if match_results else None
+        )
+        previous_guest_score = (
+            match_results[0].guest_score if match_results else None
+        )
+        final_status = original_status
 
         can_confirm_as_organizer = await self.permission_service.check_confirm_match_as_organizer(
             uow, user, tournament_id=tournament_id, raise_exc=False,
@@ -229,6 +243,7 @@ class MatchResultService:
                 to_update = SeriesMatchUpdateSchema(status=match_status)
                 data = to_update.model_dump(exclude_unset=True)
                 await uow.match_repo.edit_one(match_id, data)
+                final_status = match_status
 
             if match_status == MatchStatus.CONTRADICTION_IN_RESULT:
                 raise_not_found_if_none(tournament, tournament_id)
@@ -283,6 +298,7 @@ class MatchResultService:
                 to_update = SeriesMatchUpdateSchema(status=MatchStatus.CONFIRMED_BY_ORGANIZER)
                 data = to_update.model_dump(exclude_unset=True)
                 await uow.match_repo.edit_one(match_id, data)
+                final_status = MatchStatus.CONFIRMED_BY_ORGANIZER
                 data = schema.model_dump(exclude_unset=True)
                 for match_res in match_results:
                     rs_match_result_id = await uow.match_result_repo.edit_one(match_res.id, data)
@@ -299,32 +315,25 @@ class MatchResultService:
                     to_update = SeriesMatchUpdateSchema(status=MatchStatus.CONFIRMED)
                     data_match = to_update.model_dump(exclude_unset=True)
                     await uow.match_repo.edit_one(match_id, data_match)
+                    final_status = MatchStatus.CONFIRMED
                 data = schema.model_dump(exclude_unset=True)
                 rs_match_result_id = await uow.match_result_repo.edit_one(existing_match_res.id, data)
 
         await self._invalidate_caches(uow, match.series_id)
 
-        # updating elo rating
-        if match.status in {MatchStatus.CONFIRMED, MatchStatus.CONFIRMED_BY_CRON, MatchStatus.CONFIRMED_BY_ORGANIZER}:
-            if tournament and tournament.payment_type != TournamentPaymentType.FREE:
-                if schema.home_score > schema.guest_score:
-                    home_result = 1.0
-                elif schema.home_score < schema.guest_score:
-                    home_result = 0.0
-                else:
-                    home_result = 0.5
-
-                gamer1_account = match.home_player_account
-                gamer2_account = match.guest_player_account
-
-                if gamer1_account and gamer2_account:
-                    new_rating_home, new_rating_guest = EloRatingService.update_ratings_for_match(
-                        gamer1_account.rating,
-                        gamer2_account.rating,
-                        home_result
-                    )
-                    await uow.account_repo.edit_one(gamer1_account.id, {"rating": new_rating_home})
-                    await uow.account_repo.edit_one(gamer2_account.id, {"rating": new_rating_guest})
+        # Обновление Elo-рейтинга с журналом применённых изменений:
+        # повтор того же результата — no-op, исправление результата
+        # организатором — откат прежнего изменения и применение нового.
+        await self.rating_service.apply_for_match(
+            uow=uow,
+            match_id=match_id,
+            final_status=final_status,
+            home_score=schema.home_score,
+            guest_score=schema.guest_score,
+            was_already_confirmed=was_already_confirmed,
+            previous_home_score=previous_home_score,
+            previous_guest_score=previous_guest_score,
+        )
 
         await uow.commit()
 

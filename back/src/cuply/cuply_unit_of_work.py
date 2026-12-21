@@ -34,6 +34,7 @@ from cuply.series.repos.swiss import SwissSeriesModelAsyncRepo
 from cuply.matches.repos.complaints import MatchComplaintSyncRepo, MatchComplaintAsyncRepo
 from cuply.matches.repos.results import MatchResultSyncRepo, MatchResultAsyncRepo
 from cuply.matches.repos.matches import SeriesMatchSyncRepo, SeriesMatchAsyncRepo
+from cuply.matches.repos.rating import MatchRatingChangeAsyncRepo
 from cuply.series.repos.feedback import SeriesFeedbackSyncRepo, SeriesFeedbackAsyncRepo
 from cuply.series.repos.wildcard import WildcardSeriesModelAsyncRepo
 from cuply.stages.repos.de import (
@@ -149,6 +150,7 @@ class AsyncUnitOfWork(AbstractAsyncUnitOfWork):
         self.series_feedback_repo = SeriesFeedbackAsyncRepo(self.session)
         self.match_repo = SeriesMatchAsyncRepo(self.session)
         self.match_result_repo = MatchResultAsyncRepo(self.session)
+        self.match_rating_repo = MatchRatingChangeAsyncRepo(self.session)
         self.match_complaint_repo = MatchComplaintAsyncRepo(self.session)
 
         self.stage_participant = StageParticipantAsyncRepo(self.session)
