@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Table } from "antd";
+import Link from "next/link";
 import { useGetLeaderboardQuery } from "@/services/Rating";
+import { UserAvatar } from "@/components/UserAvatar";
+import s from "./style.module.scss";
 
 interface Props {
     gameId: number;
@@ -13,7 +16,13 @@ const COLUMNS = [
     },
     {
         title: "Ник",
-        dataIndex: "login",
+        dataIndex: "username",
+        render: (username: string, record: { photo_url?: string | null }) => (
+            <Link href={`/${username}`} className={s.userCell}>
+                <UserAvatar photo={record.photo_url} size={32} />
+                <span className={s.username}>{username}</span>
+            </Link>
+        ),
     },
     {
         title: "Рейтинг",

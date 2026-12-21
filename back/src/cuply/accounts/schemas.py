@@ -97,6 +97,8 @@ class AccountRatingReadSchema(BaseModel):
     position: int
     rating: float
     login: str
+    username: str
+    photo_url: Optional[str] = None
     games_count: int
     game_name: Optional[str]
 

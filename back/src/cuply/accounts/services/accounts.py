@@ -11,6 +11,7 @@ from cuply.accounts.exceptions import AccountInTournamentCannotBeChanged
 from cuply.accounts.filters import AccountFilter
 from cuply.accounts.models import AccountModel
 from cuply.accounts.schemas import AccountRatingReadSchema
+from cuply.upload.photo_url import profile_photo_url
 from cuply.accounts.schemas import (
     AccountReadSchema,
     AccountCreateSchema,
@@ -295,15 +296,24 @@ class AccountService:
 
         new_items = []
         position_start = (page - 1) * per_page + 1
+        user_ids = {
+            row[0].user_id
+            for row in raw_rows
+            if row[0].user_id is not None
+        }
+        photos = await uow.upload_repo.find_profile_photos_by_owners(user_ids)
 
         for idx, row in enumerate(raw_rows):
             account = row[0]
             games_count = row[1]
+            user = account.user
 
             item_schema = AccountRatingReadSchema(
                 position=position_start + idx,
                 rating=round(account.rating, 2),
                 login=account.login,
+                username=user.username if user else "",
+                photo_url=profile_photo_url(user.id, photos.get(user.id)) if user else None,
                 games_count=games_count,
                 game_name=account.game.name if account.game else None
             )

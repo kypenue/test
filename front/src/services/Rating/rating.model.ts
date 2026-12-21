@@ -2,6 +2,8 @@ interface LeaderboardItem {
     game_name: string;
     games_count: number;
     login: string;
+    username: string;
+    photo_url?: string | null;
     position: number;
     rating: number;
 }
