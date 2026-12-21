@@ -27,6 +27,24 @@ class UserRoles(IntEnum):
     ADMIN = 3
 
 
+class EmailActionTokenModel(BaseOrmModel):
+    """Одноразовый токен из email-ссылки (хранится только SHA-256 хеш)."""
+    __tablename__ = "email_action_tokens"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    action = Column(String(32), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    new_email = Column(Text, nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+
+
 class UserModel(SQLAlchemyBaseUserTable[int], BaseOrmModel):
     """ Model representing user in the system. """
     __tablename__ = "users"
