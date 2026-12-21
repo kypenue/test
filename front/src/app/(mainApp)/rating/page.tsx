@@ -13,7 +13,7 @@ const RatingPage = () => {
         <Layout.Content className={s.body}>
             <Flex vertical gap={"16px"}>
                 <RatingGameSelector setGameId={setGameId} gameId={gameId} />
-                {gameId && <RatingTable gameId={gameId} />}
+                {gameId && <RatingTable key={gameId} gameId={gameId} />}
             </Flex>
         </Layout.Content>
     );

@@ -1,8 +1,6 @@
-import { useMemo, useState } from "react";
-import { Spin, Table } from "antd";
+import { useEffect, useState } from "react";
+import { Table } from "antd";
 import { useGetLeaderboardQuery } from "@/services/Rating";
-import { useFormContext, useWatch } from "react-hook-form";
-import { skipToken } from "@reduxjs/toolkit/query";
 
 interface Props {
     gameId: number;
@@ -31,33 +29,37 @@ export const RatingTable = ({ gameId }: Props) => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(100);
 
-    const { data, isLoading } = useGetLeaderboardQuery({
-        game_id: gameId,
-        page,
-        per_page: pageSize,
-    });
+    const { data, isLoading, isFetching } = useGetLeaderboardQuery(
+        {
+            game_id: gameId,
+            page,
+            per_page: pageSize,
+        },
+        { keepPreviousData: true },
+    );
 
-    if (isLoading) {
-        return <Spin fullscreen />;
-    }
+    const total = data?.total_count ?? 0;
+    const lastPage = Math.max(1, Math.ceil(total / pageSize));
 
-    if (!data) {
-        return null;
-    }
+    useEffect(() => {
+        if (!isLoading && !isFetching && data && page > lastPage) {
+            setPage(lastPage);
+        }
+    }, [data, isLoading, isFetching, page, lastPage]);
+
     return (
         <Table
-            dataSource={data.payload}
+            dataSource={data?.payload ?? []}
             columns={COLUMNS}
-            loading={isLoading}
+            loading={isLoading || isFetching}
             pagination={{
+                current: page,
                 pageSize,
-                onChange: (page, pageSize) => {
-                    setPage((prev) => (page === prev ? prev : page));
-                    setPageSize((prev) =>
-                        pageSize === prev ? prev : pageSize,
-                    );
+                total,
+                onChange: (nextPage, nextPageSize) => {
+                    setPage(nextPage);
+                    setPageSize(nextPageSize);
                 },
-                total: data.total_count,
             }}
         />
     );
