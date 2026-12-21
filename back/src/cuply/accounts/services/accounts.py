@@ -292,7 +292,7 @@ class AccountService:
         total_count = await paginator.get_total_count()
         await paginator.paginate()
 
-        raw_rows = (await uow.session.execute(paginator.query)).unique()
+        raw_rows = (await uow.session.execute(paginator.query)).unique().all()
 
         new_items = []
         position_start = (page - 1) * per_page + 1
