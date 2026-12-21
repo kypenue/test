@@ -10,6 +10,13 @@ from fastapi_filter.contrib.sqlalchemy import Filter
 from backlib.databases import BaseOrmModel
 
 
+def calculate_total_pages(total_count: int, per_page: int) -> int:
+    """Количество страниц без лишней пустой страницы при делении нацело."""
+    if not total_count or not per_page or per_page <= 0:
+        return 0
+    return (total_count + per_page - 1) // per_page
+
+
 class AsyncPaginator:
     """ Service to perform pagination, filtering, ordering and searching on query. """
     def __init__(
@@ -155,7 +162,7 @@ class AsyncPaginator:
         return {
             "page": self.page,
             "per_page": self.per_page,
-            "total_pages": total_count // self.per_page + 1,
+            "total_pages": calculate_total_pages(total_count, self.per_page),
             "total_count": total_count,
             "payload": items,
         }
@@ -276,7 +283,7 @@ class ListPaginator:
         return {
             "page": self.page,
             "per_page": self.per_page,
-            "total_pages": total_count // self.per_page + 1,
+            "total_pages": calculate_total_pages(total_count, self.per_page),
             "total_count": total_count,
             "payload": items,
         }

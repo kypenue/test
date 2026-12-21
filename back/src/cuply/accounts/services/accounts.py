@@ -5,7 +5,7 @@ from sqlalchemy.orm import joinedload
 from starlette import status
 
 import constants
-from backlib.pagination import AsyncPaginator
+from backlib.pagination import AsyncPaginator, calculate_total_pages
 from backlib.repo_helpers import raise_not_found_if_none
 from cuply.accounts.exceptions import AccountInTournamentCannotBeChanged
 from cuply.accounts.filters import AccountFilter
@@ -260,13 +260,15 @@ class AccountService:
         if filter_instance.game_id:
             base_query = base_query.order_by(
                 desc(AccountModel.rating),
-                asc(AccountModel.login)
+                asc(AccountModel.login),
+                asc(AccountModel.id),
             )
         else:
             base_query = base_query.join(GameModel, AccountModel.game).order_by(
                 asc(GameModel.name),
                 desc(AccountModel.rating),
-                asc(AccountModel.login)
+                asc(AccountModel.login),
+                asc(AccountModel.id),
             )
 
         paginator = AsyncPaginator(
@@ -310,7 +312,7 @@ class AccountService:
         return {
             "page": page,
             "per_page": per_page,
-            "total_pages": total_count // per_page + 1,
+            "total_pages": calculate_total_pages(total_count, per_page),
             "total_count": total_count,
             "payload": [item.model_dump() for item in new_items],
         }
