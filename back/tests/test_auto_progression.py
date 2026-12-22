@@ -152,6 +152,7 @@ async def create_tournament_with_stage(
         await stage_service.start_stage(uow, stage, None)
         await uow.commit()
 
+    async with AsyncUnitOfWork() as uow:
         creator = await uow.user_repo.find_one(id=creator_id)
         stage = await uow.stages_repo.get_full_tournament_stage(
             StageModel.id == stage_id,
@@ -162,29 +163,34 @@ async def create_tournament_with_stage(
                 uow, tournament_id, stage_id, stage.se_stage.id,
                 first_round.id, creator,
             )
-            await SERoundService().start_round(
-                uow, tournament_id, stage_id, stage.se_stage.id,
-                first_round.id, creator,
-            )
         else:
             first_round = min(stage.de_stage.rounds, key=lambda r: r.round_number)
             await DEDrawService().draw_all(
                 uow, tournament_id, stage_id, stage.de_stage.id,
                 first_round.id, creator,
             )
+
+    async with AsyncUnitOfWork() as uow:
+        creator = await uow.user_repo.find_one(id=creator_id)
+        if stage_type == TournamentStageTypes.SINGLE_ELIMINATION:
+            await SERoundService().start_round(
+                uow, tournament_id, stage_id, nested_stage_id,
+                first_round.id, creator,
+            )
+        else:
             await DERoundService().start_round(
-                uow, tournament_id, stage_id, stage.de_stage.id,
+                uow, tournament_id, stage_id, nested_stage_id,
                 first_round.id, creator,
             )
         await uow.commit()
-        return {
-            "tournament_id": tournament_id,
-            "stage_id": stage_id,
-            "nested_stage_id": nested_stage_id,
-            "creator_id": creator_id,
-            "participants": participant_specs,
-            "stage_type": stage_type,
-        }
+    return {
+        "tournament_id": tournament_id,
+        "stage_id": stage_id,
+        "nested_stage_id": nested_stage_id,
+        "creator_id": creator_id,
+        "participants": participant_specs,
+        "stage_type": stage_type,
+    }
 
 
 async def load_series_map(tournament_id: int):
