@@ -1,10 +1,16 @@
 import uuid
 from enum import StrEnum
 
-from sqlalchemy import Column, ForeignKey, Enum, UUID, Integer, Boolean
+from sqlalchemy import Column, ForeignKey, Enum, UUID, Integer, Boolean, String
 from sqlalchemy.orm import relationship
 
 from backlib.databases import BaseOrmModel
+
+
+class RoundSwitchMode(StrEnum):
+    """Режим переключения раундов на этапе сетки."""
+    MANUAL = "MANUAL"
+    AUTO = "AUTO"
 
 
 class TournamentStageTypes(StrEnum):
@@ -62,6 +68,14 @@ class StageModel(BaseOrmModel):
         Enum(TournamentStageTypes),
         nullable=False,
         doc="Stage Type",
+    )
+
+    round_switch_mode = Column(
+        String(16),
+        nullable=False,
+        default=RoundSwitchMode.MANUAL,
+        server_default=RoundSwitchMode.MANUAL,
+        doc="Round switch mode: MANUAL or AUTO",
     )
 
     se_stage = relationship(

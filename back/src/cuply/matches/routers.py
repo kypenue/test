@@ -22,6 +22,11 @@ from cuply.matches.schemas.matches import SeriesMatchReadSchema
 from cuply.matches.services.complaints import MatchComplaintService
 from cuply.matches.services.results import MatchResultService
 from cuply.matches.services.matches import MatchService
+from cuply.matches.services.score_logs import MatchScoreLogService
+from cuply.matches.schemas.score_logs import (
+    MatchScoreLogMatchOptionSchema,
+    MatchScoreLogReadSchema,
+)
 
 
 router = APIRouter(
@@ -33,6 +38,7 @@ router = APIRouter(
 match_service = MatchService()
 match_result_service = MatchResultService()
 match_complaint_service = MatchComplaintService()
+match_score_log_service = MatchScoreLogService()
 
 
 @router.get("/{tournament_id}/series/{series_id}/matches")
@@ -101,6 +107,50 @@ async def set_match_result(
             match_id=match_id,
             schema=schema,
             uow=uow,
+            user=user,
+        )
+    return result
+
+
+@router.get(
+    "/{tournament_id}/score-logs",
+    response_model=dict,
+)
+async def get_match_score_logs(
+    tournament_id: int,
+    uow: UOWDepAsync,
+    page: int = Query(1, ge=0),
+    per_page: int = Query(50, ge=1, le=200),
+    match_id: Optional[UUID] = Query(None),
+    user: UserModel = Depends(current_user),
+):
+    """Журнал изменений счёта и статусов матчей турнира."""
+    async with uow:
+        result = await match_score_log_service.get_logs_paginated(
+            uow=uow,
+            tournament_id=tournament_id,
+            user=user,
+            page=page,
+            per_page=per_page,
+            match_id=match_id,
+        )
+    return result
+
+
+@router.get(
+    "/{tournament_id}/score-logs/matches",
+    response_model=List[MatchScoreLogMatchOptionSchema],
+)
+async def get_match_score_logs_matches(
+    tournament_id: int,
+    uow: UOWDepAsync,
+    user: UserModel = Depends(current_user),
+):
+    """Список матчей турнира для фильтра журнала."""
+    async with uow:
+        result = await match_score_log_service.get_match_options(
+            uow=uow,
+            tournament_id=tournament_id,
             user=user,
         )
     return result

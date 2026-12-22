@@ -6,6 +6,15 @@ import Group from "../../../public/icons/group-icon.svg";
 import { CSSProperties } from "react";
 import { FilterOutlined } from "@ant-design/icons";
 
+export const ROUND_SWITCH_MODES = {
+    MANUAL: "MANUAL",
+    AUTO: "AUTO",
+} as const;
+
+export type ROUND_SWITCH_MODE = keyof typeof ROUND_SWITCH_MODES;
+
+export const ROUND_SWITCH_MODE_DEFAULT = ROUND_SWITCH_MODES.MANUAL;
+
 export const STAGE_DEFAULT_SCHEMA = {
     de_stage: null,
     se_stage: null,
@@ -13,6 +22,7 @@ export const STAGE_DEFAULT_SCHEMA = {
     stage_type: "" as BRACKETS_TYPE,
     swiss_stage: null,
     wildcard_stage: null,
+    round_switch_mode: ROUND_SWITCH_MODES.MANUAL,
 };
 
 export const BRACKETS_TYPES = {

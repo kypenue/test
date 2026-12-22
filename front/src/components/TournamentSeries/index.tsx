@@ -58,7 +58,13 @@ export const TournamentSeries = () => {
             tournamentId: +tournamentId,
             stageId: currentStageId,
         },
-        { skip: !currentStageId, refetchOnMountOrArgChange: true },
+        {
+            skip: !currentStageId,
+            refetchOnMountOrArgChange: true,
+            pollingInterval: 10000,
+            refetchOnFocus: true,
+            refetchOnReconnect: true,
+        },
     );
 
     const fullscreenClick = () => {

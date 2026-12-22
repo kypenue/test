@@ -186,6 +186,115 @@ class DERoundService(AbstractRoundService):
                 "status": status,
             },
         )
+        return status
+
+    def _winner_loser(self, series: SeriesModel):
+        """Возвращает (winner_id, loser_id) завершённой серии."""
+        if series.status == SeriesStatus.WALK_OVER:
+            if series.gamer1_id is not None:
+                return series.gamer1_id, None
+            if series.gamer2_id is not None:
+                return series.gamer2_id, None
+            return None, None
+        if series.status != SeriesStatus.PLAYED:
+            return None, None
+        if series.gamer1_score is None or series.gamer2_score is None:
+            return None, None
+        if series.gamer1_score > series.gamer2_score:
+            return series.gamer1_id, series.gamer2_id
+        if series.gamer2_score > series.gamer1_score:
+            return series.gamer2_id, series.gamer1_id
+        return None, None
+
+    def _participant_order_stats(self, all_de_series):
+        """Собирает статистику хозяев/гостей для порядка игроков в серии."""
+        gamer_passed_matches, gamer_home_matches, gamer_guest_matches = {}, {}, {}
+        for de_series in all_de_series:
+            series: SeriesModel = de_series.series
+            if series.status not in [SeriesStatus.PLAYED, SeriesStatus.WALK_OVER]:
+                continue
+            if series.gamer1_id is not None and series.gamer2_id is None:
+                gamer_passed_matches[series.gamer1_id] = gamer_passed_matches.setdefault(series.gamer1_id, 0) + 1
+            elif series.gamer1_id and series.gamer2_id and series.gamer1_score and series.gamer2_score:
+                matches_number = series.gamer1_score + series.gamer2_score
+
+                home_matches_count = math.ceil(matches_number / 2)
+                guest_matches_count = matches_number - home_matches_count
+
+                gamer_home_matches[series.gamer1_id] = gamer_home_matches.setdefault(series.gamer1_id, 0) + home_matches_count
+                gamer_guest_matches[series.gamer2_id] = gamer_guest_matches.setdefault(series.gamer2_id, 0) + guest_matches_count
+        return gamer_passed_matches, gamer_home_matches, gamer_guest_matches
+
+    def _order_gamers(self, gamers, stats):
+        """Определяет порядок хозяин/гость для пары игроков следующей серии."""
+        gamer_passed_matches, gamer_home_matches, gamer_guest_matches = stats
+        gamer1_id, gamer2_id = gamers[0], gamers[1]
+
+        gamer1_count = (
+            gamer_home_matches.get(gamer1_id, 0)
+            - gamer_guest_matches.get(gamer1_id, 0)
+            + gamer_passed_matches.get(gamer1_id, 0)
+        )
+        gamer2_count = (
+            gamer_home_matches.get(gamer2_id, 0)
+            - gamer_guest_matches.get(gamer2_id, 0)
+            + gamer_passed_matches.get(gamer2_id, 0)
+        )
+
+        if gamer1_count < gamer2_count:
+            return gamer1_id, gamer2_id
+        if gamer1_count > gamer2_count:
+            return gamer2_id, gamer1_id
+        random.shuffle(gamers)
+        return gamers[0], gamers[1]
+
+    async def _setup_next_series(
+        self,
+        uow: AsyncUnitOfWork,
+        tournament_id: int,
+        de_stage: DoubleEliminationStageModel,
+        target_de_series: DESeriesModel,
+        gamer1_id,
+        gamer2_id,
+        round_number: int,
+        final_round_number: int,
+        gamer1_score: int = 0,
+        gamer2_score: int = 0,
+    ) -> SeriesStatus:
+        """Заполняет серию следующего раунда и создаёт её матчи."""
+        series: SeriesModel = target_de_series.series
+        status = await self._set_gamers(
+            uow=uow,
+            tournament_id=tournament_id,
+            series_id=series.id,
+            gamer1_id=gamer1_id,
+            gamer2_id=gamer2_id,
+            gamer1_score=gamer1_score,
+            gamer2_score=gamer2_score,
+        )
+        if status != SeriesStatus.WALK_OVER:
+            if round_number == final_round_number:
+                await self._create_final_matches(
+                    uow=uow,
+                    tournament_id=tournament_id,
+                    stage_id=de_stage.stage_id,
+                    matches_number=de_stage.final_game_number,
+                    use_advanced=de_stage.winner_bracket_advantage,
+                    series_id=series.id,
+                    gamer1_id=gamer1_id,
+                    gamer2_id=gamer2_id,
+                )
+            else:
+                await self._create_matches(
+                    uow=uow,
+                    tournament_id=tournament_id,
+                    stage_id=de_stage.stage_id,
+                    matches_number=de_stage.game_number,
+                    series_id=series.id,
+                    gamer1_id=gamer1_id,
+                    gamer2_id=gamer2_id,
+                )
+        return status
 
     async def _get_previous_series(
         self,
@@ -242,6 +351,7 @@ class DERoundService(AbstractRoundService):
                 'status': DoubleEliminationStageRoundStatuses.ROUND_STARTED,
             })
             await uow.commit()
+            await self._auto_advance_after_start(uow, de_stage)
             return
 
         if current_de_round.round_number == 1:
@@ -429,6 +539,13 @@ class DERoundService(AbstractRoundService):
         })
 
         await uow.commit()
+        await self._auto_advance_after_start(uow, de_stage)
+
+    async def _auto_advance_after_start(self, uow, de_stage):
+        from cuply.stages.services.auto_progression import StageAutoProgressionService
+        stage = await uow.stages_repo.find_one(id=de_stage.stage_id)
+        if stage is not None:
+            await StageAutoProgressionService().advance_stage_after_start(uow, stage)
 
     async def end_round(
         self,

@@ -95,7 +95,7 @@ class ForecastCompetitionBetService:
         if not series.tournament.is_forecast_competition_allowed:
             raise ForecastCompetitionIsNotAllowed()
 
-        if series.status == SeriesStatus.PLAYED:
+        if series.status != SeriesStatus.NOT_ASSIGNED:
             raise CannotBetForecastSeriesAlreadyPlayed()
 
         forecast_bet_for_series = await uow.forecast_bet_repo.get_full_bet(
@@ -135,7 +135,7 @@ class ForecastCompetitionBetService:
         if not series.tournament.is_forecast_competition_allowed:
             raise ForecastCompetitionIsNotAllowed()
 
-        if series.status == SeriesStatus.PLAYED:
+        if series.status != SeriesStatus.NOT_ASSIGNED:
             raise CannotBetForecastSeriesAlreadyPlayed()
 
         forecast_bet = await uow.forecast_bet_repo.get_full_bet(
@@ -174,7 +174,7 @@ class ForecastCompetitionBetService:
         if not series.tournament.is_forecast_competition_allowed:
             raise ForecastCompetitionIsNotAllowed()
 
-        if series.status == SeriesStatus.PLAYED:
+        if series.status != SeriesStatus.NOT_ASSIGNED:
             raise CannotBetForecastSeriesAlreadyPlayed()
 
         forecast_bet = await uow.forecast_bet_repo.get_full_bet(
@@ -211,7 +211,7 @@ class ForecastCompetitionBetService:
                 ForecastCompetitionBetModel.series_id == series_id,
             )
             if not forecast_bet:
-                if series.status == SeriesStatus.PLAYED:
+                if series.status != SeriesStatus.NOT_ASSIGNED:
                     status, bet = 'SERIES_ALREADY_PLAYED', None
                 else:
                     status, bet = 'BET_ALLOWED', None
@@ -262,7 +262,10 @@ class ForecastCompetitionBetService:
         forecast_bets_to_update = []
         for series in series_list:
             forecast_competition_bets = series.series_forecast_competition_bets
-            winner_id = series.gamer1_id if series.gamer1_score > series.gamer2_score else series.gamer2_id
+            if series.status == SeriesStatus.WALK_OVER:
+                winner_id = series.gamer1_id if series.gamer1_id is not None else series.gamer2_id
+            else:
+                winner_id = series.gamer1_id if series.gamer1_score > series.gamer2_score else series.gamer2_id
             for forecast_competition_bet in forecast_competition_bets:
                 if forecast_competition_bet.winner_id == winner_id:
                     forecast_bets_to_update.append({'id': forecast_competition_bet.id, 'points': 1})

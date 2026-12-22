@@ -34,12 +34,21 @@ export const TournamentBrackets = memo(
         seStageId,
     }: TournamentBracketsProps) => {
         //const { tournamentId } = useParams<{ tournamentId: string }>();
-        const { data, isLoading } = useGetBracketQuery({
-            tournamentId,
-            stageId,
-            deStageId,
-            seStageId,
-        });
+        const { data, isLoading } = useGetBracketQuery(
+            {
+                tournamentId,
+                stageId,
+                deStageId,
+                seStageId,
+            },
+            {
+                // Сетка обновляется у всех зрителей без перезагрузки:
+                // опрос раз в 10 секунд + обновление при возврате на вкладку.
+                pollingInterval: 10000,
+                refetchOnFocus: true,
+                refetchOnReconnect: true,
+            },
+        );
         const router = useRouter();
         const [setRef, { width: widthElement }] = useElementSize();
         const { width, height } = useWindowSize();

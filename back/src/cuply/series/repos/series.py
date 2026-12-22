@@ -17,6 +17,24 @@ class SeriesModelSyncRepo(BaseSyncRepo):
 class SeriesModelAsyncRepo(BaseAsyncRepo):
     model = SeriesModel
 
+    async def lock_by_id(self, series_id) -> None:
+        """Блокирует строку серии до конца транзакции."""
+        await self.session.execute(
+            select(SeriesModel.id)
+            .where(SeriesModel.id == series_id)
+            .with_for_update()
+        )
+
+    async def lock_stage(self, stage_id) -> None:
+        """Сериализует продвижение по сетке одного этапа между воркерами."""
+        await self.session.execute(
+            text(
+                "SELECT pg_advisory_xact_lock("
+                "hashtext('stage_progression'), hashtext(CAST(:stage_id AS text)))"
+            ),
+            {"stage_id": str(stage_id)},
+        )
+
     async def _lock_tournament(self, tournament_id: int) -> None:
         """
         Сериализует выдачу номеров серий внутри турнира.

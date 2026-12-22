@@ -7,6 +7,7 @@ from pydantic_core.core_schema import FieldValidationInfo
 from cuply.stages.models import (
     TournamentStageTypes,
     TournamentStageStatus,
+    RoundSwitchMode,
 )
 from cuply.stages.schemas.swiss import (
     SwissStageReadSchema,
@@ -43,6 +44,8 @@ class TournamentStageReadSchema(BaseModel):
 
     stage_type: TournamentStageTypes
 
+    round_switch_mode: RoundSwitchMode = RoundSwitchMode.MANUAL
+
     se_stage: Optional[SingleEliminationStageReadSchema]
     de_stage: Optional[DoubleEliminationStageReadSchema]
     swiss_stage: Optional[SwissStageReadSchema]
@@ -72,6 +75,8 @@ class TournamentStageCreateSchema(BaseModel):
     order_number: int
 
     stage_type: TournamentStageTypes
+
+    round_switch_mode: RoundSwitchMode = RoundSwitchMode.MANUAL
 
     se_stage: Optional[SingleEliminationStageCreateSchema]
     de_stage: Optional[DoubleEliminationStageCreateSchema]

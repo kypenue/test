@@ -21,14 +21,21 @@ export const EliminationGroups = ({
     roundId,
     seStageId,
 }: EliminationGroupsProps) => {
-    const { currentData, isLoading } = useGetEliminationParticipantsPairQuery({
-        tournamentId,
-        stageId,
-        deStageId,
-        seStageId,
-        roundId,
-        stageType: deStageId ? "de" : "se",
-    });
+    const { currentData, isLoading } = useGetEliminationParticipantsPairQuery(
+        {
+            tournamentId,
+            stageId,
+            deStageId,
+            seStageId,
+            roundId,
+            stageType: deStageId ? "de" : "se",
+        },
+        {
+            pollingInterval: 10000,
+            refetchOnFocus: true,
+            refetchOnReconnect: true,
+        },
+    );
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const tournamentQuery = searchParams.toString();

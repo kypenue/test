@@ -34,6 +34,10 @@ export const addTagTypes = [
     "MATCH",
     "MARK",
     "BETS",
+    "STAGE",
+    "STAGES",
+    "BRACKET",
+    "ELIMINATION_ROUND_PARTICIPANTS",
 ] as const;
 const seriesApi = api
     .enhanceEndpoints({
@@ -81,7 +85,17 @@ const seriesApi = api
                     method: "POST",
                     body,
                 }),
-                invalidatesTags: ["MATCH", "SERIES_ROUND", "SERIES_PERSONAL"],
+                invalidatesTags: [
+                    "MATCH",
+                    "MATCHES",
+                    "SERIES_ROUND",
+                    "SERIES_PERSONAL",
+                    "SERIES_ALL",
+                    "STAGE",
+                    "STAGES",
+                    "BRACKET",
+                    "ELIMINATION_ROUND_PARTICIPANTS",
+                ],
             }),
             updateMatchResults: build.mutation<
                 TournamentRegisterResponse,
@@ -98,7 +112,17 @@ const seriesApi = api
                     method: "PATCH",
                     body,
                 }),
-                invalidatesTags: ["MATCH", "SERIES_ROUND", "SERIES_PERSONAL"],
+                invalidatesTags: [
+                    "MATCH",
+                    "MATCHES",
+                    "SERIES_ROUND",
+                    "SERIES_PERSONAL",
+                    "SERIES_ALL",
+                    "STAGE",
+                    "STAGES",
+                    "BRACKET",
+                    "ELIMINATION_ROUND_PARTICIPANTS",
+                ],
             }),
             setOpponentMark: build.mutation<
                 GetOpponentMarkResponse,

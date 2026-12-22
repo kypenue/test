@@ -72,6 +72,7 @@ export interface TournamentStage {
     order_number: number;
     status: STAGES_TYPE;
     stage_type: BRACKETS_TYPE;
+    round_switch_mode?: "MANUAL" | "AUTO";
     has_enough_data: boolean | null;
     se_stage: SingleEliminationStage | null;
     de_stage: DoubleEliminationStage | null;

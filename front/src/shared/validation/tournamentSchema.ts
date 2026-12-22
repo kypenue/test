@@ -69,6 +69,10 @@ const stagesSchema = yup.object().shape({
         .string<keyof typeof BRACKETS_TYPES>()
         .required("Укажите тип этапа"),
     order_number: yup.number(),
+    round_switch_mode: yup
+        .string<"MANUAL" | "AUTO">()
+        .oneOf(["MANUAL", "AUTO"])
+        .default("MANUAL"),
     se_stage: singleEliminationStageSchema,
     swiss_stage: swissStageSchema,
     de_stage: doubleEliminationStageSchema,

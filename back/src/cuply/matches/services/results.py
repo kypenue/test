@@ -21,7 +21,10 @@ from cuply.matches.models import (
     MatchModel,
     MatchComplaintStatus,
     MatchComplaintCreation,
+    MatchScoreLogAction,
 )
+from cuply.matches.services.score_logs import MatchScoreLogService
+from cuply.stages.services.auto_progression import StageAutoProgressionService
 from cuply.matches.schemas.complaints import MatchComplaintCreateSchema
 from cuply.matches.schemas.matches import SeriesMatchUpdateSchema
 from cuply.matches.schemas.results import (
@@ -56,6 +59,8 @@ class MatchResultService:
     def __init__(self):
         self.permission_service = TournamentPermissionService()
         self.rating_service = MatchRatingService()
+        self.score_log_service = MatchScoreLogService()
+        self.progression_service = StageAutoProgressionService()
 
     @staticmethod
     def compare_two_results(
@@ -94,6 +99,7 @@ class MatchResultService:
             series_id: UUID,
             current_match: Optional[MatchModel],
             uow: AsyncUnitOfWork,
+            commit: bool = True,
     ):
         if current_match is None or current_match.status in MatchResultService.FINISHED_MATCH_STATUSES:
             matches = await uow.match_repo.find_matches_by_series(series_id=series_id)
@@ -125,7 +131,19 @@ class MatchResultService:
                             to_update = SeriesMatchUpdateSchema(status=MatchStatus.NOT_NECESSARY)
                             cuply_logger.info(f"Completing ahead next match '{match.id}'")
                             data = to_update.model_dump(exclude_unset=True)
+                            old_status = match.status
                             await uow.match_repo.edit_one(match.id, data)
+                            await self.score_log_service.log_change(
+                                uow,
+                                tournament_id=match.tournament_id,
+                                stage_id=match.stage_id,
+                                series_id=match.series_id,
+                                match_id=match.id,
+                                user=None,
+                                action=MatchScoreLogAction.TECHNICAL,
+                                old_status=old_status,
+                                new_status=MatchStatus.NOT_NECESSARY,
+                            )
                             already_played += 1
 
             series: SeriesModel = await uow.series.find_one(id=series_id)
@@ -146,7 +164,8 @@ class MatchResultService:
             if to_update_data:
                 await uow.series.edit_one(series_id, to_update_data)
 
-            await uow.commit()
+            if commit:
+                await uow.commit()
 
     async def set_match_result(
             self,
@@ -162,6 +181,13 @@ class MatchResultService:
         match_results = await uow.match_result_repo.find_results_in_match(match_id=match_id)
         tournament = await uow.tournament_repo.get_full_tournament(TournamentModel.id == tournament_id)
 
+        series_before = await uow.series.find_one(id=series_id)
+        was_series_completed = (
+            series_before is not None
+            and series_before.status in (SeriesStatus.PLAYED, SeriesStatus.WALK_OVER)
+        )
+        await self.progression_service.validate_result_change(uow, series_id)
+
         original_status = match.status
         was_already_confirmed = (
             original_status in MatchRatingService.RATED_MATCH_STATUSES
@@ -173,6 +199,7 @@ class MatchResultService:
             match_results[0].guest_score if match_results else None
         )
         final_status = original_status
+        log_action = MatchScoreLogAction.PLAYER_RESULT
 
         can_confirm_as_organizer = await self.permission_service.check_confirm_match_as_organizer(
             uow, user, tournament_id=tournament_id, raise_exc=False,
@@ -239,6 +266,14 @@ class MatchResultService:
 
             if match_status is None and can_confirm_as_organizer:
                 match_status = MatchStatus.CONFIRMED_BY_ORGANIZER
+            if can_confirm_as_organizer and len(match_results) == 0:
+                log_action = MatchScoreLogAction.ORGANIZER_CHANGE
+            elif match_status == MatchStatus.CONTRADICTION_IN_RESULT:
+                log_action = MatchScoreLogAction.CONTRADICTION
+            elif len(match_results) > 0 and match_status == MatchStatus.CONFIRMED:
+                log_action = MatchScoreLogAction.PLAYER_CONFIRMATION
+            else:
+                log_action = MatchScoreLogAction.PLAYER_RESULT
             if match_status:
                 to_update = SeriesMatchUpdateSchema(status=match_status)
                 data = to_update.model_dump(exclude_unset=True)
@@ -295,6 +330,7 @@ class MatchResultService:
                     )
 
             if can_confirm_as_organizer:
+                log_action = MatchScoreLogAction.ORGANIZER_CHANGE
                 to_update = SeriesMatchUpdateSchema(status=MatchStatus.CONFIRMED_BY_ORGANIZER)
                 data = to_update.model_dump(exclude_unset=True)
                 await uow.match_repo.edit_one(match_id, data)
@@ -316,6 +352,7 @@ class MatchResultService:
                     data_match = to_update.model_dump(exclude_unset=True)
                     await uow.match_repo.edit_one(match_id, data_match)
                     final_status = MatchStatus.CONFIRMED
+                    log_action = MatchScoreLogAction.PLAYER_CONFIRMATION
                 data = schema.model_dump(exclude_unset=True)
                 rs_match_result_id = await uow.match_result_repo.edit_one(existing_match_res.id, data)
 
@@ -335,7 +372,23 @@ class MatchResultService:
             previous_guest_score=previous_guest_score,
         )
 
-        await uow.commit()
+        await self.score_log_service.log_change(
+            uow,
+            tournament_id=tournament_id,
+            stage_id=match.stage_id,
+            series_id=series_id,
+            match_id=match_id,
+            user=user,
+            action=log_action,
+            old_home_score=previous_home_score,
+            old_guest_score=previous_guest_score,
+            new_home_score=schema.home_score,
+            new_guest_score=schema.guest_score,
+            old_status=original_status,
+            new_status=final_status,
+        )
+
+        await uow.flush()
 
         rs_match_res = await uow.match_result_repo.find_one(id=rs_match_result_id)
 
@@ -343,8 +396,15 @@ class MatchResultService:
         await self.update_next_matches_status(
             series_id=series_id,
             current_match=match,
-            uow=uow
+            uow=uow,
+            commit=False,
         )
+        await self.progression_service.advance_after_series_completion(
+            uow,
+            series_id,
+            reset_downstream=was_series_completed,
+        )
+        await uow.commit()
         return MatchResultReadSchema.model_validate(rs_match_res)
 
     async def _invalidate_caches(self, uow: AsyncUnitOfWork, series_id):
