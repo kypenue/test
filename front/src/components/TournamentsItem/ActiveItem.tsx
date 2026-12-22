@@ -40,6 +40,7 @@ import { useTournamentStepper } from "@/shared/hooks/useTournamentStepper";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import {
     BRACKETS_TYPE,
+    BRACKETS_TYPES,
     BRACKETS_TYPES_TEXT,
     STAGE_DEFAULT_SCHEMA,
     STAGES_TYPES,
