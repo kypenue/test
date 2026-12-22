@@ -1,7 +1,7 @@
 import uuid
 from enum import IntEnum, StrEnum
 
-from sqlalchemy import Column, UUID, ForeignKey, Integer, Enum, Text, Float, Boolean, UniqueConstraint, text
+from sqlalchemy import Column, UUID, ForeignKey, Integer, Enum, Text, Float, Boolean, UniqueConstraint, String, text
 from sqlalchemy.orm import relationship
 
 from backlib.databases import BaseOrmModel
