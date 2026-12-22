@@ -295,8 +295,8 @@ class MatchScoreLogModel(BaseOrmModel):
     old_guest_score = Column(Integer, nullable=True, doc="Old guest score")
     new_guest_score = Column(Integer, nullable=True, doc="New guest score")
 
-    old_status = Column(String(32), nullable=True, doc="Old match status")
-    new_status = Column(String(32), nullable=True, doc="New match status")
+    old_status = Column(String(64), nullable=True, doc="Old match status")
+    new_status = Column(String(64), nullable=True, doc="New match status")
 
 
 class MatchComplaintStatus(IntEnum):
