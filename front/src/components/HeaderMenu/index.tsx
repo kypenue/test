@@ -30,6 +30,7 @@ import { IoGameControllerOutline } from "react-icons/io5";
 import { FaTelegramPlane, FaTwitch } from "react-icons/fa";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { useAuthHref } from "@/shared/hooks/useAuthHref";
+import { usePathname } from "next/navigation";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 
 const { Header } = Layout;
@@ -93,11 +94,13 @@ export const HeaderMenu = () => {
 
     const { user, isProfileLoading, hasProfile, logout } = useHeaderProfile();
     const authHref = useAuthHref();
+    const pathname = usePathname();
 
-    // Кнопка создания турнира всегда слева от аватарки для активных
-    // подтверждённых пользователей. На /tournaments она дополнительно
-    // показывается под строкой поиска (см. TournamentsPage).
-    const canCreateTournament = isActive && isVerified;
+    // На странице турниров кнопка создания живёт рядом с поиском, а не
+    // в шапке: там она перекрывала пункт «Поддержка».
+    const isTournamentsPage =
+        pathname?.replace(/\/+$/, "") === "/tournaments";
+    const canCreateTournament = isActive && isVerified && !isTournamentsPage;
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
