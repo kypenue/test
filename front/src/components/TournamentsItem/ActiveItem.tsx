@@ -187,7 +187,7 @@ export const ActiveItem = ({
         [
             BRACKETS_TYPES.SINGLE_ELIMINATION,
             BRACKETS_TYPES.DOUBLE_ELIMINATION,
-        ].includes(stages?.[currentStep]?.stage_type);
+        ].includes(stages?.[currentStep]?.stage_type as string);
 
     const activeRound = useMemo(() => {
         if (!stages) {

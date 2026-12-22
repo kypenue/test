@@ -779,6 +779,52 @@ async def test_de_auto_bo3_non_power_of_two():
         assert len(numbers) == len(set(numbers))
 
 
+async def test_se_auto_simultaneous_semis():
+    ctx = await create_tournament_with_stage(
+        participants=4,
+        stage_type=TournamentStageTypes.SINGLE_ELIMINATION,
+        game_number=1,
+        final_game_number=1,
+    )
+    tid = ctx["tournament_id"]
+    rounds = await load_stage_rounds(ctx["stage_id"], ctx["stage_type"])
+    first_round = min(rounds, key=lambda r: r["round_number"])
+    semi_ids = first_round["series_ids"]
+
+    async def confirm_semi(series_id):
+        async with AsyncUnitOfWork() as uow:
+            creator = await uow.user_repo.find_one(id=ctx["creator_id"])
+            series = await uow.series.get_full_series(SeriesModel.id == series_id)
+            match = series.matches[0]
+            await MatchResultService().set_match_result(
+                tournament_id=tid,
+                series_id=series_id,
+                match_id=match.id,
+                schema=MatchResultCreateOrUpdateSchemaDto(
+                    home_score=1, guest_score=0,
+                ),
+                uow=uow,
+                user=creator,
+            )
+
+    await asyncio.gather(confirm_semi(semi_ids[0]), confirm_semi(semi_ids[1]))
+
+    series_map = await load_series_map(tid)
+    assert all(
+        series_map[sid]["status"] == SeriesStatus.PLAYED for sid in semi_ids
+    )
+    async with AsyncUnitOfWork() as uow:
+        wrappers = await uow.se_series.find_all()
+        semi_wrapper = next(w for w in wrappers if w.series_id == semi_ids[0])
+        final_wrapper = await uow.se_series.find_one(id=semi_wrapper.next_winner_id)
+        final_id = final_wrapper.series_id
+    final = series_map[final_id]
+    assert final["status"] == SeriesStatus.PLAYING
+    assert final["gamer1_id"] is not None
+    assert final["gamer2_id"] is not None
+    assert len(final["matches"]) == 1
+
+
 async def run_all():
     tests = [
         test_se_auto_4_participants,
@@ -787,6 +833,7 @@ async def run_all():
         test_result_change_after_advancement,
         test_manual_se_unchanged,
         test_se_auto_cron_autoconfirm,
+        test_se_auto_simultaneous_semis,
         test_de_auto_4_and_final_advantage,
         test_de_auto_8,
         test_de_auto_bo3_non_power_of_two,

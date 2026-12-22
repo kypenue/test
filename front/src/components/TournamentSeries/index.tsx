@@ -99,6 +99,23 @@ export const TournamentSeries = () => {
         if (!stageRounds.length) {
             return "";
         }
+        const isAutoElimination =
+            currentStage?.round_switch_mode === "AUTO" &&
+            [
+                BRACKETS_TYPES.SINGLE_ELIMINATION,
+                BRACKETS_TYPES.DOUBLE_ELIMINATION,
+            ].includes(currentStage?.stage_type as string);
+        if (isAutoElimination) {
+            // В автоматическом режиме одновременно могут идти несколько
+            // раундов — открываем самый поздний из уже идущих.
+            const startedRounds = stageRounds.filter(
+                (item) =>
+                    item.status === SWISS_ROUND_STATUSES.ROUND_STARTED,
+            );
+            if (startedRounds.length) {
+                return startedRounds[startedRounds.length - 1].id;
+            }
+        }
         const activeRound = stageRounds.find((item) =>
             (
                 [
@@ -110,7 +127,7 @@ export const TournamentSeries = () => {
             ).includes(item.status),
         );
         return activeRound?.id ?? stageRounds[stageRounds.length - 1].id;
-    }, [stageRounds]);
+    }, [stageRounds, currentStage]);
 
     const handleRoundChange = (value: string) => {
         setCurrentRound(value);
