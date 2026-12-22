@@ -30,6 +30,8 @@ import { IoGameControllerOutline } from "react-icons/io5";
 import { FaTelegramPlane, FaTwitch } from "react-icons/fa";
 import { useHeaderProfile } from "@/shared/hooks/useHeaderProfile";
 import { useAuthHref } from "@/shared/hooks/useAuthHref";
+import { useEmailVerificationWarning } from "@/shared/hooks/useEmailVerificationWarning";
+import { usePathname } from "next/navigation";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 
 const { Header } = Layout;
@@ -93,11 +95,26 @@ export const HeaderMenu = () => {
 
     const { user, isProfileLoading, hasProfile, logout } = useHeaderProfile();
     const authHref = useAuthHref();
+    const pathname = usePathname();
+    const showEmailVerificationWarning = useEmailVerificationWarning();
 
-    // Кнопка создания турнира всегда слева от аватарки для активных
-    // подтверждённых пользователей. На /tournaments она дополнительно
-    // показывается под строкой поиска (см. TournamentsPage).
-    const canCreateTournament = isActive && isVerified;
+    // На странице турниров кнопка создания живёт рядом с поиском, а не
+    // в шапке: там она перекрывала пункт «Поддержка».
+    const isTournamentsPage =
+        pathname?.replace(/\/+$/, "") === "/tournaments";
+    // Кнопку видит и пользователь с неподтверждённым email: по клику
+    // покажем предупреждение, что сначала нужно подтвердить почту.
+    const canCreateTournament = isActive && !isTournamentsPage;
+
+    const handleCreateTournamentClick = (
+        event: React.MouseEvent<HTMLElement>,
+    ) => {
+        if (isVerified) {
+            return;
+        }
+        event.preventDefault();
+        showEmailVerificationWarning();
+    };
 
     // Фото — часть данных пользователя: отдельного запроса нет, а пока
     // пользователь не загрузился, рисуем плейсхолдер, а не чужую картинку.
@@ -226,6 +243,9 @@ export const HeaderMenu = () => {
                                             className={s.tournamentButton}
                                             icon={<PlusOutlined />}
                                             href="/tournaments/create"
+                                            onClick={
+                                                handleCreateTournamentClick
+                                            }
                                         >
                                             <span
                                                 className={
@@ -332,7 +352,10 @@ export const HeaderMenu = () => {
                             className={s.drawerCta}
                             icon={<PlusOutlined />}
                             href="/tournaments/create"
-                            onClick={closeDrawer}
+                            onClick={(event) => {
+                                handleCreateTournamentClick(event);
+                                closeDrawer();
+                            }}
                         >
                             Создать турнир
                         </Button>

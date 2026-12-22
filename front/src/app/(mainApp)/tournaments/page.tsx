@@ -14,7 +14,7 @@ import {
 } from "antd";
 import s from "@/app/(mainApp)/s/style.module.scss";
 import { useGetTournamentsQuery } from "@/services/Tournament/tournament";
-import { useState } from "react";
+import { MouseEvent, useState } from "react";
 import { tournamentTabs } from "@/app/(mainApp)/tournaments/utils";
 import { useDebounceCallback } from "usehooks-ts";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
@@ -22,6 +22,7 @@ import { TournamentCard } from "@/components/TournamentCard";
 import { PaginationConfig } from "antd/es/pagination";
 import { PageHero } from "@/components/PageHero";
 import { useIsVerifiedUser } from "@/shared/hooks/useIsVerifiedUser";
+import { useEmailVerificationWarning } from "@/shared/hooks/useEmailVerificationWarning";
 
 const TournamentsPage = () => {
     const [activeTab, setActiveTab] = useState("rating");
@@ -29,6 +30,15 @@ const TournamentsPage = () => {
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
     const { isActive, isVerified } = useIsVerifiedUser();
+    const showEmailVerificationWarning = useEmailVerificationWarning();
+
+    const handleCreateTournamentClick = (event: MouseEvent<HTMLElement>) => {
+        if (isVerified) {
+            return;
+        }
+        event.preventDefault();
+        showEmailVerificationWarning();
+    };
 
     const setDebouncedSearch = useDebounceCallback(setSearch, 500);
 
@@ -56,12 +66,13 @@ const TournamentsPage = () => {
                 title="Турниры"
                 subtitle="Соревнуйтесь с тысячами игроков по всему миру и создавайте свои турниры"
                 actions={
-                    isActive && isVerified ? (
+                    isActive ? (
                         <Button
                             type="primary"
                             size="large"
                             icon={<PlusOutlined />}
                             href="/tournaments/create"
+                            onClick={handleCreateTournamentClick}
                         >
                             Создать турнир
                         </Button>
