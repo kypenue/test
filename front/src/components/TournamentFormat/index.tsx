@@ -230,10 +230,12 @@ export const TournamentFormat = ({
                         </div>
                     </>
                 )}
-                {[
-                    BRACKETS_TYPES.DOUBLE_ELIMINATION,
-                    BRACKETS_TYPES.SINGLE_ELIMINATION,
-                ].includes(stageType as BRACKETS_TYPE) && (
+                {(
+                    [
+                        BRACKETS_TYPES.DOUBLE_ELIMINATION,
+                        BRACKETS_TYPES.SINGLE_ELIMINATION,
+                    ] as string[]
+                ).includes(stageType as string) && (
                     <Controller
                         control={control}
                         name={`stages.${index}.round_switch_mode`}
