@@ -50,6 +50,7 @@ from cuply.tournaments.models import (
     TournamentPaymentType,
     TournamentRegisteredUserModel,
 )
+from cuply.users.models import SystemRoleTypes
 
 GAME_ID = 1
 PLATFORM_ID = 1
@@ -467,6 +468,27 @@ async def test_se_auto_bo3_technical_result_and_logs():
         except HTTPException as exc:
             assert exc.status_code == 403
 
+        # Администратор сайта (системная роль ADMIN) тоже имеет доступ.
+        admin_user_id, _ = await create_user(uow, f"adm_{unique_scenario()}")
+        await uow.system_role_repo.add_one({
+            "user_id": admin_user_id,
+            "role_type": SystemRoleTypes.ADMIN,
+        })
+        await uow.commit()
+        admin = await uow.user_repo.find_one(id=admin_user_id)
+        admin_page = await service.get_logs_paginated(
+            uow, tid, admin, page=1, per_page=10,
+        )
+        assert admin_page["total_count"] == page["total_count"]
+
+        # Фильтр по конкретному матчу возвращает только его записи.
+        match_id = page["payload"][0].match_id
+        filtered = await service.get_logs_paginated(
+            uow, tid, creator, page=1, per_page=50, match_id=match_id,
+        )
+        assert filtered["payload"]
+        assert all(item.match_id == match_id for item in filtered["payload"])
+
 
 async def test_result_change_after_advancement():
     ctx = await create_tournament_with_stage(
@@ -686,6 +708,77 @@ async def test_de_auto_8():
         assert len(series["matches"]) <= 1
 
 
+async def test_se_auto_cron_autoconfirm():
+    ctx = await create_tournament_with_stage(
+        participants=4,
+        stage_type=TournamentStageTypes.SINGLE_ELIMINATION,
+        game_number=1,
+        final_game_number=1,
+    )
+    tid = ctx["tournament_id"]
+    rounds = await load_stage_rounds(ctx["stage_id"], ctx["stage_type"])
+    first_round = min(rounds, key=lambda r: r["round_number"])
+    semi_id = first_round["series_ids"][0]
+    series_map = await load_series_map(tid)
+    match = series_map[semi_id]["matches"][0]
+    account_to_user = {
+        account_id: user_id for user_id, account_id in ctx["participants"]
+    }
+    input_user_id = account_to_user[match["home_player_id"]]
+
+    async with AsyncUnitOfWork() as uow:
+        input_user = await uow.user_repo.find_one(id=input_user_id)
+        await MatchResultService().set_match_result(
+            tournament_id=tid,
+            series_id=semi_id,
+            match_id=match["id"],
+            schema=MatchResultCreateOrUpdateSchemaDto(home_score=1, guest_score=0),
+            uow=uow,
+            user=input_user,
+        )
+
+    async with AsyncUnitOfWork() as uow:
+        confirmed = await MatchResultService().confirm_match_by_cron(
+            uow, match["id"],
+        )
+        assert confirmed is True
+        await uow.commit()
+        # Повторный вызов (второй воркер) ничего не делает.
+        confirmed_again = await MatchResultService().confirm_match_by_cron(
+            uow, match["id"],
+        )
+        assert confirmed_again is False
+        await uow.commit()
+
+    series = await assert_series_played(tid, semi_id)
+    assert series["matches"][0]["status"] == MatchStatus.CONFIRMED_BY_CRON
+    async with AsyncUnitOfWork() as uow:
+        logs = await uow.match_score_log_repo.find_all(
+            tournament_id=tid,
+            action=MatchScoreLogAction.AUTO_CONFIRM.value,
+        )
+        assert len(logs) == 1
+        assert logs[0].user_id is None
+        assert logs[0].user_role == "SYSTEM"
+
+
+async def test_de_auto_bo3_non_power_of_two():
+    ctx = await create_tournament_with_stage(
+        participants=5,
+        stage_type=TournamentStageTypes.DOUBLE_ELIMINATION,
+        game_number=3,
+        final_game_number=3,
+        winner_bracket_advantage=False,
+    )
+    await play_de_until_end(ctx, winner_bracket_advantage=False)
+    assert await load_stage_status(ctx["stage_id"]) == TournamentStageStatus.STAGE_ENDED
+    series_map = await load_series_map(ctx["tournament_id"])
+    for series in series_map.values():
+        assert series["status"] in (SeriesStatus.PLAYED, SeriesStatus.WALK_OVER)
+        numbers = [m["match_number"] for m in series["matches"]]
+        assert len(numbers) == len(set(numbers))
+
+
 async def run_all():
     tests = [
         test_se_auto_4_participants,
@@ -693,8 +786,10 @@ async def run_all():
         test_se_auto_bo3_technical_result_and_logs,
         test_result_change_after_advancement,
         test_manual_se_unchanged,
+        test_se_auto_cron_autoconfirm,
         test_de_auto_4_and_final_advantage,
         test_de_auto_8,
+        test_de_auto_bo3_non_power_of_two,
     ]
     for test in tests:
         print(f"RUN {test.__name__}...", flush=True)

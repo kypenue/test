@@ -353,6 +353,8 @@ class TournamentAsyncRepo(BaseAsyncRepo):
             f"DELETE FROM forecast_competition_bets WHERE series_id IN ({series_ids})",
             "DELETE FROM match_complaints WHERE tournament_id = :tournament_id "
             f"OR series_id IN ({series_ids}) OR match_id IN ({match_ids})",
+            "DELETE FROM match_score_logs WHERE tournament_id = :tournament_id "
+            f"OR match_id IN ({match_ids})",
             f"DELETE FROM match_results WHERE match_id IN ({match_ids})",
             f"DELETE FROM series_feedbacks WHERE series_id IN ({series_ids})",
             f"DELETE FROM tournament_de_series WHERE series_id IN ({series_ids}) "

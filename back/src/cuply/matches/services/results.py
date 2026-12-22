@@ -167,6 +167,63 @@ class MatchResultService:
             if commit:
                 await uow.commit()
 
+    async def confirm_match_by_cron(
+            self,
+            uow: AsyncUnitOfWork,
+            match_id: UUID,
+    ) -> bool:
+        """Автоподтверждение зависшего матча (запускается таймером)."""
+        await uow.match_repo.lock_by_id(match_id)
+        match: MatchModel = await uow.match_repo.find_one(id=match_id)
+        if match is None or match.status not in (
+            MatchStatus.WAITING_CONFIRMATION_FROM_HOME_PLAYER,
+            MatchStatus.WAITING_CONFIRMATION_FROM_GUEST_PLAYER,
+        ):
+            return False
+
+        to_update = SeriesMatchUpdateSchema(status=MatchStatus.CONFIRMED_BY_CRON)
+        data = to_update.model_dump(exclude_unset=True)
+        match_results = await uow.match_result_repo.find_results_in_match(
+            match_id=match.id,
+        )
+        old_status = match.status
+        await uow.match_repo.edit_one(match.id, data)
+        if match_results:
+            await self.rating_service.apply_for_match(
+                uow=uow,
+                match_id=match.id,
+                final_status=MatchStatus.CONFIRMED_BY_CRON,
+                home_score=match_results[0].home_score,
+                guest_score=match_results[0].guest_score,
+                was_already_confirmed=False,
+            )
+        await self.score_log_service.log_change(
+            uow,
+            tournament_id=match.tournament_id,
+            stage_id=match.stage_id,
+            series_id=match.series_id,
+            match_id=match.id,
+            user=None,
+            action=MatchScoreLogAction.AUTO_CONFIRM,
+            old_home_score=match_results[0].home_score if match_results else None,
+            old_guest_score=match_results[0].guest_score if match_results else None,
+            new_home_score=match_results[0].home_score if match_results else None,
+            new_guest_score=match_results[0].guest_score if match_results else None,
+            old_status=old_status,
+            new_status=MatchStatus.CONFIRMED_BY_CRON,
+        )
+        await self.update_next_matches_status(
+            series_id=match.series_id,
+            current_match=None,
+            uow=uow,
+            commit=False,
+        )
+        await self.progression_service.advance_after_series_completion(
+            uow,
+            match.series_id,
+        )
+        return True
+
     async def set_match_result(
             self,
             tournament_id: int,
