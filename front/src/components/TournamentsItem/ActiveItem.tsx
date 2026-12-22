@@ -184,10 +184,12 @@ export const ActiveItem = ({
 
     const isAutoRounds =
         stages?.[currentStep]?.round_switch_mode === "AUTO" &&
-        [
-            BRACKETS_TYPES.SINGLE_ELIMINATION,
-            BRACKETS_TYPES.DOUBLE_ELIMINATION,
-        ].includes(stages?.[currentStep]?.stage_type as string);
+        (
+            [
+                BRACKETS_TYPES.SINGLE_ELIMINATION,
+                BRACKETS_TYPES.DOUBLE_ELIMINATION,
+            ] as string[]
+        ).includes(stages?.[currentStep]?.stage_type as string);
 
     const activeRound = useMemo(() => {
         if (!stages) {

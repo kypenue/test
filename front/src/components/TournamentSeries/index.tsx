@@ -101,10 +101,12 @@ export const TournamentSeries = () => {
         }
         const isAutoElimination =
             currentStage?.round_switch_mode === "AUTO" &&
-            [
-                BRACKETS_TYPES.SINGLE_ELIMINATION,
-                BRACKETS_TYPES.DOUBLE_ELIMINATION,
-            ].includes(currentStage?.stage_type as string);
+            (
+                [
+                    BRACKETS_TYPES.SINGLE_ELIMINATION,
+                    BRACKETS_TYPES.DOUBLE_ELIMINATION,
+                ] as string[]
+            ).includes(currentStage?.stage_type as string);
         if (isAutoElimination) {
             // В автоматическом режиме одновременно могут идти несколько
             // раундов — открываем самый поздний из уже идущих.
