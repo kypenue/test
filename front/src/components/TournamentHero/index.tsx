@@ -1,6 +1,8 @@
 import { Button, Col, Flex, Row, Spin, Typography } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, HistoryOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { useState } from "react";
+import { TournamentScoreLogsModal } from "@/components/TournamentScoreLogsModal";
 import bg from "../../../public/tournament_bg.jpg";
 import { useToken } from "@/shared/hooks/useToken";
 import { buildAuthHref } from "@/shared/lib/authReturn";
@@ -35,6 +37,7 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
         id: tournamentId,
     });
     const { isTokenAvailable } = useToken();
+    const [isLogsOpen, setIsLogsOpen] = useState(false);
 
     const { isTournamentModerator, isTournamentOrganizer } =
         useTournamentRole(tournamentId);
@@ -210,9 +213,18 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                         >
                             {(isTournamentModerator ||
                                 isTournamentOrganizer) && (
-                                <SettingsButton
-                                    href={`/tournaments/${tournamentId}/settings`}
-                                />
+                                <>
+                                    <SettingsButton
+                                        href={`/tournaments/${tournamentId}/settings`}
+                                    />
+                                    <Button
+                                        size="large"
+                                        icon={<HistoryOutlined />}
+                                        onClick={() => setIsLogsOpen(true)}
+                                    >
+                                        Логи
+                                    </Button>
+                                </>
                             )}
                             {/*{[1, 2, 3, 7].includes(currentData.lifecycle_status) && currentData.teams_used && (currentData.registration_status === 3 || isTournamentModerator || isTournamentOrganizer) && (*/}
                             {/*    <Link href={`/tournaments/${tournamentId}/auction`} passHref legacyBehavior>*/}
@@ -225,6 +237,11 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                     </Col>
                 </>
             )}
+            <TournamentScoreLogsModal
+                tournamentId={tournamentId}
+                open={isLogsOpen}
+                onClose={() => setIsLogsOpen(false)}
+            />
         </Row>
     );
 };

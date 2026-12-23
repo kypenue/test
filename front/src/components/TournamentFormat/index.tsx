@@ -25,6 +25,7 @@ import {
     BRACKETS_TYPES,
     BRACKETS_TYPES_TEXT,
     DE_STAGE_DEFAULT_SCHEMA,
+    ROUND_SWITCH_MODES,
     SE_STAGE_DEFAULT_SCHEMA,
     STAGE_DEFAULT_SCHEMA,
     SWISS_STAGE_DEFAULT_SCHEMA,
@@ -228,6 +229,46 @@ export const TournamentFormat = ({
                             />
                         </div>
                     </>
+                )}
+                {(
+                    [
+                        BRACKETS_TYPES.DOUBLE_ELIMINATION,
+                        BRACKETS_TYPES.SINGLE_ELIMINATION,
+                    ] as string[]
+                ).includes(stageType as string) && (
+                    <Controller
+                        control={control}
+                        name={`stages.${index}.round_switch_mode`}
+                        render={({ field }) => (
+                            <Form.Item
+                                layout="vertical"
+                                label="Переключение раундов"
+                            >
+                                <Radio.Group
+                                    {...field}
+                                    value={field.value ?? ROUND_SWITCH_MODES.MANUAL}
+                                    optionType="button"
+                                    buttonStyle="solid"
+                                    size="large"
+                                >
+                                    <Radio value={ROUND_SWITCH_MODES.MANUAL}>
+                                        Вручную
+                                    </Radio>
+                                    <Radio value={ROUND_SWITCH_MODES.AUTO}>
+                                        Автоматически
+                                    </Radio>
+                                </Radio.Group>
+                                <Typography.Text
+                                    type="secondary"
+                                    style={{ display: "block", marginTop: 4 }}
+                                >
+                                    {field.value === ROUND_SWITCH_MODES.AUTO
+                                        ? "Победитель сразу переходит в следующую серию, матчи создаются, как только известны оба соперника. Первый раунд запускает организатор."
+                                        : "Следующий раунд открывает организатор вручную."}
+                                </Typography.Text>
+                            </Form.Item>
+                        )}
+                    />
                 )}
                 {stageType === BRACKETS_TYPES.DOUBLE_ELIMINATION && (
                     <>

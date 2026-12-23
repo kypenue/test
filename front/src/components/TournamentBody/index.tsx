@@ -18,7 +18,6 @@ import {
 } from "@/services/Tournament/tournament";
 import { TabsProps } from "antd/es/tabs";
 import { ForecastBetRating } from "@/components/ForecastBetRating";
-import { useRoutedTabs } from "@/shared/hooks/useRoutedTabs";
 
 const tabItems = [
     {
@@ -94,27 +93,57 @@ export const TournamentBody = () => {
         [currentData],
     );
 
-    const { activeKey, handleTabChange } = useRoutedTabs({
-        tabs: availableTabs,
-        fallbackTab: "about",
-        searchParamName: "tournament_tab",
-    });
-
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    // При уходе с «Турнирной сетки» чистим параметры выбранного раунда,
-    // иначе &round=... остаётся в адресе других вкладок.
-    const handleTabChangeWithCleanup = (key: string) => {
-        if (key === "brackets") {
-            handleTabChange(key);
+    // Короткие параметры вкладок: tab=... (вкладка турнира) и sub=...
+    // (подвкладка турнирной сетки: rounds / rating / bracket).
+    // Старые ссылки с tournament_tab и старым tab=... продолжаем понимать.
+    const activeKey = useMemo(() => {
+        const keys = (availableTabs ?? []).map((item) => item?.key);
+        const legacyTop = searchParams.get("tournament_tab");
+        const newTop = searchParams.get("tab");
+        const raw = legacyTop ?? newTop;
+        if (raw && keys.includes(raw)) {
+            return raw;
+        }
+        if (keys.includes("about")) {
+            return "about";
+        }
+        return keys[0] ?? "about";
+    }, [availableTabs, searchParams]);
+
+    // Старые ссылки вида ?tournament_tab=brackets&tab=bracket&round=...
+    // один раз молча переписываем в короткий формат ?tab=brackets&sub=bracket.
+    useEffect(() => {
+        const legacyTop = searchParams.get("tournament_tab");
+        if (legacyTop === null) {
             return;
         }
         const params = new URLSearchParams(searchParams.toString());
-        params.set("tournament_tab", key);
+        const oldInner = params.get("tab");
+        params.set("tab", legacyTop);
+        params.delete("tournament_tab");
+        if (
+            oldInner &&
+            oldInner !== legacyTop &&
+            !params.get("sub") &&
+            ["rounds", "rating", "bracket"].includes(oldInner)
+        ) {
+            params.set("sub", oldInner);
+        }
+        router.replace(`${pathname}?${params.toString()}`);
+    }, [searchParams, pathname, router]);
+
+    // При уходе с «Турнирной сетки» чистим параметры выбранного раунда,
+    // иначе &round=... и &sub=... остаются в адресе других вкладок.
+    const handleTabChangeWithCleanup = (key: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("tab", key);
+        params.delete("tournament_tab");
         params.delete("round");
-        params.delete("tab");
+        params.delete("sub");
         router.push(`${pathname}?${params.toString()}`);
     };
 

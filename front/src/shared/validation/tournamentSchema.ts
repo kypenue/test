@@ -69,6 +69,10 @@ const stagesSchema = yup.object().shape({
         .string<keyof typeof BRACKETS_TYPES>()
         .required("Укажите тип этапа"),
     order_number: yup.number(),
+    round_switch_mode: yup
+        .string<"MANUAL" | "AUTO">()
+        .oneOf(["MANUAL", "AUTO"])
+        .default("MANUAL"),
     se_stage: singleEliminationStageSchema,
     swiss_stage: swissStageSchema,
     de_stage: doubleEliminationStageSchema,
@@ -121,7 +125,11 @@ export const tournamentSchema = yup
             .typeError("Введите число"),
 
         should_limit_participants: yup.boolean(),
-        platforms: yup.array().of(yup.number()).required("Выберите платформу"),
+        platforms: yup
+            .array()
+            .of(yup.number())
+            .min(1, "Выберите хотя бы одну платформу")
+            .required("Выберите платформу"),
         registration_type: yup
             .string()
             .oneOf([REGISTRATION_TYPES.MANUAL, REGISTRATION_TYPES.REGISTRATION])

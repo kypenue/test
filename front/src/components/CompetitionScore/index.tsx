@@ -27,18 +27,18 @@ const ScoreInput = ({ value, onChange, className, label }: ScoreInputProps) => (
         <span className={s.inputValue}>{value ?? "—"}</span>
         <input
             className={s.inputControl}
-            type={"number"}
+            type={"text"}
             inputMode={"numeric"}
-            min={0}
-            max={99}
+            pattern={"[0-9]*"}
+            maxLength={2}
             value={value ?? ""}
-            onChange={(event) =>
-                onChange(
-                    event.target.value === ""
-                        ? undefined
-                        : +event.target.value,
-                )
-            }
+            onChange={(event) => {
+                // Не используем type="number": у него браузерные стрелки,
+                // из-за которых клик по верхней/нижней половине поля
+                // прибавлял/убавлял счёт.
+                const digits = event.target.value.replace(/\D/g, "");
+                onChange(digits === "" ? undefined : Math.min(+digits, 99));
+            }}
             aria-label={label}
         />
     </div>

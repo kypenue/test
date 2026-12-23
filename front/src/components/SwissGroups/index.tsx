@@ -24,14 +24,17 @@ export const SwissGroups = ({
     status,
     stageType,
 }: SwissGroupsProps) => {
-    const { currentData, isLoading } = useGetParticipantsPairQuery({
-        tournamentId,
-        stageId,
-        swissStageId,
-        roundId,
-        status,
-        stageType,
-    });
+    const { currentData, isLoading } = useGetParticipantsPairQuery(
+        {
+            tournamentId,
+            stageId,
+            swissStageId,
+            roundId,
+            status,
+            stageType,
+        },
+        { skip: !roundId },
+    );
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const tournamentQuery = searchParams.toString();

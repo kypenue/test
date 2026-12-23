@@ -116,13 +116,21 @@ $glyphOpticalY: -0.029em;
     padding: 0;
     border: 0;
     background: transparent;
+    /* Сам ввод прозрачный (видимая цифра рисуется в .inputValue),
+       но каретка должна быть видна. */
     color: transparent;
-    caret-color: transparent;
-    opacity: 0;
+    caret-color: #fff;
+    opacity: 1;
     font-size: 16px;
     text-align: center;
     cursor: text;
     appearance: none;
+    outline: none;
+
+    &::selection {
+        background: rgba(155, 123, 255, 0.35);
+        color: transparent;
+    }
 }
 
 /* Узкие экраны: уменьшаем счёт, чтобы он помещался между никами. */

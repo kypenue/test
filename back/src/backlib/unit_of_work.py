@@ -29,6 +29,7 @@ class AbstractAsyncUnitOfWork(ABC):
     async def __aenter__(self):
         self.session = await async_check_and_switch()
         self.__init_repos__()
+        return self
 
     @abstractmethod
     def __init_repos__(self):

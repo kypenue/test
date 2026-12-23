@@ -112,6 +112,12 @@ class DEStageAsyncRepo(BaseAsyncRepo):
         result = await self.session.execute(self.get_full_stage_query(*filters))
         return result.scalar_one_or_none()
 
+    async def get_full_stage_fresh(self, *filters):
+        result = await self.session.execute(
+            self.get_full_stage_query(*filters).execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()
+
     async def get_full_stages(self, *filters):
         result = await self.session.execute(self.get_full_stage_query(*filters))
         return result.scalars().all()

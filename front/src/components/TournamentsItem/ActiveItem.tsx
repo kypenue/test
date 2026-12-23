@@ -40,6 +40,7 @@ import { useTournamentStepper } from "@/shared/hooks/useTournamentStepper";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import {
     BRACKETS_TYPE,
+    BRACKETS_TYPES,
     BRACKETS_TYPES_TEXT,
     STAGE_DEFAULT_SCHEMA,
     STAGES_TYPES,
@@ -182,6 +183,15 @@ export const ActiveItem = ({
         });
     };
 
+    const isAutoRounds =
+        stages?.[currentStep]?.round_switch_mode === "AUTO" &&
+        (
+            [
+                BRACKETS_TYPES.SINGLE_ELIMINATION,
+                BRACKETS_TYPES.DOUBLE_ELIMINATION,
+            ] as string[]
+        ).includes(stages?.[currentStep]?.stage_type as string);
+
     const activeRound = useMemo(() => {
         if (!stages) {
             return {} as Partial<SwissRounds>;
@@ -191,10 +201,39 @@ export const ActiveItem = ({
             stages[currentStep]?.has_enough_data &&
             stages[currentStep]?.status === STAGES_TYPES.STAGE_STARTED
         ) {
-            return (
+            const rounds =
                 stages[currentStep][
                     stagesKeyMapper[stages[currentStep].stage_type]
-                ]?.rounds?.find((item) =>
+                ]?.rounds ?? [];
+
+            if (isAutoRounds) {
+                const startedRounds = rounds.filter(
+                    (item) =>
+                        item.status ===
+                        SWISS_ROUND_STATUSES.ROUND_STARTED,
+                );
+                if (startedRounds.length) {
+                    // В автоматическом режиме одновременно могут идти
+                    // несколько раундов — показываем самый поздний из них.
+                    return startedRounds[startedRounds.length - 1];
+                }
+                return (
+                    rounds.find((item) =>
+                        (
+                            [
+                                SWISS_ROUND_STATUSES.WAITING_FOR_DRAW,
+                                SWISS_ROUND_STATUSES.DRAW_STARTED,
+                                SWISS_ROUND_STATUSES.WAITING_FOR_START,
+                            ] as string[]
+                        ).includes(item.status),
+                    ) ??
+                    rounds[0] ??
+                    ({} as Partial<SwissRounds>)
+                );
+            }
+
+            return (
+                rounds.find((item) =>
                     [
                         SWISS_ROUND_STATUSES.WAITING_FOR_DRAW,
                         SWISS_ROUND_STATUSES.DRAW_STARTED,
@@ -207,7 +246,7 @@ export const ActiveItem = ({
             );
         }
         return {} as Partial<SwissRounds>;
-    }, [stages, currentStep]);
+    }, [stages, currentStep, isAutoRounds]);
 
     const isDrawStarted =
         activeRound?.status === SWISS_ROUND_STATUSES.DRAW_STARTED;
@@ -550,39 +589,48 @@ export const ActiveItem = ({
                                                                             "Продолжить жеребьевку"}
                                                                     </Button>
                                                                 )}
-                                                            {isWaitingForStart && (
-                                                                <Button
-                                                                    size={"small"}
-                                                                    loading={
-                                                                        isLoadingStartRound
-                                                                    }
-                                                                    onClick={() =>
-                                                                        handleRoundChaneLifecycle(
-                                                                            activeRound?.id ??
-                                                                            "",
-                                                                            "start",
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    Начать раунд
-                                                                </Button>
-                                                            )}
-                                                            {isStarted && (
-                                                                <Button
-                                                                    size={"small"}
-                                                                    loading={
-                                                                        isLoadingEndRound
-                                                                    }
-                                                                    onClick={() =>
-                                                                        handleRoundChaneLifecycle(
-                                                                            activeRound?.id ??
-                                                                            "",
-                                                                            "end",
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    Завершить раунд
-                                                                </Button>
+                                                            {isWaitingForStart &&
+                                                                (!isAutoRounds ||
+                                                                    activeRound.round_number ===
+                                                                        1) && (
+                                                                    <Button
+                                                                        size={"small"}
+                                                                        loading={
+                                                                            isLoadingStartRound
+                                                                        }
+                                                                        onClick={() =>
+                                                                            handleRoundChaneLifecycle(
+                                                                                activeRound?.id ??
+                                                                                "",
+                                                                                "start",
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        Начать раунд
+                                                                    </Button>
+                                                                )}
+                                                            {isStarted &&
+                                                                !isAutoRounds && (
+                                                                    <Button
+                                                                        size={"small"}
+                                                                        loading={
+                                                                            isLoadingEndRound
+                                                                        }
+                                                                        onClick={() =>
+                                                                            handleRoundChaneLifecycle(
+                                                                                activeRound?.id ??
+                                                                                "",
+                                                                                "end",
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        Завершить раунд
+                                                                    </Button>
+                                                                )}
+                                                            {isAutoRounds && (
+                                                                <Typography.Text type="secondary">
+                                                                    Раунды переключаются автоматически
+                                                                </Typography.Text>
                                                             )}
                                                         </Col>
                                                     </Row>

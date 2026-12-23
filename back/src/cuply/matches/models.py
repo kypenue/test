@@ -1,7 +1,7 @@
 import uuid
-from enum import IntEnum
+from enum import IntEnum, StrEnum
 
-from sqlalchemy import Column, UUID, ForeignKey, Integer, Enum, Text, Float, Boolean, UniqueConstraint, text
+from sqlalchemy import Column, UUID, ForeignKey, Integer, Enum, Text, Float, Boolean, UniqueConstraint, String, text
 from sqlalchemy.orm import relationship
 
 from backlib.databases import BaseOrmModel
@@ -225,6 +225,78 @@ class MatchRatingChangeModel(BaseOrmModel):
         server_default=text("false"),
         doc="Match was already confirmed before rating ledger appeared",
     )
+
+
+class MatchScoreLogAction(StrEnum):
+    """Действие, в результате которого изменился счёт или статус матча."""
+    PLAYER_RESULT = "PLAYER_RESULT"
+    PLAYER_CONFIRMATION = "PLAYER_CONFIRMATION"
+    CONTRADICTION = "CONTRADICTION"
+    ORGANIZER_CHANGE = "ORGANIZER_CHANGE"
+    AUTO_CONFIRM = "AUTO_CONFIRM"
+    TECHNICAL = "TECHNICAL"
+
+
+class MatchScoreLogModel(BaseOrmModel):
+    """Журнал изменений счёта и статуса матча (только добавление записей)."""
+    __tablename__ = "match_score_logs"
+
+    id = Column(Integer, primary_key=True)
+
+    tournament_id = Column(
+        Integer,
+        ForeignKey("tournaments.id"),
+        nullable=False,
+        index=True,
+        doc="Tournament ID",
+    )
+    stage_id = Column(
+        UUID,
+        ForeignKey("tournament_stages.id"),
+        nullable=True,
+        index=True,
+        doc="Stage ID",
+    )
+    series_id = Column(
+        UUID,
+        ForeignKey("series.id"),
+        nullable=True,
+        index=True,
+        doc="Series ID",
+    )
+    match_id = Column(
+        UUID,
+        ForeignKey("series_matches.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+        doc="Match ID",
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True,
+        index=True,
+        doc="User ID (null for system actions)",
+    )
+    user_role = Column(
+        String(32),
+        nullable=True,
+        doc="User role at the moment of action",
+    )
+    action = Column(
+        String(32),
+        nullable=False,
+        doc="Action type",
+    )
+
+    old_home_score = Column(Integer, nullable=True, doc="Old home score")
+    new_home_score = Column(Integer, nullable=True, doc="New home score")
+    old_guest_score = Column(Integer, nullable=True, doc="Old guest score")
+    new_guest_score = Column(Integer, nullable=True, doc="New guest score")
+
+    old_status = Column(String(64), nullable=True, doc="Old match status")
+    new_status = Column(String(64), nullable=True, doc="New match status")
 
 
 class MatchComplaintStatus(IntEnum):

@@ -1,0 +1,43 @@
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.matchCell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.matchLink {
+    display: block;
+    white-space: nowrap;
+    color: #9b7bff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+        color: #b79cff;
+    }
+}
+
+.players {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.table {
+    :global(.ant-table-pagination.ant-pagination) {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin: 16px 0 0;
+        /* Переключатель страниц по центру и на 10% крупнее. */
+        transform: scale(1.1);
+        transform-origin: center;
+    }
+}

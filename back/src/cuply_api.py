@@ -20,8 +20,6 @@ from config import ConfigEnv
 from constants import API_PREFIX_V1
 from cuply.cuply_unit_of_work import AsyncUnitOfWork
 from cuply.matches.models import MatchModel, MatchStatus
-from cuply.matches.schemas.matches import SeriesMatchUpdateSchema
-from cuply.matches.services.rating import MatchRatingService
 from cuply.matches.services.results import MatchResultService
 from cuply.teams.ws import manager
 from logs import CuplyLogMiddleware
@@ -87,36 +85,17 @@ async def startup():
 async def lifespan():
     uow = AsyncUnitOfWork()
     match_result_service = MatchResultService()
-    match_rating_service = MatchRatingService()
     async with uow:
         matches: list[MatchModel] = await uow.match_repo.find_waiting_matches()
         now = dt.datetime.now(dt.timezone.utc)
         for match in matches:
             cuply_logger.info(f"Time diff: '{now - match.updated_at}', now: '{now}', match_latest_update: {match.updated_at} ")
             if now - match.updated_at > dt.timedelta(minutes=60):
-                to_update = SeriesMatchUpdateSchema(status=MatchStatus.CONFIRMED_BY_CRON)
                 cuply_logger.info(f"Confirming match '{match.id}'")
-                data = to_update.model_dump(exclude_unset=True)
-                match_results = await uow.match_result_repo.find_results_in_match(
-                    match_id=match.id,
-                )
-                await uow.match_repo.edit_one(match.id, data)
-                if match_results:
-                    await match_rating_service.apply_for_match(
-                        uow=uow,
-                        match_id=match.id,
-                        final_status=MatchStatus.CONFIRMED_BY_CRON,
-                        home_score=match_results[0].home_score,
-                        guest_score=match_results[0].guest_score,
-                        was_already_confirmed=False,
-                    )
+                # Таймер работает в каждом воркере: confirm_match_by_cron
+                # блокирует строку матча и перепроверяет статус.
+                await match_result_service.confirm_match_by_cron(uow, match.id)
                 await uow.commit()
-
-                await match_result_service.update_next_matches_status(
-                    series_id=match.series_id,
-                    current_match=None,
-                    uow=uow,
-                )
 
 
 if worker_id == 0:
