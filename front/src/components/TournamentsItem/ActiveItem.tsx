@@ -300,16 +300,15 @@ export const ActiveItem = ({
         stages[currentStep]?.has_enough_data &&
         lifecycle_status === 4;
 
+    // Берём только вложенный объект этапа (de_stage/se_stage/swiss_stage...).
+    // Раньше здесь перебирались все ключи STAGE_DEFAULT_SCHEMA, и после
+    // добавления round_switch_mode он ошибочно выбирался как тип этапа —
+    // из-за этого пропадала кнопка «Перейти к жеребьевке».
     // @ts-ignore
     const stageType: keyof typeof STAGE_DEFAULT_SCHEMA =
         stages &&
         Object.keys(stages[currentStep])
-            // @ts-ignore
-            .filter((item) =>
-                Object.keys(STAGE_DEFAULT_SCHEMA)
-                    .filter((item) => item !== "stage_type")
-                    .includes(item),
-            )
+            .filter((item) => item !== "stage_type" && item.endsWith("_stage"))
             // @ts-ignore
             .filter((item) => stages[currentStep][item])[0];
 
