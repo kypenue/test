@@ -29,6 +29,6 @@ export const restorePendingTab = (): void => {
     window.history.replaceState(
         null,
         "",
-        `${pathname}?${new URLSearchParams({ tournament_tab: tab })}`,
+        `${pathname}?${new URLSearchParams({ tab })}`,
     );
 };

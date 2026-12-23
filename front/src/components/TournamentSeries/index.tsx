@@ -227,9 +227,22 @@ export const TournamentSeries = () => {
         pathname,
     ]);
 
+    // Подвкладка турнирной сетки: новый короткий параметр sub, но старые
+    // ссылки с tab=bracket/rounds/rating тоже продолжаем понимать.
+    const innerTabFromUrl = useMemo(() => {
+        const sub = searchParams.get("sub");
+        if (sub) {
+            return sub;
+        }
+        const oldTab = searchParams.get("tab");
+        return oldTab && ["rounds", "rating", "bracket"].includes(oldTab)
+            ? oldTab
+            : null;
+    }, [searchParams]);
+
     const handleTabChange = (tab: string) => {
         setActiveTab(tab);
-        const qs = createQueryString("tab", tab, searchParams);
+        const qs = createQueryString("sub", tab, searchParams);
         router.replace(pathname + "?" + qs);
     };
 
@@ -269,14 +282,13 @@ export const TournamentSeries = () => {
     }, [isTokenAvailable]);
 
     useEffect(() => {
-        const tab = searchParams.get("tab");
-        if (tab) {
-            setActiveTab(tab);
+        if (innerTabFromUrl) {
+            setActiveTab(innerTabFromUrl);
         } else {
-            const qs = createQueryString("tab", "rounds", searchParams);
+            const qs = createQueryString("sub", "rounds", searchParams);
             router.replace(pathname + "?" + qs);
         }
-    }, []);
+    }, [innerTabFromUrl]);
 
     useEffect(() => {
         // Не даём неизвестному значению tab из URL (опечатка, старая ссылка)
@@ -293,7 +305,7 @@ export const TournamentSeries = () => {
 
         if (!allowedTabs.includes(activeTab)) {
             setActiveTab("rounds");
-            const qs = createQueryString("tab", "rounds", searchParams);
+            const qs = createQueryString("sub", "rounds", searchParams);
             router.replace(pathname + "?" + qs);
         }
     }, [activeTab, currentBracketType, isEliminationStage, isSwissStage]);
