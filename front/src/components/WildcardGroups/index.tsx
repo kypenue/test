@@ -18,12 +18,15 @@ export const WildcardGroups = ({
     wildcardStageId,
     roundId,
 }: WildcardGroupsProps) => {
-    const { currentData, isLoading } = useGetWildcardParticipantsPairQuery({
-        tournamentId,
-        stageId,
-        wildcardStageId,
-        roundId,
-    });
+    const { currentData, isLoading } = useGetWildcardParticipantsPairQuery(
+        {
+            tournamentId,
+            stageId,
+            wildcardStageId,
+            roundId,
+        },
+        { skip: !roundId },
+    );
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const tournamentQuery = searchParams.toString();

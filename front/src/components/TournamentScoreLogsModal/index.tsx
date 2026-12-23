@@ -115,14 +115,14 @@ export const TournamentScoreLogsModal = ({
         {
             title: "Время",
             dataIndex: "created_at",
-            width: 150,
+            width: 140,
             render: (value: string | null) =>
                 value ? dayjs(value).format("DD.MM.YYYY HH:mm:ss") : "—",
         },
         {
             title: "Кто",
             key: "user",
-            width: 190,
+            width: 170,
             render: (_, record) => (
                 <div>
                     <div>
@@ -143,9 +143,9 @@ export const TournamentScoreLogsModal = ({
         {
             title: "Матч",
             key: "match",
-            width: 250,
+            width: 310,
             render: (_, record) => (
-                <div>
+                <div className={s.matchCell}>
                     <Link
                         href={getMatchHref(record)}
                         className={s.matchLink}
@@ -155,7 +155,10 @@ export const TournamentScoreLogsModal = ({
                         Серия {record.series_number ?? "—"} · Матч{" "}
                         {record.match_number ?? "—"}
                     </Link>
-                    <Typography.Text type="secondary">
+                    <Typography.Text
+                        type="secondary"
+                        className={s.players}
+                    >
                         {record.home_player_name ?? "?"} vs{" "}
                         {record.guest_player_name ?? "?"}
                     </Typography.Text>
@@ -165,7 +168,7 @@ export const TournamentScoreLogsModal = ({
         {
             title: "Действие",
             dataIndex: "action",
-            width: 200,
+            width: 190,
             render: (value: string) => (
                 <Tag>{ACTION_LABELS[value] ?? value}</Tag>
             ),
@@ -173,7 +176,7 @@ export const TournamentScoreLogsModal = ({
         {
             title: "Счёт",
             key: "score",
-            width: 150,
+            width: 130,
             render: (_, record) => (
                 <div>
                     <div>
@@ -193,7 +196,7 @@ export const TournamentScoreLogsModal = ({
         {
             title: "Статус",
             key: "status",
-            width: 230,
+            width: 210,
             render: (_, record) => (
                 <div>
                     <div>{formatStatus(record.old_status)}</div>
@@ -211,7 +214,7 @@ export const TournamentScoreLogsModal = ({
             open={open}
             onCancel={onClose}
             footer={null}
-            width={1100}
+            width={1240}
             destroyOnClose={false}
         >
             <div className={s.filters}>
@@ -239,7 +242,7 @@ export const TournamentScoreLogsModal = ({
                 columns={columns}
                 dataSource={data?.payload ?? []}
                 loading={isFetching}
-                scroll={{ x: 900 }}
+                scroll={{ x: 1150 }}
                 locale={{
                     emptyText: (
                         <Empty description="Записей пока нет. История изменений счёта до внедрения журнала недоступна — новые изменения будут появляться здесь." />

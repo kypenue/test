@@ -5,7 +5,16 @@
     margin-bottom: 16px;
 }
 
+.matchCell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
 .matchLink {
+    display: block;
+    white-space: nowrap;
     color: #9b7bff;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -13,6 +22,12 @@
     &:hover {
         color: #b79cff;
     }
+}
+
+.players {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .table {

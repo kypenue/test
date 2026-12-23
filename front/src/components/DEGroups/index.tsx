@@ -31,6 +31,7 @@ export const EliminationGroups = ({
             stageType: deStageId ? "de" : "se",
         },
         {
+            skip: !roundId,
             pollingInterval: 10000,
             refetchOnFocus: true,
             refetchOnReconnect: true,
