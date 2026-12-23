@@ -144,7 +144,7 @@ class TournamentReadSchema(BaseModel):
 class TournamentCreateSchema(TournamentBaseWriteSchema):
     """ Create schema for TournamentModel. """
     stages: List[TournamentStageCreateSchema]
-    platforms: List[int]
+    platforms: List[int] = Field(min_length=1)
 
     community_id: Optional[UUID] = None
     is_primary: bool = False

@@ -4,3 +4,25 @@
     gap: 8px;
     margin-bottom: 16px;
 }
+
+.matchLink {
+    color: #9b7bff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+        color: #b79cff;
+    }
+}
+
+.table {
+    :global(.ant-table-pagination.ant-pagination) {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin: 16px 0 0;
+        /* Переключатель страниц по центру и на 10% крупнее. */
+        transform: scale(1.1);
+        transform-origin: center;
+    }
+}

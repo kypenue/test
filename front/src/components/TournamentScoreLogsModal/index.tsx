@@ -3,6 +3,8 @@
 import { Empty, Modal, Select, Table, Tag, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
     MatchScoreLogItem,
@@ -71,6 +73,15 @@ export const TournamentScoreLogsModal = ({
     const [page, setPage] = useState(1);
     const [matchId, setMatchId] = useState<string | undefined>(undefined);
     const perPage = 20;
+    const searchParams = useSearchParams();
+    const query = searchParams.toString();
+    const querySuffix = query ? `?${query}` : "";
+
+    const getMatchHref = (record: MatchScoreLogItem) => {
+        const seriesKey = record.series_number ?? record.series_id ?? "";
+        const matchKey = record.match_number ?? record.match_id;
+        return `/tournaments/${tournamentId}/series/${seriesKey}/match/${matchKey}${querySuffix}`;
+    };
 
     const { data: matches } = useGetMatchScoreLogMatchesQuery(
         { tournamentId },
@@ -132,13 +143,18 @@ export const TournamentScoreLogsModal = ({
         {
             title: "Матч",
             key: "match",
-            width: 230,
+            width: 250,
             render: (_, record) => (
                 <div>
-                    <div>
+                    <Link
+                        href={getMatchHref(record)}
+                        className={s.matchLink}
+                        onClick={onClose}
+                        title="Перейти к матчу"
+                    >
                         Серия {record.series_number ?? "—"} · Матч{" "}
                         {record.match_number ?? "—"}
-                    </div>
+                    </Link>
                     <Typography.Text type="secondary">
                         {record.home_player_name ?? "?"} vs{" "}
                         {record.guest_player_name ?? "?"}
@@ -191,7 +207,7 @@ export const TournamentScoreLogsModal = ({
 
     return (
         <Modal
-            title="Логи изменений счёта"
+            title="Логи турнира"
             open={open}
             onCancel={onClose}
             footer={null}
@@ -219,6 +235,7 @@ export const TournamentScoreLogsModal = ({
             <Table<MatchScoreLogItem>
                 rowKey="id"
                 size="small"
+                className={s.table}
                 columns={columns}
                 dataSource={data?.payload ?? []}
                 loading={isFetching}

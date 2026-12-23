@@ -125,7 +125,11 @@ export const tournamentSchema = yup
             .typeError("Введите число"),
 
         should_limit_participants: yup.boolean(),
-        platforms: yup.array().of(yup.number()).required("Выберите платформу"),
+        platforms: yup
+            .array()
+            .of(yup.number())
+            .min(1, "Выберите хотя бы одну платформу")
+            .required("Выберите платформу"),
         registration_type: yup
             .string()
             .oneOf([REGISTRATION_TYPES.MANUAL, REGISTRATION_TYPES.REGISTRATION])

@@ -9,7 +9,7 @@ import {
 import Match from "@/components/Match";
 import GlootTheme from "@/components/Match/theme";
 import { useGetBracketQuery } from "@/services/Tournament/tournament";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import _ from "lodash";
 import { useWindowSize } from "usehooks-ts";
@@ -50,6 +50,7 @@ export const TournamentBrackets = memo(
             },
         );
         const router = useRouter();
+        const searchParams = useSearchParams();
         const [setRef, { width: widthElement }] = useElementSize();
         const { width, height } = useWindowSize();
         const finalWidth = Math.max(widthElement, 500);
@@ -88,10 +89,13 @@ export const TournamentBrackets = memo(
                 series_number?: number | null;
             }).series_number;
             if (match?.series_id && match?.participants.length) {
+                // Сохраняем контекст вкладки/раунда, чтобы «Назад» со
+                // страницы серии вернул обратно в турнирную сетку.
+                const query = searchParams.toString();
                 router.push(
                     `/tournaments/${tournamentId}/series/${
                         seriesNumber ?? match.series_id
-                    }`,
+                    }${query ? `?${query}` : ""}`,
                 );
             }
         };
