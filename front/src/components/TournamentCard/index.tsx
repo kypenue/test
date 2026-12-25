@@ -2,7 +2,6 @@ import { TournamentListModel } from "@/shared/types/models/Tournament";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 import s from "./style.module.scss";
 import { Tag, Typography } from "antd";
-import { isTodayBetween } from "@/shared/lib/isTodayBetween";
 import { getTournamentDatesString } from "@/shared/lib/getTournamentDatesString";
 import Link from "next/link";
 
@@ -33,10 +32,7 @@ export const TournamentCard = ({ tournament }: TournamentCardProps) => {
                             <Typography.Title className={s.title} level={3}>
                                 {tournament.name}
                             </Typography.Title>
-                            {isTodayBetween(
-                                tournament.registration_start,
-                                tournament.registration_end,
-                            ) && (
+                            {tournament.lifecycle_status === 2 && (
                                 <Typography.Text
                                     className={s.bottomTitle}
                                     type={"success"}

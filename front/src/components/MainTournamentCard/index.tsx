@@ -7,7 +7,6 @@ import PlatformIcon from "../../../public/icons/platform.svg";
 import { CalendarOutlined } from "@ant-design/icons";
 import { TournamentListModel } from "@/shared/types/models/Tournament";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
-import { isTodayBetween } from "@/shared/lib/isTodayBetween";
 
 interface MainTournamentCardProps {
     tournament: TournamentListModel;
@@ -115,21 +114,16 @@ export const MainTournamentCard = ({
                                     >
                                         Зарегистрироваться
                                     </Button>
-                                    {isTodayBetween(
-                                        tournament.registration_start,
-                                        tournament.registration_end,
-                                    ) && (
-                                        <Typography.Text
-                                            style={{
-                                                lineHeight: 2,
-                                                textAlign: "center",
-                                                display: "block",
-                                            }}
-                                            type={"secondary"}
-                                        >
-                                            Регистрация открыта
-                                        </Typography.Text>
-                                    )}
+                                    <Typography.Text
+                                        style={{
+                                            lineHeight: 2,
+                                            textAlign: "center",
+                                            display: "block",
+                                        }}
+                                        type={"secondary"}
+                                    >
+                                        Регистрация открыта
+                                    </Typography.Text>
                                 </Col>
                             )}
                     </Row>

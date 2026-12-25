@@ -85,8 +85,8 @@ export interface TournamentModel {
     min_age: number;
     description: string;
     platforms: Array<PlatformModel>;
-    registration_start: string;
-    registration_end: string;
+    registration_start?: string | null;
+    registration_end?: string | null;
     tournament_start: string;
     tournament_end: string;
     tournament_format: string;
@@ -116,14 +116,12 @@ export interface TournamentModel {
 export interface TournamentCreationModel
     extends Omit<
         TournamentSchema,
-        "tournament_dates" | "registration_dates" | "game_id"
+        "tournament_start_date" | "tournament_end_date" | "game_id"
     > {
     tournament_format: string | null;
     rules_info: string | null;
     regulation: string | null;
     contacts_info: string | null;
-    registration_start: string;
-    registration_end: string;
     tournament_start: string;
     tournament_end: string;
     game_id: number;
@@ -145,8 +143,8 @@ export interface TournamentListModel {
     contacts_info: string;
     game_id: number;
     registration_type: string;
-    registration_start: string;
-    registration_end: string;
+    registration_start?: string | null;
+    registration_end?: string | null;
     tournament_start: string;
     tournament_end: string;
     registration_status: number;

@@ -273,12 +273,6 @@ class TournamentRegistrationService:
         if user_block is not None and (user_block.blocked_until is None or user_block.blocked_until >= now):
             raise UserBlockedRegistrationError()
 
-        if now < tournament.registration_start:
-            raise RegistrationNotStartedError()
-
-        if now > tournament.registration_end:
-            raise RegistrationEndedError()
-
         approved_registration_count = await uow.registration_repo.get_approved_registration_count(tournament.id)
         if tournament.should_limit_participants and approved_registration_count >= tournament.participants_number:
             raise TooManyParticipantsError()

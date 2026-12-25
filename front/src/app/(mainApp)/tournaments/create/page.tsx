@@ -12,7 +12,6 @@ import {
 import { yupResolver } from "@hookform/resolvers/yup";
 import { TournamentFormatSettings } from "@/components/TournamentFormatSettings";
 import { STAGE_DEFAULT_SCHEMA } from "@/shared/constants/bracketsTypes";
-import { TournamentDatesSettings } from "@/components/TournamentDatesSettings";
 import { useCreateTournamentMutation } from "@/services/Tournament/tournament";
 import { TournamentCreationModel } from "@/shared/types/models/Tournament";
 import { useAssignTournamentRoleMutation } from "@/services/Roles/roles";
@@ -32,10 +31,6 @@ const steps = [
     {
         title: "Формат",
         content: <TournamentFormatSettings />,
-    },
-    {
-        title: "Даты",
-        content: <TournamentDatesSettings />,
     },
 ];
 
@@ -94,6 +89,8 @@ const TournamentCreationPage = () => {
                 "platforms",
                 "community_id",
                 "registration_type",
+                "tournament_start_date",
+                "tournament_end_date",
             ]);
 
             const communityMissing = !isPersonalTournament && !communityId;
@@ -160,11 +157,6 @@ const TournamentCreationPage = () => {
                 next();
             }
         }
-        if (current === 2) {
-            if (await validation(["stages"])) {
-                next();
-            }
-        }
     }, [current, currentGame]);
 
     const next = () => {
@@ -178,13 +170,18 @@ const TournamentCreationPage = () => {
     const onSubmit: Parameters<typeof handleSubmit>[0] = async (
         data: TournamentSchema,
     ) => {
-        if (!(await validation(["registration_dates", "tournament_dates"]))) {
+        if (
+            !(await validation([
+                "tournament_start_date",
+                "tournament_end_date",
+            ]))
+        ) {
             return;
         }
 
         const {
-            tournament_dates,
-            registration_dates,
+            tournament_start_date,
+            tournament_end_date,
             community_id,
             is_personal_tournament,
             staff_roles,
@@ -213,14 +210,20 @@ const TournamentCreationPage = () => {
         if (community_id) {
             payload.community_id = community_id;
         }
-        if (tournament_dates) {
-            payload.tournament_start = tournament_dates[0].toISOString();
-            payload.tournament_end = tournament_dates[1].toISOString();
-        }
-        if (registration_dates) {
-            payload.registration_start = registration_dates[0].toISOString();
-            payload.registration_end = registration_dates[1].toISOString();
-        }
+        // Даты без времени: полдень локального дня, чтобы календарная дата
+        // не «съезжала» при переводе в UTC.
+        payload.tournament_start = tournament_start_date
+            .hour(12)
+            .minute(0)
+            .second(0)
+            .millisecond(0)
+            .toISOString();
+        payload.tournament_end = tournament_end_date
+            .hour(12)
+            .minute(0)
+            .second(0)
+            .millisecond(0)
+            .toISOString();
 
         createTournament(payload).then(async (res) => {
             if ("data" in res && res.data) {

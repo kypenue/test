@@ -23,7 +23,12 @@
     }
 
     :global(.ant-card-meta-title) {
-        color: #595959 !important;
+        color: #fff !important;
+        opacity: 1 !important;
+    }
+
+    :global(.ant-card-meta-description) {
+        color: #fff !important;
         opacity: 1 !important;
     }
 }
