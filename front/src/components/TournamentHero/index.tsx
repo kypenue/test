@@ -1,4 +1,4 @@
-import { Button, Col, Flex, Row, Spin, Typography } from "antd";
+import { Button, Col, Row, Spin, Typography } from "antd";
 import { ArrowLeftOutlined, HistoryOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -136,23 +136,7 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                                         size={"large"}
                                         type={"primary"}
                                     >
-                                        <Flex vertical={true}>
-                                            <p>Зарегистрироваться</p>
-                                            <p
-                                                style={{
-                                                    fontSize: 12,
-                                                    opacity: 0.5,
-                                                    textAlign: "center",
-                                                }}
-                                            >
-                                                до{" "}
-                                                {dayjs(
-                                                    currentData.registration_end,
-                                                )
-                                                    .locale("ru")
-                                                    .format("D MMMM")}
-                                            </p>
-                                        </Flex>
+                                        Зарегистрироваться
                                     </Button>
                                 </div>
                             )}

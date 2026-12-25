@@ -31,8 +31,6 @@ class TournamentBaseWriteSchema(BaseModel):
     game_id: int
 
     registration_type: RegistrationTypes
-    registration_start: datetime.datetime
-    registration_end: datetime.datetime
 
     min_age: int = Field(ge=0, le=200)
 
@@ -51,18 +49,10 @@ class TournamentBaseWriteSchema(BaseModel):
 
     @model_validator(mode="before")
     def check_dates(cls, values):
-        registration_start = values.get("registration_start")
-        registration_end = values.get("registration_end")
-        if registration_start > registration_end:
-            raise ValueError("registration_start must be before registration_end")
-
         tournament_start = values.get("tournament_start")
         tournament_end = values.get("tournament_end")
-        if tournament_start > tournament_end:
+        if tournament_start and tournament_end and tournament_start > tournament_end:
             raise ValueError("tournament_start must be before tournament_end")
-
-        if registration_end > tournament_start:
-            raise ValueError("registration_end must be before tournament_start")
 
         return values
 
@@ -91,8 +81,8 @@ class TournamentReadSchema(BaseModel):
     game: GameReadSchema
 
     registration_type: Optional[RegistrationTypes]
-    registration_start: datetime.datetime
-    registration_end: datetime.datetime
+    registration_start: Optional[datetime.datetime] = None
+    registration_end: Optional[datetime.datetime] = None
 
     registration_status: RegistrationStatus = Field(default=None, validate_default=True)
     tournament_roles: List[TournamentRoleTypes] = Field(default=None, validate_default=True)

@@ -1,8 +1,6 @@
 """ Services to interact with tournaments """
-from datetime import datetime
 from typing import Optional
 
-import pytz
 from fastapi import HTTPException
 
 from backlib.pagination import AsyncPaginator
@@ -44,7 +42,6 @@ class TournamentService:
     AVAILABLE_UNFINISHED_FREE_TOURNAMENTS_NUMBER = 1
 
     def __init__(self):
-        self.now = datetime.utcnow().replace(tzinfo=pytz.utc)
         self.permission_service = TournamentPermissionService()
 
     async def _get_registration_status(
@@ -83,11 +80,7 @@ class TournamentService:
             raise_exc=False,
         )
 
-        if (
-            user is None or not is_moderator
-            and self.now < tournament.registration_end
-            and tournament.lifecycle_status is None
-        ):
+        if user is None or not is_moderator and tournament.lifecycle_status is None:
             raise_not_found_if_none(tournament, tournament_id)
 
         registration_status = await self._get_registration_status(uow, user, tournament)

@@ -136,88 +136,56 @@ export const tournamentSchema = yup
             .required("Регистрация обязательна"),
         teams_used: yup.boolean(),
         stages: yup.array().of(stagesSchema),
-        registration_dates: yup
-            .array()
-            .of(
-                yup
-                    .mixed<Dayjs>()
-                    .test(
-                        "dayjs",
-                        "Выбрана некорректная дата",
-                        function validate(value) {
-                            if (!value) {
-                                return true;
-                            }
-                            return dayjs.isDayjs(value);
-                        },
-                    )
-                    .required("Укажите дату"),
-            )
-            .length(2)
-            .required("Укажите даты")
+        tournament_start_date: yup
+            .mixed<Dayjs>()
             .test(
-                "registration-not-in-past",
-                "Дата начала регистрации не может быть раньше текущего времени",
+                "dayjs",
+                "Выбрана некорректная дата",
+                function validate(value) {
+                    if (!value) {
+                        return false;
+                    }
+                    return dayjs.isDayjs(value);
+                },
+            )
+            .test(
+                "tournament-start-not-in-past",
+                "Дата начала турнира не может быть раньше сегодняшней",
                 (value) => {
-                    const start = value?.[0];
+                    const start = value as Dayjs | undefined;
                     if (!start) {
                         return true;
                     }
-                    return !start.isBefore(dayjs().startOf("minute"));
+                    return !start.isBefore(dayjs().startOf("day"), "day");
                 },
             )
+            .required("Укажите дату начала турнира"),
+        tournament_end_date: yup
+            .mixed<Dayjs>()
             .test(
-                "registration-dates-order",
-                "Дата окончания регистрации не может быть раньше даты начала",
-                (value) => {
-                    const [start, end] = value ?? [];
-                    if (!start || !end) {
-                        return true;
-                    }
-                    return !end.isBefore(start);
-                },
-            ),
-        tournament_dates: yup
-            .array()
-            .of(
-                yup
-                    .mixed<Dayjs>()
-                    .test(
-                        "dayjs",
-                        "Выбрана некорректная дата",
-                        function validate(value) {
-                            if (!value) {
-                                return true;
-                            }
-                            return dayjs.isDayjs(value);
-                        },
-                    )
-                    .required("Укажите дату"),
-            )
-            .length(2)
-            .required("Укажите даты")
-            .test(
-                "tournament-after-registration",
-                "Дата начала турнира не может быть раньше окончания регистрации",
+                "dayjs",
+                "Выбрана некорректная дата",
                 function validate(value) {
-                    const start = value?.[0];
-                    // this.parent — объект формы целиком.
-                    const registrationEnd = this.parent.registration_dates?.[1];
-                    if (!start || !registrationEnd) {
-                        return true;
+                    if (!value) {
+                        return false;
                     }
-                    return !start.isBefore(registrationEnd);
+                    return dayjs.isDayjs(value);
                 },
             )
+            .required("Укажите дату окончания турнира")
             .test(
                 "tournament-dates-order",
                 "Дата окончания турнира не может быть раньше даты начала",
-                (value) => {
-                    const [start, end] = value ?? [];
+                function validate(value) {
+                    const end = value as Dayjs | undefined;
+                    // this.parent — объект формы целиком.
+                    const start = this.parent.tournament_start_date as
+                        | Dayjs
+                        | undefined;
                     if (!start || !end) {
                         return true;
                     }
-                    return !end.isBefore(start);
+                    return !end.isBefore(start, "day");
                 },
             ),
     })

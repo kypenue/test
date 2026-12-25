@@ -26,6 +26,7 @@ import { getDeclinations } from "@/shared/lib/getDiclinations";
 import { getFormStatus } from "@/shared/lib/getFormStatus";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 import { TournamentRolesSelect } from "@/components/TournamentRolesSelect";
+import { TournamentDatesSettings } from "@/components/TournamentDatesSettings";
 
 export const TournamentBaseSettings = () => {
     const { control } = useFormContext<TournamentSchema>();
@@ -397,6 +398,9 @@ export const TournamentBaseSettings = () => {
                             </Form.Item>
                         )}
                     />
+                </Col>
+                <Col xs={24} style={{ marginBottom: 16 }}>
+                    <TournamentDatesSettings />
                 </Col>
                 <Col xs={24}>
                     <Controller

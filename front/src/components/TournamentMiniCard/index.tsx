@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Flex, Typography } from "antd";
 import { getStaticImage } from "@/shared/lib/getStaticImage";
 import dayjs from "dayjs";
-import { isTodayBetween } from "@/shared/lib/isTodayBetween";
 import { NewCard } from "@/components/NewCard";
 import Image from "next/image";
 import { clsx } from "clsx";
@@ -80,10 +79,7 @@ export const TournamentMiniCard = ({
                         {dayjs(tournament.tournament_start).format("D MMMM")} —{" "}
                         {dayjs(tournament.tournament_end).format("D MMMM")}
                     </span>
-                    {isTodayBetween(
-                        tournament.registration_start,
-                        tournament.registration_end,
-                    ) && (
+                    {tournament.lifecycle_status === 2 && (
                         <Typography.Text type={"success"}>
                             Регистрация открыта
                         </Typography.Text>

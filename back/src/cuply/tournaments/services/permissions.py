@@ -928,9 +928,11 @@ class TournamentPermissionService:
         community_id: uuid.UUID = None,
         raise_exc: bool = True,
     ):
+        # Создавать общедоступные команды может любой авторизованный
+        # пользователь: лимитов по уровню подписки/ролям нет.
         return await self.check_roles(
             uow, user,
-            allowed_system_roles=[SystemRoleTypes.ADMIN],
+            allowed_system_roles='__all__',
             allowed_tournament_roles=[],
             allowed_community_roles=[],
             community=community,
@@ -949,7 +951,7 @@ class TournamentPermissionService:
     ):
         return await self.check_roles(
             uow, user,
-            allowed_system_roles=[SystemRoleTypes.ADMIN],
+            allowed_system_roles='__all__',
             allowed_tournament_roles=[],
             allowed_community_roles=[],
             community=community,
@@ -968,7 +970,7 @@ class TournamentPermissionService:
     ):
         return await self.check_roles(
             uow, user,
-            allowed_system_roles=[SystemRoleTypes.ADMIN],
+            allowed_system_roles='__all__',
             allowed_tournament_roles=[],
             allowed_community_roles=[],
             community=community,
