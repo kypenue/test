@@ -76,7 +76,7 @@ export const MainTournamentCard = ({
                         bordered
                         className={s.tag}
                     >
-                        {dayjs(tournament_start).format("D MMMM")} —{" "}
+                        {dayjs(tournament_start).format("D MMMM")} –{" "}
                         {dayjs(tournament_end).format("D MMMM")}
                     </Tag>
                 </Flex>

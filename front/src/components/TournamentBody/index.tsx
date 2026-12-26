@@ -18,6 +18,7 @@ import {
 } from "@/services/Tournament/tournament";
 import { TabsProps } from "antd/es/tabs";
 import { ForecastBetRating } from "@/components/ForecastBetRating";
+import { STAGES_TYPES } from "@/shared/constants/bracketsTypes";
 
 const tabItems = [
     {
@@ -66,6 +67,18 @@ export const TournamentBody = () => {
         id: tournamentId,
     });
 
+    // Турнирная сетка доступна только после старта хотя бы одного этапа:
+    // до этого раундов и сетки ещё нет.
+    const hasStartedStage = useMemo(
+        () =>
+            (currentData?.stages ?? []).some(
+                (stage) =>
+                    stage.status === STAGES_TYPES.STAGE_STARTED ||
+                    stage.status === STAGES_TYPES.STAGE_ENDED,
+            ),
+        [currentData],
+    );
+
     const availableTabs = useMemo(
         () =>
             tabItems.reduce(
@@ -86,11 +99,17 @@ export const TournamentBody = () => {
                     ) {
                         return acc;
                     }
+                    if (curr.key === "brackets") {
+                        return (acc ?? []).concat({
+                            ...curr,
+                            disabled: !hasStartedStage,
+                        });
+                    }
                     return (acc ?? []).concat(curr);
                 },
                 [] as TabsProps["items"],
             ),
-        [currentData],
+        [currentData, hasStartedStage],
     );
 
     const router = useRouter();
@@ -101,7 +120,10 @@ export const TournamentBody = () => {
     // (подвкладка турнирной сетки: rounds / rating / bracket).
     // Старые ссылки с tournament_tab и старым tab=... продолжаем понимать.
     const activeKey = useMemo(() => {
-        const keys = (availableTabs ?? []).map((item) => item?.key);
+        // Недоступные (disabled) вкладки не открываем даже по прямой ссылке.
+        const keys = (availableTabs ?? [])
+            .filter((item) => item && !item.disabled)
+            .map((item) => item?.key);
         const legacyTop = searchParams.get("tournament_tab");
         const newTop = searchParams.get("tab");
         const raw = legacyTop ?? newTop;
