@@ -9,7 +9,7 @@ import {
     useRouter,
     useSearchParams,
 } from "next/navigation";
-import { BRACKETS_TYPES } from "@/shared/constants/bracketsTypes";
+import { BRACKETS_TYPES, STAGES_TYPES } from "@/shared/constants/bracketsTypes";
 import { useTournamentStepper } from "@/shared/hooks/useTournamentStepper";
 import { useGetStageByIdQuery } from "@/services/Stages/stages";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -258,6 +258,11 @@ export const TournamentSeries = () => {
 
     const isSwissStage = currentBracketType === BRACKETS_TYPES["SWISS"];
 
+    const currentStageStatus =
+        currentStage?.status ?? currentData?.stages?.[currentStep]?.status;
+    const isStageNotStarted =
+        currentStageStatus === STAGES_TYPES.STAGE_NOT_STARTED;
+
     useEffect(() => {
         const stages = currentData?.stages;
         if (stages) {
@@ -300,7 +305,9 @@ export const TournamentSeries = () => {
         const allowedTabs = isSwissStage
             ? ["rounds", "rating"]
             : isEliminationStage
-              ? ["rounds", "bracket"]
+              ? isStageNotStarted
+                  ? ["rounds"]
+                  : ["rounds", "bracket"]
               : ["rounds"];
 
         if (!allowedTabs.includes(activeTab)) {
@@ -308,7 +315,13 @@ export const TournamentSeries = () => {
             const qs = createQueryString("sub", "rounds", searchParams);
             router.replace(pathname + "?" + qs);
         }
-    }, [activeTab, currentBracketType, isEliminationStage, isSwissStage]);
+    }, [
+        activeTab,
+        currentBracketType,
+        isEliminationStage,
+        isSwissStage,
+        isStageNotStarted,
+    ]);
 
     if (!currentData) {
         return null;
@@ -335,6 +348,7 @@ export const TournamentSeries = () => {
                 handleTabChange={handleTabChange}
                 activeTab={activeTab}
                 isEliminationStage={isEliminationStage}
+                isStageNotStarted={isStageNotStarted}
                 registration_status={currentData.registration_status}
             />
             <Row gutter={[32, 16]}>
@@ -388,7 +402,7 @@ export const TournamentSeries = () => {
                                 </Col>
                             </>
                         )}
-                        {activeTab === "bracket" && (
+                        {activeTab === "bracket" && !isStageNotStarted && (
                             <Row style={{ width: "100%" }} justify={"center"}>
                                 <Col span={24}>
                                     <Typography.Title

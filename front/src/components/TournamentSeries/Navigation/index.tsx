@@ -14,6 +14,8 @@ interface NavigationProps {
     handleTabChange: (tab: string) => void;
     activeTab: string;
     isEliminationStage: boolean;
+    /** Пока этап не начат, турнирную сетку открывать нельзя. */
+    isStageNotStarted?: boolean;
     registration_status: number;
 }
 
@@ -48,6 +50,7 @@ export const Navigation = ({
     handleTabChange,
     activeTab,
     isEliminationStage,
+    isStageNotStarted,
     registration_status,
 }: NavigationProps) => {
     const { tournamentId } = useParams<{ tournamentId: string }>();
@@ -74,7 +77,11 @@ export const Navigation = ({
                         <Segmented
                             onChange={handleTabChange}
                             value={activeTab}
-                            options={DE_TABS}
+                            options={DE_TABS.map((tab) =>
+                                tab.value === "bracket" && isStageNotStarted
+                                    ? { ...tab, disabled: true }
+                                    : tab,
+                            )}
                         />
                     </div>
                 )}

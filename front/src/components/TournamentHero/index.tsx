@@ -115,7 +115,7 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                                 {dayjs(currentData.tournament_start)
                                     .locale("ru")
                                     .format("D MMMM")}{" "}
-                                -{" "}
+                                –{" "}
                                 {dayjs(currentData.tournament_end)
                                     .locale("ru")
                                     .format("D MMMM")}
@@ -131,8 +131,11 @@ export const TournamentHero = ({ tournamentId }: TournamentHeroProps) => {
                                                 ? `./${tournamentId}/register`
                                                 : buildAuthHref()
                                         }
-                                        block
-                                        style={{ width: "50%", height: 50 }}
+                                        style={{
+                                            width: "fit-content",
+                                            height: 40,
+                                            paddingInline: 20,
+                                        }}
                                         size={"large"}
                                         type={"primary"}
                                     >

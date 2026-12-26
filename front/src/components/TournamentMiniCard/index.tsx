@@ -76,7 +76,7 @@ export const TournamentMiniCard = ({
 
                 <div className={s.dateRow}>
                     <span>
-                        {dayjs(tournament.tournament_start).format("D MMMM")} —{" "}
+                        {dayjs(tournament.tournament_start).format("D MMMM")} –{" "}
                         {dayjs(tournament.tournament_end).format("D MMMM")}
                     </span>
                     {tournament.lifecycle_status === 2 && (
